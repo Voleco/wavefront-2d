@@ -17,6 +17,22 @@
 		\item \textbf{Projection to the Continuum:} Finally, we utilize a budget-restricted discrete logarithm (\(\dLog\)) to project the discrete wavefront states onto macroscopic Cartesian coordinates, recovering the complex plane \(\C\) only at the limit \(B \to \infty\).
 	\end{enumerate}
 	
+	\subsection{Why Two Groups? The Emergence of Hyperbolic Geometry}
+	\label{subsec:why_two_groups}
+	A natural question arises: \textit{Why do we need two free abelian groups, and why must they share a budget?} 
+	
+	In traditional geometric group theory, the topology of a single free abelian group of infinite rank is considered flat and trivial, lacking rich internal geometric structures. To study hyperbolic spaces, mathematicians typically construct explicit hyperbolic groups satisfying negative curvature conditions. 
+	
+	Our framework achieves this without introducing any a priori geometric curvature. By taking two topologically trivial free abelian groups and entangling them via the shared budget condition \(L(x) + L(w) \le B\), \textbf{hyperbolic geometry emerges naturally as a consequence of resource allocation}. 
+	
+	In this entangled \((x,w)\) space, the algebraic constraints naturally align with hyperbolic reference frames:
+	\begin{itemize}
+	\item The product \(xw = \text{const}\) defines the hyperbolic level sets (analogous to the modulus or real-axis projection).
+	\item The ratio \(x/w = \text{const}\) defines the hyperbolic rays (analogous to the phase or imaginary-axis projection).
+	\end{itemize}
+	This emergent hyperbolic nature is precisely what allows us to later perform 2D Dedekind cuts using ``hyperbolic sector boxes'' rather than Euclidean rectangles, and it provides the native coordinate system for defining the discrete area operator \(S_B\) without invoking calculus. In essence, the shared budget bends the flat discrete lattice into a curved hyperbolic space, providing the necessary geometric stage for the complex continuum.
+	
+	
 	\subsection{The Pre-Limit State vs. Synchronous Completion}
 	\label{subsec:pre_limit}
 	It is vital to recognize the nature of the system at any finite budget \(B\). The pre-limit state space is:
