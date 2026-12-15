@@ -1,7 +1,14 @@
+# /// script
+# requires-python = ">=3.10"
+# dependencies = [
+#     "bibtexparser<2",  # 锁定 1.x 版本
+# ]
+# ///
+
 import bibtexparser
 
 # 读取 bib 文件
-with open("ref.bib", "r", encoding="utf-8") as bibtex_file:
+with open("../paper/ref.bib", "r", encoding="utf-8") as bibtex_file:
     bib_database = bibtexparser.load(bibtex_file)
 
 # 使用字典去重（键为文献的 ID）
@@ -14,5 +21,5 @@ for entry in bib_database.entries:
 bib_database.entries = list(unique_entries.values())
 
 # 保存为新的 bib 文件
-with open("ref_clean.bib", "w", encoding="utf-8") as bibtex_out_file:
+with open("../paper/ref_clean.bib", "w", encoding="utf-8") as bibtex_out_file:
     bibtexparser.dump(bib_database, bibtex_out_file)
