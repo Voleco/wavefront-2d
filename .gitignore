@@ -1,8 +1,52 @@
+# =========================
+# Lean 4
+# =========================
+/.lake/
+/build/
+*.olean
+*.ilean
+*.trace
+*.c
+*.o
 
+# =========================
+# Python & uv
+# =========================
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.env
+.uv.lock
+
+# =========================
+# LaTeX
+# =========================
 *.aux
-*.log
-*.out
-*.synctex.gz
 *.bbl
 *.blg
+*.brf
+*.fdb_latexmk
+*.fls
+*.lof
+*.log
+*.lot
+*.out
+*.synctex.gz
+*.toc
+*.xdv
+# 我觉得编译生成的 PDF 还是不需要提交到仓库? 完成的时候再提交
+*.pdf
 
+# =========================
+# OS & Editor
+# =========================
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.swp
