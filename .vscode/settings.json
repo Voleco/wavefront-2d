@@ -1,6 +1,34 @@
 {
-    "python.defaultInterpreterPath": "${workspaceFolder}/scripts/.venv/Scripts/python.exe",
-    "python.analysis.extraPaths": [
-        "${workspaceFolder}/scripts/.venv/Lib/site-packages"
+    "python.defaultInterpreterPath"       : "${workspaceFolder}/scripts/.venv/Scripts/python.exe",
+    "python.analysis.extraPaths"          : ["${workspaceFolder}/scripts/.venv/Lib/site-packages"],
+    
+    
+    // ==========================================
+    // LaTeX Workshop 配置
+    // ==========================================
+    // 强制使用 latexmk 进行全自动编译（自动处理交叉引用和多次编译）
+    "latex-workshop.latex.recipes"        : [
+        { "name": "latexmk 🔃", "tools": ["latexmk"] }
+    ],
+    "latex-workshop.latex.tools"          : [
+        {
+            "name"   : "latexmk",
+            "command": "latexmk",
+            "args"   : [
+                "-synctex=1",               "-interaction=nonstopmode", "-file-line-error",
+                "-pdf",                     "-outdir=%OUTDIR%",         "%DOC%"
+            ],
+            "env"    : {}
+        }
+    ],
+    // 保存 .tex 文件时自动编译
+    "latex-workshop.latex.autoBuild.run": "onFileChange",
+    // 编译完成后，自动清理辅助文件（保持 paper/ 目录干净）
+    "latex-workshop.latex.autoClean.run": "onBuilt",
+    "latex-workshop.latex.clean.fileTypes": [
+        "*.aux",         "*.bbl",         "*.blg",         "*.idx",         "*.ind",         "*.lof",
+        "*.lot",         "*.out",         "*.toc",         "*.acn",         "*.acr",         "*.alg",
+        "*.glg",         "*.glo",         "*.gls",         "*.ist",         "*.fls",         "*.log",
+        "*.fdb_latexmk"
     ]
 }
