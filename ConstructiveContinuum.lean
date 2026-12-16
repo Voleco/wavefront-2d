@@ -19,6 +19,7 @@ public import ConstructiveContinuum.Valuation.HarmonicLog
 public import ConstructiveContinuum.Valuation.LogCalibration
 public import ConstructiveContinuum.Valuation.ChebyshevPole
 public import ConstructiveContinuum.Valuation.DiscreteLog
+public import ConstructiveContinuum.Valuation.PreLimitField
 
 /-!
 # Constructive Continuum
