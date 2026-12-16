@@ -296,6 +296,103 @@ theorem wordLen_add_of_nonneg {v w : PrimeVec}
   rw [hcanc] at heq
   omega
 
+/-- Natural-number evaluation of non-negative exponents `∏_{p ∈ S} p^(f p) ∈ ℕ`. -/
+theorem dvd_prod_pow_primes {S : Finset Primes} {f : Primes → ℕ} {q : Primes}
+    (hdvd : q.val ∣ S.prod (fun p => p.val ^ (f p))) :
+    ∃ p ∈ S, p = q ∧ 0 < f p := by
+  revert hdvd
+  refine Finset.induction_on S ?_ ?_
+  · intro h
+    exfalso
+    have hle := Nat.le_of_dvd Nat.one_pos h
+    have hq2 := q.prop.two_le
+    omega
+  · intro a t ha ih hdvd
+    rw [Finset.prod_insert ha] at hdvd
+    rcases q.prop.dvd_mul.mp hdvd with hda | hdt
+    · rcases Nat.eq_zero_or_pos (f a) with h0 | hpos
+      · rw [h0, pow_zero] at hda
+        exfalso
+        have hle := Nat.le_of_dvd Nat.one_pos hda
+        have hq2 := q.prop.two_le
+        omega
+      · have hqa : q.val ∣ a.val := q.prop.dvd_of_dvd_pow hda
+        rcases a.prop.eq_one_or_self_of_dvd q.val hqa with h1 | heq
+        · exfalso
+          have hq2 := q.prop.two_le
+          omega
+        · refine ⟨a, Finset.mem_insert_self a t, ?_, hpos⟩
+          ext
+          exact heq.symm
+    · obtain ⟨p, hpt, hpq, hfp⟩ := ih hdt
+      exact ⟨p, Finset.mem_insert_of_mem hpt, hpq, hfp⟩
+
+/-- Kernel triviality of `toRat` (Uniqueness in Fundamental Theorem of Arithmetic):
+`v.toRat = 1` implies `v = 0`. -/
+theorem eq_zero_of_toRat_eq_one {v : PrimeVec} (h : v.toRat = 1) : v = 0 := by
+  let S := v.support
+  let fPos : Primes → ℕ := fun p => (max (v p) 0).toNat
+  let fNeg : Primes → ℕ := fun p => (max (-(v p)) 0).toNat
+  have hexp : ∀ p : Primes, (p.val : ℚ) ^ (v p) * (p.val : ℚ) ^ (fNeg p) =
+      (p.val : ℚ) ^ (fPos p) := fun p => by
+    have hp0 : (p.val : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.ne_of_gt p.prop.pos)
+    rw [← zpow_natCast (p.val : ℚ) (fNeg p), ← zpow_natCast (p.val : ℚ) (fPos p),
+        ← zpow_add₀ hp0]
+    congr 1
+    dsimp only [fPos, fNeg]
+    omega
+  have hprod_q : (S.prod fun p => (p.val : ℚ) ^ (fNeg p)) =
+      (S.prod fun p => (p.val : ℚ) ^ (fPos p)) := by
+    calc
+      (S.prod fun p => (p.val : ℚ) ^ (fNeg p))
+        = 1 * (S.prod fun p => (p.val : ℚ) ^ (fNeg p)) := (one_mul _).symm
+      _ = v.toRat * (S.prod fun p => (p.val : ℚ) ^ (fNeg p)) := by rw [h]
+      _ = (S.prod fun p => (p.val : ℚ) ^ (v p)) *
+            (S.prod fun p => (p.val : ℚ) ^ (fNeg p)) := by rfl
+      _ = S.prod (fun p => (p.val : ℚ) ^ (v p) * (p.val : ℚ) ^ (fNeg p)) :=
+            Finset.prod_mul_distrib.symm
+      _ = S.prod (fun p => (p.val : ℚ) ^ (fPos p)) := by
+            apply Finset.prod_congr rfl
+            intro p _
+            exact hexp p
+  have hprod_nat : S.prod (fun p => p.val ^ (fNeg p)) =
+      S.prod (fun p => p.val ^ (fPos p)) := by
+    exact_mod_cast hprod_q
+  ext q
+  change v q = 0
+  by_cases hqS : q ∈ S
+  · by_contra hne
+    by_cases hpos : 0 < v q
+    · have hfpos : 0 < fPos q := by dsimp only [fPos]; omega
+      have hdvd_rhs : q.val ∣ S.prod (fun p => p.val ^ (fPos p)) := by
+        have hpow : q.val ∣ q.val ^ (fPos q) := dvd_pow_self q.val (by omega)
+        exact dvd_trans hpow (Finset.dvd_prod_of_mem (fun p => p.val ^ (fPos p)) hqS)
+      rw [← hprod_nat] at hdvd_rhs
+      obtain ⟨p, _, rfl, hfneg⟩ := dvd_prod_pow_primes hdvd_rhs
+      dsimp only [fNeg] at hfneg
+      omega
+    · have hneg : v q < 0 := by omega
+      have hfneg : 0 < fNeg q := by dsimp only [fNeg]; omega
+      have hdvd_lhs : q.val ∣ S.prod (fun p => p.val ^ (fNeg p)) := by
+        have hpow : q.val ∣ q.val ^ (fNeg q) := dvd_pow_self q.val (by omega)
+        exact dvd_trans hpow (Finset.dvd_prod_of_mem (fun p => p.val ^ (fNeg p)) hqS)
+      rw [hprod_nat] at hdvd_lhs
+      obtain ⟨p, _, rfl, hfpos⟩ := dvd_prod_pow_primes hdvd_lhs
+      dsimp only [fPos] at hfpos
+      omega
+  · exact not_mem_support.mp hqS
+
+/-- **Exact Injectivity of `toRat`**: `PrimeVec` embeds injectively into `ℚ_{>0}`. -/
+theorem toRat_injective : Function.Injective toRat := by
+  intro v w hvw
+  have hsub : (v - w).toRat = 1 := by
+    rw [toRat_sub, hvw, div_self (toRat_ne_zero w)]
+  have h0 : v - w = 0 := eq_zero_of_toRat_eq_one hsub
+  ext p
+  have hp : (v - w) p = 0 := by rw [h0]; rfl
+  rw [sub_apply] at hp
+  omega
+
 end PrimeVec
 
 namespace Valuation
@@ -444,6 +541,38 @@ theorem toRat_dEVec (B : ℕ) : (dEVec B).toRat = dE B := by
         toRat_ofPosNat (by omega), toRat_ofPosNat hpos, dE_of_pos hpos]
     push_cast
     rfl
+
+/-- Multiplicative additivity of `ofPosNat`: `ofPosNat (m * n) = ofPosNat m + ofPosNat n`. -/
+theorem ofPosNat_mul {m n : ℕ} (hm : 0 < m) (hn : 0 < n) :
+    ofPosNat (m * n) = ofPosNat m + ofPosNat n := by
+  apply PrimeVec.toRat_injective
+  rw [toRat_ofPosNat (Nat.mul_pos hm hn), PrimeVec.toRat_add,
+      toRat_ofPosNat hm, toRat_ofPosNat hn]
+  push_cast
+  rfl
+
+/-- Power law for `ofPosNat`: `ofPosNat (n ^ k) = k • ofPosNat n` for `n > 0`. -/
+theorem ofPosNat_pow {n : ℕ} (hn : 0 < n) (k : ℕ) :
+    ofPosNat (n ^ k) = k • ofPosNat n := by
+  apply PrimeVec.toRat_injective
+  rw [toRat_ofPosNat (pow_pos hn k), PrimeVec.toRat_nsmul, toRat_ofPosNat hn]
+  push_cast
+  rfl
+
+/-- Exact factorization of prime powers: `ofPosNat (p ^ k) = (k : ℤ) • single p 1`. -/
+theorem ofPosNat_prime_pow (p : Primes) (k : ℕ) :
+    ofPosNat (p.val ^ k) = (k : ℤ) • PrimeVec.single p 1 := by
+  rw [ofPosNat_pow p.prop.pos k, ofPosNat_prime]
+  rfl
+
+/-- Scale invariance (well-definedness on unreduced fractions) of `ofPosRatParts`. -/
+theorem ofPosRatParts_mul_left {k a b : ℕ} (hk : 0 < k) (ha : 0 < a) (hb : 0 < b) :
+    ofPosRatParts (k * a) (k * b) = ofPosRatParts a b := by
+  unfold ofPosRatParts
+  rw [ofPosNat_mul hk ha, ofPosNat_mul hk hb]
+  ext p
+  simp only [PrimeVec.sub_apply, PrimeVec.add_apply]
+  omega
 
 /-! ### 4. Hyperbolic Shoelace Area and Unnormalized `wtLog` -/
 
