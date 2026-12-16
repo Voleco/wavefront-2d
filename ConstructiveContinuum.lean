@@ -25,6 +25,7 @@ public import ConstructiveContinuum.Valuation.DiscreteLog
 public import ConstructiveContinuum.Valuation.PreLimitField
 
 -- Layer 4
+public import ConstructiveContinuum.Horizon.Dedekind2D
 public import ConstructiveContinuum.Horizon.TelescopingKernel
 public import ConstructiveContinuum.Horizon.ZetaLadder
 
