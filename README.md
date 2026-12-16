@@ -67,8 +67,13 @@ wavefront-2d/
 │   ├── Valuation/                    -- [第3层] 外代数测度、孪生常数与预极限域
 │   │   ├── Shoelace.lean             -- ℚ² 二阶楔积行列式、有向多边形鞋带面积算子
 │   │   ├── TwinConstants.lean        -- 预算驱动有理常数 (e_B, π_B) 与精确有理误差界
-│   │   ├── DiscreteLog.lean          -- 素数基底 DLog_B、有理哈尔测度、切比雪夫 q-进严格满射定理 (DLog_B = ℚ)
-│   │   └── PreLimitField.lean        -- 分辨率商域 F_B ≅ ℚ²、诱导交叉乘法 ⊗_B、离散弧度与精确离散欧拉恒等式
+|   |   |
+|   |   ├── HarmonicLog.lean       -- [拆分 1] 未归一化鞋带对数 wtLog 与正整数素因子分解嵌入
+|   |   ├── LogCalibration.lean    -- [拆分 2] 纯有理正定性证明 (wtLog(e_B) > 0)、归一化 dLog 与有理哈尔测度
+|   |   ├── ChebyshevPole.lean     -- [拆分 3] 切比雪夫孤立 q^M 极点引理 (Theorem 5.3 Step 1)
+|   |   ├── DiscreteLog.lean       -- [拆分 4] 裴蜀子群满射判据 (Step 2 & 3) + 严格满射主定理收网
+|   |   |
+|   │   └── PreLimitField.lean        -- 分辨率商域 F_B ≅ ℚ²、诱导交叉乘法 ⊗_B、离散弧度与精确离散欧拉恒等式
 │   │
 │   ├── Clifford/                     -- [第4层] 有理克利福德代数与精确幺正运动学
 │   │   ├── CayleyRotor.lean          -- 有理凯莱旋子 R_1(τ)、零误差模长守恒、离散三角函数 (cos_B, sin_B)

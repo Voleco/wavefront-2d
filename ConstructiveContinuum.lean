@@ -15,6 +15,7 @@ public import ConstructiveContinuum.Torus.MobiusSpin
 
 public import ConstructiveContinuum.Valuation.Shoelace
 public import ConstructiveContinuum.Valuation.TwinConstants
+public import ConstructiveContinuum.Valuation.HarmonicLog
 
 /-!
 # Constructive Continuum
