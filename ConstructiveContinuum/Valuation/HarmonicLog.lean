@@ -8,8 +8,10 @@ module
 public import ConstructiveContinuum.Core.WordMetric
 public import ConstructiveContinuum.Valuation.TwinConstants
 public import Mathlib.Algebra.GroupWithZero.Basic
-public import Mathlib.Tactic.Linarith
 import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-!
 # Constructive Factorization and Unnormalized Harmonic-Shoelace Logarithm (`HarmonicLog`)
@@ -17,12 +19,12 @@ import Mathlib.Algebra.BigOperators.Ring.Finset
 File path: `ConstructiveContinuum/Valuation/HarmonicLog.lean`
 
 This file establishes the arithmetic and geometric base of Section 5.1 of the manuscript:
-1. **Constructive Interval Sums (`intervalSum`)**: Choice-free finite summation and block-splitting.
-2. **Multiplicative Evaluation (`PrimeVec.toRat`)**: Exact group homomorphism `(PrimeVec, +) → ℚ_{>0}`.
-3. **Constructive Factorization (`ofPosNat`, `dEVec`)**: `minFac`-driven factorization of integers
+1. **Constructive Interval Sums (`intervalSum`)**: Choice-free finite summation and splitting.
+2. **Multiplicative Evaluation (`PrimeVec.toRat`)**: Homomorphism `(PrimeVec, +) → ℚ_{>0}`.
+3. **Constructive Factorization (`ofPosNat`, `dEVec`)**: `minFac`-driven integer factorization
    and `(dEVec B).toRat = dE B`.
-4. **Hyperbolic Shoelace Logarithm (`wtLog`)**: Exact equivalence between hyperbolic Shoelace sector
-   area and the trapezoidal harmonic sum (Equation 10), extended `ℤ`-linearly to `PrimeVec`.
+4. **Hyperbolic Shoelace Logarithm (`wtLog`)**: Equivalence between hyperbolic Shoelace area
+   and the trapezoidal harmonic sum (Equation 10), extended `ℤ`-linearly to `PrimeVec`.
 -/
 
 @[expose] public section
@@ -77,8 +79,8 @@ theorem intervalSum_shift_one (f : ℕ → ℚ) (a b : ℕ) :
   rw [hsub]
   apply Finset.sum_congr rfl
   intro j _
-  congr 1
-  omega
+  dsimp only
+  rw [Nat.add_right_comm]
 
 theorem intervalSum_add_distrib (a b : ℕ) (f g : ℕ → ℚ) :
     intervalSum (fun k => f k + g k) a b = intervalSum f a b + intervalSum g a b := by
@@ -110,14 +112,17 @@ theorem intervalSum_le_intervalSum {a b : ℕ} {f g : ℕ → ℚ}
     intervalSum f a b ≤ intervalSum g a b := by
   by_cases hab : a ≤ b
   · obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hab
+    clear hab
     induction d with
     | zero =>
       simp [intervalSum_self]
     | succ m ih =>
       rw [← Nat.add_assoc, intervalSum_succ_right (by omega),
           intervalSum_succ_right (by omega)]
-      exact add_le_add (ih (by omega) fun k hk1 hk2 => h k hk1 (by omega))
-        (h (a + m) (by omega) (by omega))
+      have hhead : intervalSum f a (a + m) ≤ intervalSum g a (a + m) :=
+        ih fun k hk1 hk2 => h k hk1 (by omega)
+      have hlast : f (a + m) ≤ g (a + m) := h (a + m) (by omega) (by omega)
+      exact add_le_add hhead hlast
   · have hba : b ≤ a := by omega
     rw [intervalSum_eq_zero_of_le hba, intervalSum_eq_zero_of_le hba]
 
@@ -187,8 +192,8 @@ theorem prod_primes_subset {M : Type*} [CommMonoid M] {s₁ s₂ : Finset Primes
   have hft : ∀ p ∈ t, p ∉ s₁ → f p = 1 := fun p hpt hpnot =>
     hf p (Finset.mem_insert_of_mem hpt) hpnot
   rw [Finset.filter_insert, Finset.prod_insert ha]
-  change (if a ∈ s₁ then insert a (t.filter fun p => p ∈ s₁) else t.filter fun p => p ∈ s₁).prod f =
-    f a * t.prod f
+  change (if a ∈ s₁ then insert a (t.filter fun p => p ∈ s₁)
+    else t.filter fun p => p ∈ s₁).prod f = f a * t.prod f
   split
   · next has₁ =>
     have ha_not : a ∉ t.filter (fun p => p ∈ s₁) := fun hmem =>
@@ -247,9 +252,11 @@ theorem toRat_neg (v : PrimeVec) : (-v).toRat = (v.toRat)⁻¹ := by
     rw [← toRat_add, add_neg_cancel, toRat_zero]
   have hv0 : v.toRat ≠ 0 := toRat_ne_zero v
   calc
-    (-v).toRat = (v.toRat * (-v).toRat) / v.toRat := by field_simp [hv0]
-    _ = 1 / v.toRat := by rw [hmul]
-    _ = (v.toRat)⁻¹ := one_div v.toRat
+    (-v).toRat = 1 * (-v).toRat := (one_mul _).symm
+    _ = ((v.toRat)⁻¹ * v.toRat) * (-v).toRat := by rw [inv_mul_cancel₀ hv0]
+    _ = (v.toRat)⁻¹ * (v.toRat * (-v).toRat) := mul_assoc _ _ _
+    _ = (v.toRat)⁻¹ * 1 := by rw [hmul]
+    _ = (v.toRat)⁻¹ := mul_one _
 
 theorem toRat_sub (v w : PrimeVec) : (v - w).toRat = v.toRat / w.toRat := by
   rw [sub_eq_add_neg, toRat_add, toRat_neg, div_eq_mul_inv]
@@ -261,14 +268,17 @@ theorem toRat_nsmul (n : ℕ) (v : PrimeVec) : (n • v).toRat = v.toRat ^ n := 
   | succ m ih =>
     rw [succ_nsmul, toRat_add, ih, pow_succ]
 
+theorem negSucc_zsmul (n : ℕ) (v : PrimeVec) :
+    (Int.negSucc n) • v = -((n + 1) • v) :=
+  SubNegMonoid.zsmul_neg' n v
+
 theorem toRat_zsmul (z : ℤ) (v : PrimeVec) : (z • v).toRat = v.toRat ^ z := by
   cases z with
   | ofNat n =>
     change (n • v).toRat = v.toRat ^ (n : ℤ)
     rw [toRat_nsmul, zpow_natCast]
   | negSucc n =>
-    change (-((n + 1) • v)).toRat = v.toRat ^ (Int.negSucc n)
-    rw [toRat_neg, toRat_nsmul, zpow_negSucc]
+    rw [negSucc_zsmul, toRat_neg, toRat_nsmul, zpow_negSucc]
 
 /-- Word length is strictly additive for vectors with non-negative exponents. -/
 theorem wordLen_add_of_nonneg {v w : PrimeVec}
@@ -306,7 +316,10 @@ decreasing_by exact hlt
 
 theorem ofPosNat_eq_zero_of_le_one {n : ℕ} (hn : n ≤ 1) : ofPosNat n = 0 := by
   rw [ofPosNat]
-  exact dif_neg (by omega)
+  split
+  · exfalso
+    omega
+  · rfl
 
 @[simp]
 theorem ofPosNat_one : ofPosNat 1 = 0 :=
@@ -317,7 +330,10 @@ theorem ofPosNat_step {n : ℕ} (hn : 2 ≤ n) :
       PrimeVec.single ⟨n.minFac, Nat.minFac_prime (by omega)⟩ 1 +
         ofPosNat (n / n.minFac) := by
   rw [ofPosNat]
-  exact dif_pos hn
+  split
+  · rfl
+  · exfalso
+    omega
 
 theorem ofPosNat_prime (p : Primes) : ofPosNat p.val = PrimeVec.single p 1 := by
   have hp2 : 2 ≤ p.val := p.prop.two_le
@@ -364,10 +380,10 @@ theorem wordLen_ofPosNat_lt {n : ℕ} (hn : 0 < n) : PrimeVec.wordLen (ofPosNat 
       have hmul : n.minFac * (n / n.minFac) = n := Nat.mul_div_cancel' hdvd
       have hq_lt : n / n.minFac < n := Nat.div_lt_self hn hp.one_lt
       have hq_pos : 0 < n / n.minFac := by
-        by_contra hq0
-        have h0 : n / n.minFac = 0 := by omega
-        rw [h0, Nat.mul_zero] at hmul
-        omega
+        rcases Nat.eq_zero_or_pos (n / n.minFac) with h0 | hpos
+        · rw [h0, Nat.mul_zero] at hmul
+          omega
+        · exact hpos
       have ihq := ih (n / n.minFac) hq_lt hq_pos
       rw [wordLen_ofPosNat_step h2]
       have h2q : 2 * (n / n.minFac) ≤ n := by
@@ -390,10 +406,10 @@ theorem toRat_ofPosNat {n : ℕ} (hn : 0 < n) : (ofPosNat n).toRat = (n : ℚ) :
       have hmul : n.minFac * (n / n.minFac) = n := Nat.mul_div_cancel' hdvd
       have hq_lt : n / n.minFac < n := Nat.div_lt_self hn hp.one_lt
       have hq_pos : 0 < n / n.minFac := by
-        by_contra hq0
-        have h0 : n / n.minFac = 0 := by omega
-        rw [h0, Nat.mul_zero] at hmul
-        omega
+        rcases Nat.eq_zero_or_pos (n / n.minFac) with h0 | hpos
+        · rw [h0, Nat.mul_zero] at hmul
+          omega
+        · exact hpos
       rw [ofPosNat_step h2, PrimeVec.toRat_add, PrimeVec.toRat_single, zpow_one,
           ih (n / n.minFac) hq_lt hq_pos]
       change (n.minFac : ℚ) * ((n / n.minFac : ℕ) : ℚ) = (n : ℚ)
@@ -402,7 +418,7 @@ theorem toRat_ofPosNat {n : ℕ} (hn : 0 < n) : (ofPosNat n).toRat = (n : ℚ) :
       subst hn1
       simp [ofPosNat_one]
 
-/-- Constructive factorization of a positive rational `num / den` (`num, den > 0`) into `PrimeVec`. -/
+/-- Constructive factorization of positive rational `num / den` (`num, den > 0`) in `PrimeVec`. -/
 def ofPosRatParts (num den : ℕ) : PrimeVec :=
   ofPosNat num - ofPosNat den
 
@@ -458,9 +474,32 @@ theorem sectorStep_hypNode_eq_trapStep {B k : ℕ} (hB : 0 < B) (hk : 0 < k) :
   have hb0 : (B : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.ne_of_gt hB)
   have hk0 : (k : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.ne_of_gt hk)
   have hk1 : ((k + 1 : ℕ) : ℚ) ≠ 0 := by positivity
+  have hBcancel : ∀ a c : ℚ, (a / (B : ℚ)) * ((B : ℚ) / c) = a / c := fun a c => by
+    calc
+      (a / (B : ℚ)) * ((B : ℚ) / c) = a * ((B : ℚ)⁻¹ * (B : ℚ)) * c⁻¹ := by
+        simp only [div_eq_mul_inv]
+        ring
+      _ = a * 1 * c⁻¹ := by rw [inv_mul_cancel₀ hb0]
+      _ = a / c := by
+        simp only [div_eq_mul_inv]
+        ring
+  have hleft : ((k + 1 : ℕ) : ℚ) / (k : ℚ) = 1 + 1 / (k : ℚ) := by
+    calc
+      ((k + 1 : ℕ) : ℚ) / (k : ℚ) = ((k : ℚ) + 1) / (k : ℚ) := by push_cast; rfl
+      _ = (k : ℚ) / (k : ℚ) + 1 / (k : ℚ) := add_div (k : ℚ) 1 (k : ℚ)
+      _ = 1 + 1 / (k : ℚ) := by rw [div_self hk0]
+  have hright : (k : ℚ) / ((k + 1 : ℕ) : ℚ) = 1 - 1 / ((k + 1 : ℕ) : ℚ) := by
+    calc
+      (k : ℚ) / ((k + 1 : ℕ) : ℚ) = (((k + 1 : ℕ) : ℚ) - 1) / ((k + 1 : ℕ) : ℚ) := by
+        congr 1
+        push_cast
+        ring
+      _ = ((k + 1 : ℕ) : ℚ) / ((k + 1 : ℕ) : ℚ) - 1 / ((k + 1 : ℕ) : ℚ) :=
+        sub_div ((k + 1 : ℕ) : ℚ) 1 ((k + 1 : ℕ) : ℚ)
+      _ = 1 - 1 / ((k + 1 : ℕ) : ℚ) := by rw [div_self hk1]
   unfold sectorStep wedge hypNode trapStep
-  field_simp [hb0, hk0, hk1]
-  push_cast
+  dsimp only
+  rw [hBcancel, hBcancel, hleft, hright]
   ring
 
 /-- Geometric hyperbolic Shoelace area equals `wtLogPrime B p` identically for all `B : ℕ`. -/
@@ -488,12 +527,13 @@ theorem wtLogPrime_eq_harmonic {B : ℕ} (hB : 0 < B) (p : Primes) :
       B = 1 * B := (Nat.one_mul B).symm
       _ < 2 * B := by omega
       _ ≤ p.val * B := Nat.mul_le_mul_right B hp2
+  have hhalf : ∀ x : ℚ, (1 / 2 : ℚ) * (1 / x) = 1 / (2 * x) := fun x => by
+    rw [div_mul_div_comm, one_mul]
   unfold wtLogPrime trapSum trapStep
-  rw [intervalSum_mul_const, intervalSum_add_distrib, intervalSum_shift_one,
+  rw [intervalSum_mul_const, intervalSum_add_distrib,
+      intervalSum_shift_one (fun k : ℕ => 1 / (k : ℚ)) B (p.val * B),
       intervalSum_succ_left hlt, intervalSum_succ_right (by omega)]
-  have hb0 : (B : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.ne_of_gt hB)
-  have hpb0 : ((p.val * B : ℕ) : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-  field_simp [hb0, hpb0]
+  rw [← hhalf (B : ℚ), ← hhalf ((p.val * B : ℕ) : ℚ)]
   ring
 
 theorem trapStep_pos {k : ℕ} (hk : 0 < k) : 0 < trapStep k := by
@@ -581,8 +621,7 @@ theorem wtLog_zsmul (B : ℕ) (z : ℤ) (v : PrimeVec) : wtLog B (z • v) = (z 
     change wtLog B (n • v) = ((n : ℕ) : ℚ) * wtLog B v
     exact wtLog_nsmul B n v
   | negSucc n =>
-    change wtLog B (-((n + 1) • v)) = (Int.negSucc n : ℚ) * wtLog B v
-    rw [wtLog_neg, wtLog_nsmul]
+    rw [PrimeVec.negSucc_zsmul, wtLog_neg, wtLog_nsmul, Int.negSucc_eq]
     push_cast
     ring
 
