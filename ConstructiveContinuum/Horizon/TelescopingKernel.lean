@@ -28,7 +28,7 @@ This file formalizes Lemma 6.2 of the manuscript strictly over `ℚ` (100% compu
 3. **Rational Telescoping Potential (`telescopingPot r n`)** (`T_r(n)`):
    * Exact step difference: `T_r(n - 1) - T_r(n) = 1 / (n * ∏_{j=1}^r (n² - j²))`;
    * Exact finite-horizon telescoping over `[B + 1, N + 1)`: `= T_r(B) - T_r(N)`;
-   * Diagonal binomial identity: `(B!)² * T_B(B) = 1 / (2 * B * B.centralBinom)`;
+   * Diagonal binomial identity: `(B!)² * T_B(B) = 1 / (2 * B * choose(2B, B))`;
    * Purely rational tail decay: `0 < T_r(N) ≤ 1 / (2 * r * (N - r + 1)^(2r))`.
 -/
 
@@ -39,6 +39,44 @@ namespace ConstructiveContinuum
 namespace Horizon
 
 open Valuation
+
+/-! ### 0. Self-Contained `Finset.range` Product Order Helpers -/
+
+theorem prod_range_pos {f : ℕ → ℚ} (m : ℕ) (hf : ∀ i < m, 0 < f i) :
+    0 < (Finset.range m).prod f := by
+  induction m with
+  | zero => simp
+  | succ k ih =>
+    rw [Finset.prod_range_succ]
+    exact mul_pos (ih fun i hi => hf i (by omega)) (hf k (by omega))
+
+theorem prod_range_nonneg {f : ℕ → ℚ} (m : ℕ) (hf : ∀ i < m, 0 ≤ f i) :
+    0 ≤ (Finset.range m).prod f := by
+  induction m with
+  | zero => simp
+  | succ k ih =>
+    rw [Finset.prod_range_succ]
+    exact mul_nonneg (ih fun i hi => hf i (by omega)) (hf k (by omega))
+
+theorem prod_range_le_prod_range {f g : ℕ → ℚ} (m : ℕ)
+    (hf0 : ∀ i < m, 0 ≤ f i) (hfg : ∀ i < m, f i ≤ g i) :
+    (Finset.range m).prod f ≤ (Finset.range m).prod g := by
+  induction m with
+  | zero => simp
+  | succ k ih =>
+    rw [Finset.prod_range_succ, Finset.prod_range_succ]
+    have hprod0 : 0 ≤ (Finset.range k).prod f :=
+      prod_range_nonneg k fun i hi => hf0 i (by omega)
+    have h1 : (Finset.range k).prod f ≤ (Finset.range k).prod g :=
+      ih (fun i hi => hf0 i (by omega)) (fun i hi => hfg i (by omega))
+    have h2 : f k ≤ g k := hfg k (by omega)
+    have hg0 : 0 ≤ g k := le_trans (hf0 k (by omega)) h2
+    calc
+      (Finset.range k).prod f * f k
+        ≤ (Finset.range k).prod f * g k := mul_le_mul_of_nonneg_left h2 hprod0
+      _ = g k * (Finset.range k).prod f := mul_comm _ _
+      _ ≤ g k * (Finset.range k).prod g := mul_le_mul_of_nonneg_left h1 hg0
+      _ = (Finset.range k).prod g * g k := mul_comm _ _
 
 /-! ### 1. Horizon-Truncated Zeta Sums `harmonicZeta` (`H_B^(k)`) -/
 
@@ -81,7 +119,7 @@ theorem harmonicZeta_mono {k B₁ B₂ : ℕ} (h : B₁ ≤ B₂) :
   | succ m ih =>
     rw [← Nat.add_assoc, harmonicZeta_succ]
     have hterm : (0 : ℚ) ≤ 1 / (((B₁ + m + 1 : ℕ) : ℚ) ^ k) := by positivity
-    linarith [ih (by omega)]
+    linarith [ih]
 
 /-- Finite out-of-horizon Zeta remainder over `n ∈ [B + 1, N + 1)`:
 `H_N^(k) - H_B^(k) = ∑_{n=B+1}^N 1 / n^k` for `B ≤ N`. -/
@@ -94,7 +132,7 @@ theorem harmonicZeta_sub_eq_intervalSum {k B N : ℕ} (hBN : B ≤ N) :
   linarith [hsplit]
 
 /-- Purely rational (π-free) upper bound on truncated `ζ(2)`:
-`H_B^(2) ≤ 2 - 1 / B < 2` for every `B ≥ 1`. -/
+`H_B^(2) ≤ 2 - 1 / B` for every `B ≥ 1`. -/
 theorem harmonicZeta_two_le_two_sub_inv {B : ℕ} (hB : 1 ≤ B) :
     harmonicZeta 2 B ≤ 2 - 1 / (B : ℚ) := by
   obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hB
@@ -131,7 +169,7 @@ theorem harmonicZeta_two_lt_two (B : ℕ) : harmonicZeta 2 B < 2 := by
     have hinv : (0 : ℚ) < 1 / (B : ℚ) := by positivity
     linarith [hle, hinv]
 
-/-! ### 2. Central Factorial Product and Symmetric Falling Product -/
+/-! ### 2. Central Factorial Product and Symmetric Consecutive Product -/
 
 /-- Central factorial product `P_r(n) = ∏_{j=1}^r (n² - j²) ∈ ℚ`. -/
 def centralFactProd (r n : ℕ) : ℚ :=
@@ -171,23 +209,18 @@ def symmConsecProd (r n : ℕ) : ℚ :=
 theorem symmConsecProd_zero (n : ℕ) : symmConsecProd 0 n = 1 := by
   simp [symmConsecProd]
 
-/-- Recursive expansion adding one outer pair to `(n - r) * symmConsecProd r n`:
-`((n - (r + 1)) * ((n - r) * symmConsecProd r n) = (n - (r + 1)) * symmConsecProd (r + 1) n`
-Wait: more directly, `(n - r) * symmConsecProd r n` spans the `2r + 1` factors from `n - r`
-to `n + r`, which equals `n * centralFactProd r n`! -/
+/-- Pairing identity: `(n - r) * symmConsecProd r n = n * centralFactProd r n`. -/
 theorem sub_mul_symmConsecProd_eq_centralFactProd (r n : ℕ) :
     ((n : ℚ) - (r : ℚ)) * symmConsecProd r n = (n : ℚ) * centralFactProd r n := by
   induction r with
   | zero =>
     simp [symmConsecProd_zero, centralFactProd_zero]
   | succ k ih =>
-    -- Relate `symmConsecProd (k + 1) n` to `(n - k) * symmConsecProd k n * (n + k + 1)`
     have hstep : symmConsecProd (k + 1) n =
         ((n : ℚ) - (k : ℚ)) * symmConsecProd k n * ((n : ℚ) + ((k + 1 : ℕ) : ℚ)) := by
       unfold symmConsecProd
       have h2k : 2 * (k + 1) = (2 * k + 1) + 1 := by omega
       rw [h2k, Finset.prod_range_succ]
-      -- Peel off the `i = 0` term from `Finset.range (2 * k + 1)`
       have hhead : (Finset.range (2 * k + 1)).prod
             (fun i => (n : ℚ) - ((k + 1 : ℕ) : ℚ) + 1 + (i : ℚ)) =
           ((n : ℚ) - (k : ℚ)) *
@@ -200,8 +233,7 @@ theorem sub_mul_symmConsecProd_eq_centralFactProd (r n : ℕ) :
             (Finset.range (2 * k)).prod (fun i => (n : ℚ) - (k : ℚ) + 1 + (i : ℚ)) := by
           apply Finset.prod_congr rfl
           intro i _
-          push_cast
-          ring
+          push_cast; ring
         rw [h0, hshift, mul_comm]
       rw [hhead]
       have hlast : (n : ℚ) - ((k + 1 : ℕ) : ℚ) + 1 + ((2 * k + 1 : ℕ) : ℚ) =
@@ -216,11 +248,10 @@ theorem sub_mul_symmConsecProd_eq_centralFactProd (r n : ℕ) :
             (((n : ℚ) - ((k + 1 : ℕ) : ℚ)) * ((n : ℚ) + ((k + 1 : ℕ) : ℚ))) := by ring
       _ = ((n : ℚ) * centralFactProd k n) *
             ((n : ℚ) ^ 2 - ((k + 1 : ℕ) : ℚ) ^ 2) := by
-            rw [ih]
-            ring
+            rw [ih]; ring
       _ = (n : ℚ) * (centralFactProd k n * ((n : ℚ) ^ 2 - ((k + 1 : ℕ) : ℚ) ^ 2)) := by ring
 
-/-- Shifting `n ↦ n - 1` on `symmConsecProd` shifts the product window by one step:
+/-- Shifting `n ↦ n - 1` shifts the consecutive window by one step:
 `(n + r) * symmConsecProd r (n - 1) = (n - r) * symmConsecProd r n` for `n ≥ 1`. -/
 theorem symmConsecProd_shift {r n : ℕ} (hn : 1 ≤ n) :
     ((n : ℚ) + (r : ℚ)) * symmConsecProd r (n - 1) =
@@ -232,7 +263,6 @@ theorem symmConsecProd_shift {r n : ℕ} (hn : 1 ≤ n) :
     have hlen : 2 * (1 + k) = (2 * k + 1) + 1 := by omega
     unfold symmConsecProd
     rw [hlen]
-    -- Expand `LHS` at the top (`prod_range_succ`) and `RHS` at the bottom (`prod_range_succ'`)
     have hlhs : (Finset.range ((2 * k + 1) + 1)).prod
           (fun i => ((n - 1 : ℕ) : ℚ) - ((1 + k : ℕ) : ℚ) + 1 + (i : ℚ)) =
         ((n : ℚ) - ((1 + k : ℕ) : ℚ)) *
@@ -263,7 +293,7 @@ theorem symmConsecProd_shift {r n : ℕ} (hn : 1 ≤ n) :
 
 theorem symmConsecProd_pos {r n : ℕ} (hrn : r ≤ n) : 0 < symmConsecProd r n := by
   unfold symmConsecProd
-  apply Finset.prod_pos
+  apply prod_range_pos (2 * r)
   intro i _
   have hle : (r : ℚ) ≤ (n : ℚ) := Nat.cast_le.mpr hrn
   have hi : (0 : ℚ) ≤ (i : ℚ) := Nat.cast_nonneg i
@@ -272,8 +302,7 @@ theorem symmConsecProd_pos {r n : ℕ} (hrn : r ≤ n) : 0 < symmConsecProd r n 
 theorem symmConsecProd_ne_zero {r n : ℕ} (hrn : r ≤ n) : symmConsecProd r n ≠ 0 :=
   ne_of_gt (symmConsecProd_pos hrn)
 
-/-- Exact evaluation at the diagonal `n = r`:
-`symmConsecProd r r = 1 * 2 * ⋯ * (2r) = (2r)!`. -/
+/-- Exact evaluation at the diagonal `n = r`: `symmConsecProd r r = (2r)!`. -/
 theorem symmConsecProd_self (r : ℕ) :
     symmConsecProd r r = ((Nat.factorial (2 * r) : ℕ) : ℚ) := by
   unfold symmConsecProd
@@ -288,8 +317,7 @@ theorem symmConsecProd_self (r : ℕ) :
   | zero => simp
   | succ k ih =>
     rw [Finset.prod_range_succ, ih, Nat.factorial_succ]
-    push_cast
-    ring
+    push_cast; ring
 
 /-! ### 3. Rational Telescoping Potential `telescopingPot` (`T_r(n)`, Lemma 6.2) -/
 
@@ -316,59 +344,43 @@ theorem telescopingPot_sub_step {r n : ℕ} (hr : 1 ≤ r) (hrn : r < n) :
   have hc0 : centralFactProd r n ≠ 0 := centralFactProd_ne_zero hrn
   have hp_prev : symmConsecProd r (n - 1) ≠ 0 := symmConsecProd_ne_zero (by omega)
   have hp_curr : symmConsecProd r n ≠ 0 := symmConsecProd_ne_zero (by omega)
-  have hshift := symmConsecProd_shift (r := r) (n := n) (by omega)
   have hcent := sub_mul_symmConsecProd_eq_centralFactProd r n
-  unfold telescopingPot
-  rw [div_sub_div _ _ (mul_ne_zero (mul_ne_zero two_ne_zero hr0) hp_prev)
-        (mul_ne_zero (mul_ne_zero two_ne_zero hr0) hp_curr)]
-  rw [eq_div_iff (mul_ne_zero hn0 hc0)]
-  -- Cross-multiply and cancel using `hshift` and `hcent`
-  have hnum : (1 * (2 * (r : ℚ) * symmConsecProd r n) -
-        2 * (r : ℚ) * symmConsecProd r (n - 1) * 1) * ((n : ℚ) + (r : ℚ)) =
-      2 * (r : ℚ) * symmConsecProd r n * (2 * (r : ℚ)) := by
+  have hprev_eq : ((n : ℚ) + (r : ℚ)) * symmConsecProd r (n - 1) =
+      (n : ℚ) * centralFactProd r n :=
+    (symmConsecProd_shift (r := r) (n := n) (by omega)).trans hcent
+  let D : ℚ := 2 * (r : ℚ) * ((n : ℚ) * centralFactProd r n)
+  have hD0 : D ≠ 0 :=
+    mul_ne_zero (mul_ne_zero two_ne_zero hr0) (mul_ne_zero hn0 hc0)
+  have ht1 : telescopingPot r (n - 1) = ((n : ℚ) + (r : ℚ)) / D := by
+    unfold telescopingPot
+    rw [eq_div_iff hD0, div_mul_eq_mul_div,
+        div_eq_iff (mul_ne_zero (mul_ne_zero two_ne_zero hr0) hp_prev)]
+    dsimp only [D]
     calc
-      (1 * (2 * (r : ℚ) * symmConsecProd r n) -
-          2 * (r : ℚ) * symmConsecProd r (n - 1) * 1) * ((n : ℚ) + (r : ℚ))
-        = 2 * (r : ℚ) * (symmConsecProd r n * ((n : ℚ) + (r : ℚ)) -
-            ((n : ℚ) + (r : ℚ)) * symmConsecProd r (n - 1)) := by ring
-      _ = 2 * (r : ℚ) * (symmConsecProd r n * ((n : ℚ) + (r : ℚ)) -
-            ((n : ℚ) - (r : ℚ)) * symmConsecProd r n) := by rw [hshift]
-      _ = 2 * (r : ℚ) * symmConsecProd r n * (2 * (r : ℚ)) := by ring
-  have hnr_pos : (0 : ℚ) < (n : ℚ) + (r : ℚ) := by positivity
-  have hnr0 : (n : ℚ) + (r : ℚ) ≠ 0 := ne_of_gt hnr_pos
-  apply mul_right_cancel₀ hnr0
-  rw [div_mul_eq_mul_div, mul_right_comm _ _ ((n : ℚ) + (r : ℚ)),
-      mul_comm ((n : ℚ) * centralFactProd r n), ← mul_assoc, hnum]
-  have hden_eq : 2 * (r : ℚ) * symmConsecProd r (n - 1) *
-        (2 * (r : ℚ) * symmConsecProd r n) * ((n : ℚ) + (r : ℚ)) =
-      (2 * (r : ℚ) * symmConsecProd r n * (2 * (r : ℚ))) *
-        (((n : ℚ) - (r : ℚ)) * symmConsecProd r n) := by
+      1 * (2 * (r : ℚ) * ((n : ℚ) * centralFactProd r n))
+        = 2 * (r : ℚ) * (((n : ℚ) + (r : ℚ)) * symmConsecProd r (n - 1)) := by
+            rw [← hprev_eq]; ring
+      _ = ((n : ℚ) + (r : ℚ)) * (2 * (r : ℚ) * symmConsecProd r (n - 1)) := by ring
+  have ht2 : telescopingPot r n = ((n : ℚ) - (r : ℚ)) / D := by
+    unfold telescopingPot
+    rw [eq_div_iff hD0, div_mul_eq_mul_div,
+        div_eq_iff (mul_ne_zero (mul_ne_zero two_ne_zero hr0) hp_curr)]
+    dsimp only [D]
     calc
-      2 * (r : ℚ) * symmConsecProd r (n - 1) *
-          (2 * (r : ℚ) * symmConsecProd r n) * ((n : ℚ) + (r : ℚ))
-        = (2 * (r : ℚ) * symmConsecProd r n * (2 * (r : ℚ))) *
-            (((n : ℚ) + (r : ℚ)) * symmConsecProd r (n - 1)) := by ring
-      _ = (2 * (r : ℚ) * symmConsecProd r n * (2 * (r : ℚ))) *
-            (((n : ℚ) - (r : ℚ)) * symmConsecProd r n) := by rw [hshift]
-  rw [← hcent]
-  have hfac0 : 2 * (r : ℚ) * symmConsecProd r n * (2 * (r : ℚ)) ≠ 0 :=
-    mul_ne_zero (mul_ne_zero (mul_ne_zero two_ne_zero hr0) hp_curr)
-      (mul_ne_zero two_ne_zero hr0)
-  have hden0 : 2 * (r : ℚ) * symmConsecProd r (n - 1) *
-      (2 * (r : ℚ) * symmConsecProd r n) ≠ 0 :=
-    mul_ne_zero (mul_ne_zero (mul_ne_zero two_ne_zero hr0) hp_prev)
-      (mul_ne_zero (mul_ne_zero two_ne_zero hr0) hp_curr)
-  rw [eq_comm]
-  rw [div_mul_eq_mul_div, div_eq_iff hden0]
+      1 * (2 * (r : ℚ) * ((n : ℚ) * centralFactProd r n))
+        = 2 * (r : ℚ) * (((n : ℚ) - (r : ℚ)) * symmConsecProd r n) := by
+            rw [← hcent]; ring
+      _ = ((n : ℚ) - (r : ℚ)) * (2 * (r : ℚ) * symmConsecProd r n) := by ring
+  rw [ht1, ht2, ← sub_div, div_eq_iff hD0]
+  dsimp only [D]
   calc
-    1 * ((n : ℚ) + (r : ℚ)) *
-        (2 * (r : ℚ) * symmConsecProd r (n - 1) * (2 * (r : ℚ) * symmConsecProd r n))
-      = 2 * (r : ℚ) * symmConsecProd r (n - 1) *
-          (2 * (r : ℚ) * symmConsecProd r n) * ((n : ℚ) + (r : ℚ)) := by ring
-    _ = (2 * (r : ℚ) * symmConsecProd r n * (2 * (r : ℚ))) *
-          (((n : ℚ) - (r : ℚ)) * symmConsecProd r n) := hden_eq
-    _ = 2 * (r : ℚ) * symmConsecProd r n * (2 * (r : ℚ)) *
-          (((n : ℚ) - (r : ℚ)) * symmConsecProd r n) := rfl
+    ((n : ℚ) + (r : ℚ)) - ((n : ℚ) - (r : ℚ))
+      = 2 * (r : ℚ) * 1 := by ring
+    _ = 2 * (r : ℚ) * (1 / ((n : ℚ) * centralFactProd r n) *
+          ((n : ℚ) * centralFactProd r n)) := by
+          rw [one_div_mul_cancel (mul_ne_zero hn0 hc0)]
+    _ = 1 / ((n : ℚ) * centralFactProd r n) *
+          (2 * (r : ℚ) * ((n : ℚ) * centralFactProd r n)) := by ring
 
 /-- **Lemma 6.2(b) (Exact Finite-Horizon Telescoping Sum)**:
 For `1 ≤ r ≤ B ≤ N`,
@@ -383,36 +395,40 @@ theorem intervalSum_inv_centralFactProd {r B N : ℕ} (hr : 1 ≤ r) (hrB : r �
     apply Finset.sum_congr rfl
     intro j _
     exact (telescopingPot_sub_step hr (by omega)).symm
-  rw [hcongr]
-  -- Shift index `k = n - 1` so `k` runs over `[B, N)`
   have hshift :
       intervalSum (fun n => telescopingPot r (n - 1) - telescopingPot r n) (B + 1) (N + 1) =
         intervalSum (fun k => telescopingPot r k - telescopingPot r (k + 1)) B N := by
-    rw [← intervalSum_shift_one (fun k => telescopingPot r k - telescopingPot r (k + 1)) B N]
     unfold intervalSum
+    have hlen : (N + 1) - (B + 1) = N - B := by omega
+    rw [hlen]
     apply Finset.sum_congr rfl
     intro j _
     dsimp only
     have hsub : B + 1 + j - 1 = B + j := by omega
     have hadd : B + j + 1 = B + 1 + j := by omega
     rw [hsub, hadd]
-  rw [hshift, intervalSum_sub_telescope hBN (telescopingPot r)]
+  rw [hcongr, hshift, intervalSum_sub_telescope hBN (telescopingPot r)]
 
 /-- **Diagonal Binomial Identity**:
 For every `B ≥ 1`, `(B!)² * T_B(B) = 1 / (2 * B * choose(2B, B))`. -/
 theorem factorial_sq_mul_telescopingPot_self {B : ℕ} (hB : 1 ≤ B) :
     (((Nat.factorial B : ℕ) : ℚ) ^ 2) * telescopingPot B B =
       1 / (2 * (B : ℚ) * ((Nat.choose (2 * B) B : ℕ) : ℚ)) := by
-  have hchoose_nat : Nat.choose (2 * B) B * (Nat.factorial B * Nat.factorial B) =
+  have hchoose_nat : Nat.choose (2 * B) B * Nat.factorial B * Nat.factorial B =
       Nat.factorial (2 * B) := by
-    have h := Nat.choose_mul_factorial_mul_factorial (Nat.le_mul_of_pos_left B (by omega : 0 < 2))
+    have h := Nat.choose_mul_factorial_mul_factorial
+      (Nat.le_mul_of_pos_left B (by omega : 0 < 2))
     have hsub : 2 * B - B = B := by omega
     rwa [hsub] at h
   have hchoose_q : ((Nat.choose (2 * B) B : ℕ) : ℚ) * (((Nat.factorial B : ℕ) : ℚ) ^ 2) =
       ((Nat.factorial (2 * B) : ℕ) : ℚ) := by
     have h := congrArg (fun m : ℕ => (m : ℚ)) hchoose_nat
     push_cast at h
-    linarith [h, sq ((Nat.factorial B : ℕ) : ℚ)]
+    calc
+      ((Nat.choose (2 * B) B : ℕ) : ℚ) * (((Nat.factorial B : ℕ) : ℚ) ^ 2)
+        = ((Nat.choose (2 * B) B : ℕ) : ℚ) * ((Nat.factorial B : ℕ) : ℚ) *
+            ((Nat.factorial B : ℕ) : ℚ) := by ring
+      _ = ((Nat.factorial (2 * B) : ℕ) : ℚ) := h
   unfold telescopingPot
   rw [symmConsecProd_self B]
   have hb0 : (B : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
@@ -441,7 +457,7 @@ theorem telescopingPot_le_pow_bound {r N : ℕ} (hr : 1 ≤ r) (hrN : r ≤ N) :
         (Finset.range (2 * r)).prod (fun _ => ((N - r + 1 : ℕ) : ℚ)) := by
       rw [Finset.prod_const, Finset.card_range]
     rw [hconst]
-    apply Finset.prod_le_prod
+    apply prod_range_le_prod_range (2 * r)
     · intro _ _
       exact le_of_lt hbase_pos
     · intro i _
@@ -453,7 +469,7 @@ theorem telescopingPot_le_pow_bound {r N : ℕ} (hr : 1 ≤ r) (hrN : r ≤ N) :
   have hden1_pos : (0 : ℚ) < 2 * (r : ℚ) * (((N - r + 1 : ℕ) : ℚ) ^ (2 * r)) := by positivity
   have hden2_pos : (0 : ℚ) < 2 * (r : ℚ) * symmConsecProd r N :=
     mul_pos (mul_pos two_pos hr_pos) (symmConsecProd_pos hrN)
-  rw [one_div_le_one_div hden2_pos hden1_pos]
+  rw [div_le_div_iff₀ hden2_pos hden1_pos, one_mul, one_mul]
   exact mul_le_mul_of_nonneg_left hprod_ge (by positivity)
 
 end Horizon
