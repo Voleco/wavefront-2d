@@ -32,6 +32,8 @@ public import ConstructiveContinuum.Horizon.DiscreteGamma
 
 public import ConstructiveContinuum.Horizon.ExteriorFlux
 public import ConstructiveContinuum.Horizon.HorizonTrichotomy
+
+public import ConstructiveContinuum.Horizon.Log2Wavefront
 /-!
 # Constructive Continuum
 
