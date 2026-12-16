@@ -1,7 +1,7 @@
 name = "ConstructiveContinuum"
 version = "0.1.0"
-keywords = ["math"]
-defaultTargets = ["ConstructiveContinuum"]
+keywords = ["math", "physics", "constructive-mathematics"]
+defaultTargets = ["ConstructiveContinuum", "qm-lab"]
 
 [leanOptions]
 pp.unicode.fun = true
@@ -13,8 +13,22 @@ maxSynthPendingDepth = 3
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
-# 依赖 master 分支是可行的，Lake 会通过 lake-manifest.json 自动锁定具体的 commit hash
+# 依赖 master 分支，Lake 会通过 lake-manifest.json 自动锁定具体的 commit hash
 rev = "master"
 
+# 1. 核心构造性数学与物理定理库（零 IO、受 Mathlib 标准规范严格保护）
 [[lean_lib]]
 name = "ConstructiveContinuum"
+
+# 2. 量子计算实验室模块（使用 .+ 自动识别 QuantumDemos/ 子目录下的所有模块，无需建根汇总文件）
+[[lean_lib]]
+name = "QuantumDemos"
+globs = ["QuantumDemos.+"]
+# Demo 中打印数据对比表可能较宽，局部关闭 100 字符行宽警告
+leanOptions = { weak.linter.style.longLine = false }
+
+# 3. 编译为原生 C 二进制的量子计算 CLI 入口
+[[lean_exe]]
+name = "qm-lab"
+root = "QuantumMain"
+leanOptions = { weak.linter.style.longLine = false }
