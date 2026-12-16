@@ -26,6 +26,7 @@ public import ConstructiveContinuum.Valuation.PreLimitField
 
 -- Layer 4
 public import ConstructiveContinuum.Horizon.TelescopingKernel
+public import ConstructiveContinuum.Horizon.ZetaLadder
 
 /-!
 # Constructive Continuum
