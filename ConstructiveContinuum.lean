@@ -18,7 +18,7 @@ public import ConstructiveContinuum.Valuation.TwinConstants
 public import ConstructiveContinuum.Valuation.HarmonicLog
 public import ConstructiveContinuum.Valuation.LogCalibration
 public import ConstructiveContinuum.Valuation.ChebyshevPole
-
+public import ConstructiveContinuum.Valuation.DiscreteLog
 
 /-!
 # Constructive Continuum
