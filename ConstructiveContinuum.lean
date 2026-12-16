@@ -29,6 +29,9 @@ public import ConstructiveContinuum.Horizon.Dedekind2D
 public import ConstructiveContinuum.Horizon.TelescopingKernel
 public import ConstructiveContinuum.Horizon.ZetaLadder
 public import ConstructiveContinuum.Horizon.DiscreteGamma
+
+public import ConstructiveContinuum.Horizon.ExteriorFlux
+public import ConstructiveContinuum.Horizon.HorizonTrichotomy
 /-!
 # Constructive Continuum
 
