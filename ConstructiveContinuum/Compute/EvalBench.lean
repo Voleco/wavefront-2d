@@ -9,6 +9,8 @@ public import ConstructiveContinuum.Core.PrimeVec
 public import ConstructiveContinuum.Core.WordMetric
 public meta import ConstructiveContinuum.Core.PrimeVec
 public meta import ConstructiveContinuum.Core.WordMetric
+import ConstructiveContinuum.Valuation.TwinConstants
+import ConstructiveContinuum.Valuation.Shoelace
 
 /-!
 # Evaluation Benchmark and Axiom Audit
@@ -43,5 +45,8 @@ meta def sampleW : PrimeVec := single Primes.p2 (-2) + single Primes.p5 1
 -- 验证核心定理只依赖 [propext, Quot.sound]，彻底无 Classical.choice：
 #print axioms wordLen_add_eq
 #print axioms cancelFactor_le_min
+
+#print axioms Valuation.dPiGeom_eq_dPi
+#print axioms Valuation.normSq_cayleyRotor
 
 end ConstructiveContinuum.Compute
