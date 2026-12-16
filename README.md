@@ -2,57 +2,136 @@
 # The Constructive Continuum (离散乘性连续统)
 
 > **《离散乘性连续统与凯莱-克利福德环面构造纲领》**
-> 
-> 本项目致力于通过纯离散、代数与拓扑紧化的方式，在**不依赖选择公理（Axiom of Choice）**的前提下，从底层“生长”出连续统和复结构。这是一种完全构造性的数学实践，旨在为现代渐近谱理论（如 Strassen 谱）提供一个坚实的、算法可计算的底层替代方案。
+>
+> 本项目致力于通过纯离散、外代数与拓扑紧化的方式，在**数学本体论上不依赖选择公理（Axiom of Choice, AC）、不预设实数连续统与形式虚数单位 $i$** 的前提下，从素数生成网自底向上“生长”出连续统、复代数结构与精确幺正量子力学。这既是对黎曼（1854）离散流形纲领的现代实现，也为渐近谱理论（如 Strassen 谱）与无重整化物理计算提供了一套 **100% 算法可计算（`#eval` 与原生二进制可执行）** 的底层算术引擎。
 
-## 🌟 核心理论：五大公理纲领
+---
 
-本项目的数学形式化基于以下五个核心公理推进：
+## 🌟 核心理论 (Core Architecture)
 
-1. **底层状态空间与纯乘法演化网络**
-   系统剥离一切加法，建立在由全体素数集 \(\mathbb{P}\) 生成的无限维自由阿贝尔群上。引入基于素指数绝对值之和的**字长度量（Word Metric）**，确立底层演化的奇偶性守恒律（Gromov 乘积）。
-2. **正交对称分解与 \([q, u]\) 坐标系**
-   拒绝不对称拆解，将任意状态唯一分解为对称投影 \(q\)（规模/模长）与反对称投影 \(u\)（偏度/相位）。
-3. **拓扑紧化与克利福德-莫比乌斯环面**
-   引入有限预算 \(B\) 下的反周期边界条件，使底层的素数指数生活在奇数阶模环 \(\mathbb{Z}_{2B+1}\) 中。通过 \(B+1\) 次整数幂**完美替代分数次幂（开平方）**，在拓扑上引入莫比乌斯扭结，免疫多值函数歧义。
-4. **构造性 `dlog` 与原生代数乘法**
-   定义离散双曲面积算子 \(S_p(t)\)（Strassen 谱投影）。通过**交叉整数次幂碰撞**，在纯有理数域内原生激发出负号，实现复数乘法（\(i^2 = -1\)）的离散涌现。
-5. **连续统的极限投影**
-   当 \(B \to \infty\) 时，通过二维乘性戴德金分割与对数映射的重整化收敛，将底层的纯乘法克利福德环面完美投影为宏观的连续复平面 \(\mathbb{C}\)。
+传统解析数论与量子场论将平滑复平面 $\mathbb{C}$ 视为先验背景舞台，这种“先取连续极限、再做代数运算”的自顶向下范式不可避免地陷入 $0 \times \infty$ 奇点与紫外发散（平滑陷阱）。本项目反转运算次序，建立**“先保离散精确代数结构，最后取同步极限（Structure Before Limit）”**的四层架构：
 
-## 🏗️ 仓库结构
+1. **共享算力预算与原生双曲性 (`Core/`)**：在全体素数 $\mathbb{P}$ 生成的双分支自由阿贝尔群上施加共享凯莱字长预算 $L(x) + L(w) \le B$。无需预设非阿贝尔曲率，双曲坐标叶状结构（径向等积双曲线 $xw$ 与角向等比射线 $x/w$）及图论干涉天花板 $C(x,w) \le \min(L(x), L(w))$ 从资源竞争中自然涌现。
+2. **离散凯莱-克利福德环面与无 $i$ 自旋 (`Torus/` & `Clifford/`)**：引入奇数阶模周期 $\mathbb{Z}_{2B+1}$（使开平方化为精确整数次幂 $x^{B+1}$，消除无理数与黎曼叶歧义）、原生辛对合 $J(x,w)=(w, x^{-1})$（$J^2 = \ominus \mathrm{Id}$）与有理凯莱旋子 $R_1(\tau)$，消除捏缩奇点并内生导出费米子 $4\pi$ 莫比乌斯自旋拓扑与**零浮点漂移的严格幺正演化**。
+3. **素数基底有理对数与预极限域闭合 (`Valuation/`)**：利用素数显式构造性 $\mathbb{Z}$-基底（无需 Hamel 基与选择公理）及双曲鞋带行列式面积，定义孪生有理常数 $(\tilde{e}_B, \tilde{\pi}_B)$ 与有理离散对数 $\operatorname{DLog}_B : (\mathbb{Q}_{>0}, \times) \to (\mathbb{Q}, +)$。借助切比雪夫素数定理与 $q$-进赋值证明其在任意有限预算 $B$ 下**严格满射到 $\mathbb{Q}$**，在取极限之前即获得精确商域同构与**离散欧拉恒等式**。
+4. **视界外代数通量与反重整化物理 (`Horizon/` & `Physics/`)**：在有限预算视界中通过多项式约分与离散裂项（Discrete Telescoping）代数消除反射奇点与圈图发散，导出奇 Zeta 值 $\zeta(3), \zeta(5)$ 的 $O(4^{-B})$ 严格有理夹逼界，并以跨视界高阶外代数楔积 $\Omega_M \in \bigwedge^{M+1}\mathbb{Z}^{M+1}$ 刻画有理数、代数数与超越数的**视界三分律**。
 
-本项目采用了代码、可视化与学术论文相分离的现代化科研架构：
+---
+
+## ⚖️ 公理基石说明：计算纯净性现状与「纯 ZF（无 AC）」演进路线
+
+本项目在逻辑基础与形式化工程上确立了明确的**近期铁律**与**远期公理重构目标**：
+
+### 1. 我们的终极逻辑目标：`ZF`（经典排中律 `LEM`，但彻底剔除选择公理 `AC`）
+在数学基础层面，本理论的目标公理系统是**不合选择公理的经典集合论/类型论（`ZF` / Classic Logic without Choice）**：
+- **保留排中律（Law of Excluded Middle, $P \lor \neg P$）**：我们完全接受经典二值逻辑在命题真值判定上的清晰性；
+- **拒绝选择公理（Axiom of Choice, AC）**：我们严格拒绝一切非构造性的无穷任意选择黑盒（如非构造性 Hamel 基、Zorn 引理黑盒、不可测集构造）。本框架中的所有基底（素数集 $\mathbb{P}$）、测度（有理哈尔赋值 $\mu_B$）与连续统逼近（二维有理戴德金分割）均由显式确定性算法给出。
+
+### 2. 当前 Lean 4 工程现状：100% 算法可计算，但证明层暂借 `Mathlib4` 经典引理
+在当前的 Lean 4 实现中，我们严格区分**「计算层（Data / `Type`）」**与**「证明层（Proof / `Prop`）」**：
+- ✅ **计算层（已 100% 达成零妥协纯净性）**：核心库（`Core`、`Torus`、`Valuation`、`Clifford`、`Horizon`、`Physics`）中的所有数据类型、代数算子与物理演化函数**严禁使用 `noncomputable` 关键字，严禁导入 `Real` / `Complex` / `Float`**。所有算子均可直接通过 `#eval` 精确求值，或经由 Lean 编译器擦除证明项（Proof Erasure）后编译为原生 C + GMP 任意精度二进制程序。
+- ⚠️ **证明层（当前仍存在隐式 `Classical.choice` 传递）**：如果你对当前库中的定理运行 `#print axioms`，仍会看到 `Classical.choice`。这**并非**因为我们的数学构造使用了选择公理，而是源于 Lean 4 标准库与 `Mathlib4` 的底层历史设计——在依赖类型论中，`Mathlib4` 未将排中律 `Classical.em` 设为独立原语，而是直接假设了更强的希尔伯特选择算子 `Classical.choice`，再通过 Diaconescu 定理由 `choice` 导出排中律。因此，只要在证明中调用了 `Mathlib4` 的基础数论或有限集（`Finset`）引理，其证明树就会被动染上 `Classical.choice`。
+
+### 3. 社区共建倡议（Future Work：重造无 `AC` 的 `ZF` 基础轮子）
+为了避免在项目初期陷入重写数万行初等代数与数论（如切比雪夫定理、$p$-进赋值）的工程泥潭，我们当前优先依托 `Mathlib4` 完成整套构造性数学与克利福德量子物理引擎的搭建。
+
+**我们的长期开源愿景是与形式化数学社区携手，逐步推进底层去 `AC` 化重构：**
+1. 以规范有序无重复列表（Canonical Sorted Lists）等纯构造性数据结构替换依赖经典商集的底层容器；
+2. 将命题层的排中律（`LEM : ∀ P : Prop, P ∨ ¬P`）与类型层的选择算子（`Classical.choice`）在内核公理层面彻底解耦；
+3. 最终将本仓库的全部定理迁移至纯粹的 **`ZF`（`propext` + `Quot.sound` + `LEM`，零 `Classical.choice`）** 基础轮子之上。欢迎对构造性数学与公理极小化感兴趣的社区伙伴共同参与！
+
+---
+
+## 🏗️ 仓库结构 (Repository Layout)
+
+本项目采用核心形式化库、原生量子计算实验室、学术论文与可视化脚本相分离的现代化科研架构：
 
 ```text
 wavefront-2d/
-├── ConstructiveContinuum/  # [Lean 4] 核心构造性数学机器证明代码
-│   ├── Basic.lean          
-│   ├── Axiom1_State.lean   # 第一公理：状态空间与字长度量
-│   ├── Axiom2_Decomp.lean  # 第二公理：[q, u] 正交分解
-│   ├── Axiom3_Compact.lean # 第三公理：Z_{2B+1} 拓扑紧化
-│   └── Axiom4_Cross.lean   # 第四公理：交叉幂次碰撞
-├── paper/                  # [LaTeX] 学术论文草稿与排版源码
-│   ├── main.tex            
-│   └── figures/            # 自动生成的图表输出目录
-└── scripts/                # [Python] 几何可视化与辅助计算脚本
-    ├── plot_dedekind.py    
-    └── remove_dup.py       # BibTeX 去重工具
+├── lakefile.toml                     -- Lake 工程配置（双库隔离 + qm-lab 原生二进制构建）
+├── lean-toolchain                    -- Lean 4 版本锁定（v4.37.0-rc2，启用 module 系统）
+├── ConstructiveContinuum.lean        -- 核心数学库根入口：汇总导出全部纯可计算模块（零 IO / 零 Float）
+├── QuantumMain.lean                  -- CLI 可执行总入口：import 核心库与 QuantumDemos，导出 public def main
+│
+├── ConstructiveContinuum/            -- 【核心形式化数学与构造性物理库】
+│   ├── Core/                         -- [第1层] 离散算力底座与共享预算几何
+│   │   ├── PrimeVec.lean             -- 素数生成自由阿贝尔群（显式可计算支撑集）与正有理数求值
+│   │   ├── WordMetric.lean           -- 凯莱字长度量 L(x)、离散间隙刚性 (L < 1 ↔ x = 1)
+│   │   └── SharedBudget.lean         -- 共享预算滤过 V_B、配分扇区 Ω_B、Gromov 抵消因子 C(x,w) 与完美抵消定理
+│   │
+│   ├── Torus/                        -- [第2层] 离散克利福德环面与内生自旋
+│   │   ├── OddModular.lean           -- Z_{2B+1} 奇数阶截断、无 2-挠精确整数开方 x^(B+1)、[q, u] 正交双射
+│   │   ├── MobiusSpin.lean           -- 视界跨越 p^B · p ≡ p^(-B) 符号翻转与费米子 4π 双重遍历同调
+│   │   └── SymplecticJ.lean          -- 无 i 辛对合 J(x,w)=(w,x⁻¹)、J² = ⊖Id、预算均分扇区 σ=1/2 唯一不变性
+│   │
+│   ├── Valuation/                    -- [第3层] 外代数测度、孪生常数与预极限域
+│   │   ├── Shoelace.lean             -- ℚ² 二阶楔积行列式、有向多边形鞋带面积算子
+│   │   ├── TwinConstants.lean        -- 预算驱动有理常数 (e_B, π_B) 与精确有理误差界
+│   │   ├── DiscreteLog.lean          -- 素数基底 DLog_B、有理哈尔测度、切比雪夫 q-进严格满射定理 (DLog_B = ℚ)
+│   │   └── PreLimitField.lean        -- 分辨率商域 F_B ≅ ℚ²、诱导交叉乘法 ⊗_B、离散弧度与精确离散欧拉恒等式
+│   │
+│   ├── Clifford/                     -- [第4层] 有理克利福德代数与精确幺正运动学
+│   │   ├── CayleyRotor.lean          -- 有理凯莱旋子 R_1(τ)、零误差模长守恒、离散三角函数 (cos_B, sin_B)
+│   │   ├── GeometricProduct.lean     -- 有理克利福德代数 Cl_{p,q}(ℚ)（内积 = Gromov 收缩，外积 = 鞋带楔积）
+│   │   └── ExactUnitary.lean         -- 无 i 算子凯莱变换 U = (I - τJH)(I + τJH)⁻¹ 及严格幺正定理 U†U = I
+│   │
+│   ├── Horizon/                      -- [第5层] 视界外代数通量与预极限消奇点（反重整化层）
+│   │   ├── Dedekind2D.lean           -- 二维双曲扇形盒、纯序比较黑盒与有理区间套收缩
+│   │   ├── ExteriorFlux.lean         -- 高阶外代数楔积 Ω_M、视界三分律框架与构造性超越数判据（引理 A）
+│   │   ├── DiscreteGamma.lean        -- 有理高斯-欧拉算子 Γ_B(s) 与 0×∞ 反射奇点的形式多项式精确约分
+│   │   └── ZetaLadder.lean           -- 奇 Zeta (ζ_B(3), ζ_B(5)) 视界余项裂项核、O(4⁻ᴮ) 严格有理上下界与分母压缩
+│   │
+│   ├── Physics/                      -- [第6层] 构造性量子物理定理层（纯数学证明，零 IO / 零 Float）
+│   │   ├── BornBudget.lean           -- 共享预算配分 σ + (1-σ) = 1、Hopf 纤维化有理布洛赫球与有理玻恩定则
+│   │   ├── CliffordOscillator.lean   -- 有限预算克利福德谐振子：从奇数阶环与离散间隙导出精确零点能（无紫外发散）
+│   │   ├── DiracSpinor.lean          -- 纯有理狄拉克旋量代数与莫比乌斯边界 2π/4π 量子干涉定理
+│   │   └── FiniteLoopRG.lean         -- 预极限圈图代数：用 DLog_B + Γ_B 裂项流替代 ad-hoc 紫外减除的收敛定理
+│   │
+│   ├── Bridge/                       -- [隔离边界层] 仅在此处允许接触 Mathlib 经典 ℝ/ℂ 做渐近对照
+│   │   ├── SyncCompletion.lean       -- B → ∞ 三重同步完备化定理（与经典 Complex 域同构）
+│   │   └── CriticalLine.lean         -- 共享预算完美抵消定理对临界线 Re(s)=1/2 的几何推论
+│   │
+│   └── Compute/                      -- [库内验证与公理追踪台]
+│       ├── AxiomAudit.lean           -- 计算可构性检查（零 noncomputable / 零 Real）与 ZF 去 AC 迁移追踪清单
+│       └── EvalBench.lean            -- 编辑器内轻量级 #eval 单元测试（e_B, π_B, ζ_B(5) 有理区间实时抽检）
+│
+├── QuantumDemos/                     -- 【可执行量子计算实验室（编译为原生 C + GMP 二进制程序）】
+│   ├── Common/
+│   │   ├── ExactMatrix.lean          -- 基于无分数 Bareiss 消元与矩阵快速幂的精确有理矩阵引擎
+│   │   └── FloatBaseline.lean        -- 传统 IEEE-754 浮点 RK4 / 泰勒截断对照组（展示传统数值非幺正崩坏）
+│   ├── Demo1_ZeroDriftUnitary.lean   -- [运动学] 百万步薛定谔演化：1/1 绝对概率守恒 vs 浮点幺正崩溃
+│   ├── Demo2_MobiusSpinor4Pi.lean    -- [拓扑自旋] 无 i 纯有理斯特恩-革拉赫 / 2π 负号与 4π 复原干涉仪
+│   ├── Demo3_DeltaScatteringRG.lean  -- [反重整化王牌] 二维 δ-势量子散射：无需紫外抵消项的精确束缚态与相移计算
+│   └── Demo4_RabiBlochTrajectory.lean-- [量子比特操控] 有理凯莱旋子驱动拉比振荡，导出精确布洛赫球有理轨迹
+│
+├── paper/                            -- [LaTeX] 学术论文源码与排版输出
+│   ├── Wavefronts_Dynamics_2D.tex    -- 核心理论手稿
+│   └── figures/                      -- 自动生成的几何与物理演化图表目录
+└── scripts/                          -- [Python] 几何可视化与辅助数值探索脚本
+    └── remove_dup.py                 -- BibTeX 文献去重工具
 ```
 
-## 🚀 快速开始
+---
 
-### 1. 形式化证明 (Lean 4)
-本项目使用 **Lean 4** 进行严格的机器证明。
-- 确保已安装 Lean 4 (推荐通过 VS Code 插件自动安装工具链)。
-- 在根目录获取 Mathlib 缓存并编译：
-  ```bash
-  lake exe cache get
-  lake build
-  ```
+## 🚀 快速开始 (Quick Start)
 
-### 2. 可视化脚本 (Python + uv)
-本项目使用 [uv](https://github.com/astral-sh/uv) 作为极速 Python 包管理器。
+### 1. 形式化验证与编译 (Lean 4)
+本项目基于 **Lean 4 (`v4.37.0-rc2`)** 模块系统构建：
+```bash
+# 拉取预编译的 Mathlib4 缓存（免去本地漫长编译）
+lake exe cache get
+
+# 编译核心构造性数学库
+lake build
+
+# （待 QuantumDemos 模块就绪后）编译并运行原生精确量子物理演示程序
+lake exe qm-lab
+```
+
+### 2. 可视化与辅助脚本 (Python + uv)
+本项目使用 [uv](https://github.com/astral-sh/uv) 管理 Python 环境以生成论文可视化图表。
+
+---
 
 ## 📄 许可证 (License)
 
@@ -60,7 +139,7 @@ wavefront-2d/
 - **软件代码** (所有 `.lean` 和 `.py` 文件) 采用 **[Apache License 2.0](LICENSE)** 协议。
 - **学术文档与图表** (所有 `.tex`, `.pdf` 及图片文件) 采用 **[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)** (知识共享署名 4.0 国际) 协议。
 
-## ✍️ 作者
+## ✍️ 作者 (Authors)
 
-- **[Jingwei Chen]** - *Initial work & Core Theory*
+- **Jingwei Chen** - *Initial work, Foundational Theory & Architecture*
 - **AI Assistant (Gemini)** - *Code engineering & Lean 4 formalization support*
