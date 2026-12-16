@@ -17,6 +17,7 @@ public import ConstructiveContinuum.Valuation.Shoelace
 public import ConstructiveContinuum.Valuation.TwinConstants
 public import ConstructiveContinuum.Valuation.HarmonicLog
 public import ConstructiveContinuum.Valuation.LogCalibration
+public import ConstructiveContinuum.Valuation.ChebyshevPole
 
 
 /-!
