@@ -10,6 +10,8 @@ public import ConstructiveContinuum.Core.WordMetric
 public import ConstructiveContinuum.Core.SharedBudget
 
 public import ConstructiveContinuum.Torus.SymplecticJ
+public import ConstructiveContinuum.Torus.OddModular
+public import ConstructiveContinuum.Torus.MobiusSpin
 
 /-!
 # Constructive Continuum

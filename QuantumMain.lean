@@ -6,6 +6,7 @@ Authors: Jingwei Chen
 module
 
 import ConstructiveContinuum
+import QuantumDemos.Demo1_ZeroDriftUnitary
 
 /-!
 # Constructive Quantum Mechanics Laboratory (CLI)
@@ -15,7 +16,7 @@ anti-renormalization scattering benchmarks.
 
 ## Usage
 * `lake exe qm-lab`
-* `lake exe qm-lab --demo=1 --budget=50`
+* `lake exe qm-lab --demo=1 --budget=10`
 * `lake exe qm-lab --help`
 -/
 
@@ -23,10 +24,10 @@ namespace QuantumLab
 
 /-- Parsed command-line configuration for the laboratory runner. -/
 structure Config where
-  /-- Selected demo index (`0` runs all demos, `1..4` runs a specific demo). -/
+  /-- Selected demo index (`0` runs all active demos, `1..4` runs a specific demo). -/
   demo : Nat := 0
   /-- Shared computational word-length budget `B`. -/
-  budget : Nat := 20
+  budget : Nat := 10
   /-- Show help message and exit. -/
   showHelp : Bool := false
   deriving Repr
@@ -56,29 +57,28 @@ def printHelp : IO Unit := do
   IO.println "Usage: lake exe qm-lab [OPTIONS]"
   IO.println ""
   IO.println "Options:"
-  IO.println "  --demo=<0|1|2|3|4>   Select demo to run (0 = run summary, default: 0)"
-  IO.println "  --budget=<N>         Set shared computational budget B (default: 20)"
+  IO.println "  --demo=<0|1|2|3|4>   Select demo to run (0 = run all active, default: 0)"
+  IO.println "  --budget=<N>         Set shared computational budget B (default: 10)"
   IO.println "  -h, --help           Display this help message"
   IO.println ""
   IO.println "Available Demos:"
-  IO.println "  1 : Zero-Drift Unitary Evolution (Exact Cayley Rotor vs Float RK4)"
+  IO.println "  1 : Zero-Drift Unitary Evolution (Exact Cayley Rotor vs Float RK4) [ONLINE]"
   IO.println "  2 : i-Free Mobius Spinor & 4π Interferometer on Z_{2B+1}"
   IO.println "  3 : 2D Delta-Potential Scattering without UV Counterterms"
   IO.println "  4 : Rational Bloch Trajectory & Exact Rabi Oscillations"
 
 /-- Dispatch and execute the requested quantum benchmark. -/
 def runDemo (cfg : Config) : IO UInt32 := do
-  IO.println "================================================================"
+  IO.println "======================================================================================================"
   IO.println "  Constructive Continuum : Exact Rational Quantum Lab (v0.1.0)"
   IO.println s!"  Shared Computational Budget B = {cfg.budget}"
-  IO.println "================================================================"
+  IO.println "======================================================================================================"
   match cfg.demo with
   | 0 =>
-    IO.println "[Status] Core library linked successfully."
-    IO.println "[Ready]  Pass --demo=1..4 as QuantumDemos modules come online."
+    QuantumDemos.Demo1.run cfg.budget
     return 0
   | 1 =>
-    IO.println s!"[Demo 1] Zero-Drift Unitary Evolution (B = {cfg.budget}) — TODO: wire Demo1"
+    QuantumDemos.Demo1.run cfg.budget
     return 0
   | 2 =>
     IO.println s!"[Demo 2] Mobius 4π Spinor Interferometer (B = {cfg.budget}) — TODO: wire Demo2"
