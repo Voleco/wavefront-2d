@@ -28,7 +28,7 @@ public import ConstructiveContinuum.Valuation.PreLimitField
 public import ConstructiveContinuum.Horizon.Dedekind2D
 public import ConstructiveContinuum.Horizon.TelescopingKernel
 public import ConstructiveContinuum.Horizon.ZetaLadder
-
+public import ConstructiveContinuum.Horizon.DiscreteGamma
 /-!
 # Constructive Continuum
 
