@@ -483,6 +483,11 @@ theorem dLog_sub (B : ℕ) (v w : PrimeVec) : dLog B (v - w) = dLog B v - dLog B
   unfold dLog
   rw [wtLog_sub, sub_div]
 
+theorem dLog_nsmul (B n : ℕ) (v : PrimeVec) :
+    dLog B (n • v) = (n : ℚ) * dLog B v := by
+  unfold dLog
+  rw [wtLog_nsmul, mul_div_assoc]
+
 theorem dLog_zsmul (B : ℕ) (z : ℤ) (v : PrimeVec) :
     dLog B (z • v) = (z : ℚ) * dLog B v := by
   unfold dLog
@@ -512,6 +517,12 @@ Measures a multiplicative interval `[x₁, x₂]` on `PrimeVec` via `dLog B (x�
 def haarMeasure (B : ℕ) (x₁ x₂ : PrimeVec) : ℚ :=
   dLog B (x₂ - x₁)
 
+@[simp]
+theorem haarMeasure_self (B : ℕ) (x : PrimeVec) :
+    haarMeasure B x x = 0 := by
+  unfold haarMeasure
+  rw [sub_self, dLog_zero]
+
 /-- **Exact Multiplicative Translation Invariance (Haar Property)**:
 Shifting both endpoints by `a` (`(a * x₁, a * x₂)`, written `a + x₁, a + x₂` in `PrimeVec`)
 leaves `haarMeasure B` strictly invariant with zero error at every finite budget `B`. -/
@@ -522,6 +533,19 @@ theorem haarMeasure_translate (B : ℕ) (a x₁ x₂ : PrimeVec) :
   have hcancel : (a + x₂) - (a + x₁) = x₂ - x₁ := by
     ext p
     simp only [PrimeVec.sub_apply, PrimeVec.add_apply]
+    omega
+  rw [hcancel]
+
+/-- **Exact Interval Additivity of Rational Haar Valuation**:
+For any three points `x₁, x₂, x₃`, the measures over `[x₁, x₂]` and `[x₂, x₃]` sum
+identically to the measure over `[x₁, x₃]`. -/
+theorem haarMeasure_trans (B : ℕ) (x₁ x₂ x₃ : PrimeVec) :
+    haarMeasure B x₁ x₂ + haarMeasure B x₂ x₃ = haarMeasure B x₁ x₃ := by
+  unfold haarMeasure
+  rw [← dLog_add]
+  have hcancel : (x₂ - x₁) + (x₃ - x₂) = x₃ - x₁ := by
+    ext p
+    simp only [PrimeVec.add_apply, PrimeVec.sub_apply]
     omega
   rw [hcancel]
 
