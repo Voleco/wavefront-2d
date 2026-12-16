@@ -84,7 +84,9 @@ wavefront-2d/
 │   │   ├── Dedekind2D.lean           -- 二维双曲扇形盒、纯序比较黑盒与有理区间套收缩
 │   │   ├── ExteriorFlux.lean         -- 高阶外代数楔积 Ω_M、视界三分律框架与构造性超越数判据（引理 A）
 │   │   ├── DiscreteGamma.lean        -- 有理高斯-欧拉算子 Γ_B(s) 与 0×∞ 反射奇点的形式多项式精确约分
-│   │   └── ZetaLadder.lean           -- 奇 Zeta (ζ_B(3), ζ_B(5)) 视界余项裂项核、O(4⁻ᴮ) 严格有理上下界与分母压缩
+│   │   |
+|   │   ├── TelescopingKernel.lean      --  中心阶乘核 P_r(n)、裂项势 T_r(n) 与二项式恒等式
+|   │   └── ZetaLadder.lean                --  ζ(3), ζ(5) 有理逼近子、严格嵌套区间与有限截断精确余项
 │   │
 │   ├── Physics/                      -- [第6层] 构造性量子物理定理层（纯数学证明，零 IO / 零 Float）
 │   │   ├── BornBudget.lean           -- 共享预算配分 σ + (1-σ) = 1、Hopf 纤维化有理布洛赫球与有理玻恩定则
@@ -93,6 +95,8 @@ wavefront-2d/
 │   │   └── FiniteLoopRG.lean         -- 预极限圈图代数：用 DLog_B + Γ_B 裂项流替代 ad-hoc 紫外减除的收敛定理
 │   │
 │   ├── Bridge/                       -- [隔离边界层] 仅在此处允许接触 Mathlib 经典 ℝ/ℂ 做渐近对照
+|   │   ├── RealZetaBridge.lean            --  N → ∞ 贯通定理：Z^(3), Z^(5) 无条件卡死真实 ζ(3), ζ(5)
+|   │   ├── RealLogBridge.lean             --  Lemma 5.1 实对数夹逼、e_B → e 与 dLog B x → Real.log x
 │   │   ├── SyncCompletion.lean       -- B → ∞ 三重同步完备化定理（与经典 Complex 域同构）
 │   │   └── CriticalLine.lean         -- 共享预算完美抵消定理对临界线 Re(s)=1/2 的几何推论
 │   │

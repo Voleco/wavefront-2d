@@ -5,14 +5,17 @@ Authors: Jingwei Chen
 -/
 module
 
+-- Layer 1
 public import ConstructiveContinuum.Core.PrimeVec
 public import ConstructiveContinuum.Core.WordMetric
 public import ConstructiveContinuum.Core.SharedBudget
 
+-- Layer 2
 public import ConstructiveContinuum.Torus.SymplecticJ
 public import ConstructiveContinuum.Torus.OddModular
 public import ConstructiveContinuum.Torus.MobiusSpin
 
+-- Layer 3
 public import ConstructiveContinuum.Valuation.Shoelace
 public import ConstructiveContinuum.Valuation.TwinConstants
 public import ConstructiveContinuum.Valuation.HarmonicLog
@@ -20,6 +23,9 @@ public import ConstructiveContinuum.Valuation.LogCalibration
 public import ConstructiveContinuum.Valuation.ChebyshevPole
 public import ConstructiveContinuum.Valuation.DiscreteLog
 public import ConstructiveContinuum.Valuation.PreLimitField
+
+-- Layer 4
+public import ConstructiveContinuum.Horizon.TelescopingKernel
 
 /-!
 # Constructive Continuum
