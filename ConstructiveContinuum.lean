@@ -13,6 +13,9 @@ public import ConstructiveContinuum.Torus.SymplecticJ
 public import ConstructiveContinuum.Torus.OddModular
 public import ConstructiveContinuum.Torus.MobiusSpin
 
+public import ConstructiveContinuum.Valuation.Shoelace
+public import ConstructiveContinuum.Valuation.TwinConstants
+
 /-!
 # Constructive Continuum
 
