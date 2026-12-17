@@ -54,6 +54,7 @@ public import ConstructiveContinuum.Elliptic.RatInterval
 public import ConstructiveContinuum.Elliptic.RationalAGM
 public import ConstructiveContinuum.Elliptic.RealPeriod
 public import ConstructiveContinuum.Elliptic.PeriodCerts
+public import ConstructiveContinuum.Elliptic.LocalFrobenius
 
 /-!
 # Constructive Continuum
