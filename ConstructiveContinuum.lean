@@ -39,6 +39,10 @@ public import ConstructiveContinuum.Horizon.Log2Wavefront
 public import ConstructiveContinuum.Clifford.CayleyRotor
 public import ConstructiveContinuum.Clifford.GeometricProduct
 
+
+-- Layer Elliptic
+public import ConstructiveContinuum.Elliptic.WeierstrassModel
+
 /-!
 # Constructive Continuum
 
