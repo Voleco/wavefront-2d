@@ -48,6 +48,8 @@ public import ConstructiveContinuum.Elliptic.WeierstrassModel
 public import ConstructiveContinuum.Elliptic.WavefrontHeight
 public import ConstructiveContinuum.Elliptic.RatInterval
 public import ConstructiveContinuum.Elliptic.RationalAGM
+public import ConstructiveContinuum.Elliptic.RealPeriod
+public import ConstructiveContinuum.Elliptic.PeriodCerts
 
 /-!
 # Constructive Continuum
