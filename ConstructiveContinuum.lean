@@ -41,6 +41,8 @@ public import ConstructiveContinuum.Clifford.GeometricProduct
 public import ConstructiveContinuum.Clifford.SchurInverse
 public import ConstructiveContinuum.Clifford.ExactUnitary
 
+-- Layer Physics
+public import ConstructiveContinuum.Physics.BornBudget
 
 
 -- Layer Elliptic
