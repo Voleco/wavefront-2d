@@ -46,6 +46,7 @@ public import ConstructiveContinuum.Clifford.ExactUnitary
 -- Layer Elliptic
 public import ConstructiveContinuum.Elliptic.WeierstrassModel
 public import ConstructiveContinuum.Elliptic.WavefrontHeight
+public import ConstructiveContinuum.Elliptic.RationalAGM
 
 /-!
 # Constructive Continuum
