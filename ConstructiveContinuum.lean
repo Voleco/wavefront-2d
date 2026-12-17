@@ -43,6 +43,7 @@ public import ConstructiveContinuum.Clifford.ExactUnitary
 
 -- Layer Physics
 public import ConstructiveContinuum.Physics.BornBudget
+public import ConstructiveContinuum.Physics.CliffordOscillator
 
 
 -- Layer Elliptic
