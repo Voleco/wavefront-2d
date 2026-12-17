@@ -59,6 +59,31 @@ theorem scaleSqrtSeed_pos : ∀ (fuel : ℕ) (q : ℚ) {s : ℚ},
       · exact scaleSqrtSeed_pos fuel q (by linarith)
       · exact hs
 
+theorem scaleSqrtSeed_mul2 {fuel : ℕ} {q s : ℚ} (hf : 0 < fuel) (h : 4 * (s * s) ≤ q) :
+    scaleSqrtSeed fuel q s = scaleSqrtSeed (fuel - 1) q (2 * s) := by
+  cases fuel with
+  | zero => exact absurd hf (lt_irrefl 0)
+  | succ n =>
+    conv_lhs => unfold scaleSqrtSeed
+    simp [h]
+
+theorem scaleSqrtSeed_div2 {fuel : ℕ} {q s : ℚ}
+    (hf : 0 < fuel) (h1 : ¬ 4 * (s * s) ≤ q) (h2 : 4 * q ≤ s * s) :
+    scaleSqrtSeed fuel q s = scaleSqrtSeed (fuel - 1) q (s / 2) := by
+  cases fuel with
+  | zero => exact absurd hf (lt_irrefl 0)
+  | succ n =>
+    conv_lhs => unfold scaleSqrtSeed
+    simp [h1, h2]
+
+theorem scaleSqrtSeed_stop {fuel : ℕ} {q s : ℚ}
+    (hf : 0 < fuel) (h1 : ¬ 4 * (s * s) ≤ q) (h2 : ¬ 4 * q ≤ s * s) :
+    scaleSqrtSeed fuel q s = s := by
+  cases fuel with
+  | zero => exact absurd hf (lt_irrefl 0)
+  | succ n =>
+    conv_lhs => unfold scaleSqrtSeed
+    simp [h1, h2]
 /-- Single rational Heron step `u ↦ (u + q / u) / 2`. -/
 def heronStep (q u : ℚ) : ℚ :=
   (u + q / u) / 2
