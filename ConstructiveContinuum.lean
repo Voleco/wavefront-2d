@@ -56,6 +56,7 @@ public import ConstructiveContinuum.Elliptic.RealPeriod
 public import ConstructiveContinuum.Elliptic.PeriodCerts
 public import ConstructiveContinuum.Elliptic.LocalFrobenius
 public import ConstructiveContinuum.Elliptic.HigherWeightKernels
+public import ConstructiveContinuum.Elliptic.ModularSymbols
 
 /-!
 # Constructive Continuum
