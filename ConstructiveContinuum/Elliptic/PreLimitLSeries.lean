@@ -12,6 +12,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+public import ConstructiveContinuum.Elliptic.RatInterval
 
 /-!
 # Pre-Limit Rational L-Series, Rank-0 Engine, and Higher-Rank Interfaces (`PreLimitLSeries`)
@@ -123,17 +124,17 @@ theorem Valid.padSymm {ε : ℚ} (hε : 0 ≤ ε) {I : RatInterval} (hI : I.Vali
   unfold RatInterval.padSymm Valid at *
   linarith
 
-/-- Iterated positive interval squaring `I ↦ I^{2^s}` (`s` multiplications). -/
-def iterPow2Pos : ℕ → RatInterval → RatInterval
+/-- Iterated positive interval squaring `I ↦ I^{2^s}` with `bits`-bit dyadic coarsening. -/
+def iterPow2Pos (bits : ℕ) : ℕ → RatInterval → RatInterval
   | 0, I => I
   | s + 1, I =>
-    let sqI := I.mulPos I
-    iterPow2Pos s sqI
+    let sqI := (I.mulPos I).coarsenPos bits
+    iterPow2Pos bits s sqI
 
-theorem PosValid.iterPow2Pos : ∀ (s : ℕ) {I : RatInterval},
-    I.PosValid → (I.iterPow2Pos s).PosValid
+theorem PosValid.iterPow2Pos (bits : ℕ) : ∀ (s : ℕ) {I : RatInterval},
+    I.PosValid → (I.iterPow2Pos bits s).PosValid
   | 0, _, hI => hI
-  | s + 1, _, hI => (hI.mulPos hI).iterPow2Pos s
+  | s + 1, _, hI => ((hI.mulPos hI).coarsenPos bits).iterPow2Pos bits s
 
 end RatInterval
 
@@ -232,7 +233,7 @@ def expNegBox (m : ℕ) (xI : RatInterval) : RatInterval :=
   let box_at_hi := expNegSmallBox m u_hi
   let box_at_lo := expNegSmallBox m u_lo
   let baseBox : RatInterval := ⟨box_at_hi.lo, max box_at_lo.hi box_at_hi.lo⟩
-  baseBox.iterPow2Pos s
+  baseBox.iterPow2Pos (16 * m + 32) s
 
 theorem expNegBox_posValid (m : ℕ) (xI : RatInterval) :
     (expNegBox m xI).PosValid := by
@@ -246,7 +247,7 @@ theorem expNegBox_posValid (m : ℕ) (xI : RatInterval) :
         (max (expNegSmallBox m (xI.lo * scale)).hi
           (expNegSmallBox m (xI.hi * scale)).lo)).PosValid :=
     ⟨hhi.1, le_max_right _ _⟩
-  exact hbase.iterPow2Pos s
+  exact hbase.iterPow2Pos (16 * m + 32) s
 
 /-- Dyadic halving split `t = 2^e * u` with `u ∈ [1, 2)` for `t ≥ 1`. -/
 def dyadicLogSplit : ℕ → ℚ → ℕ × ℚ

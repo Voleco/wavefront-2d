@@ -184,9 +184,11 @@ theorem PosValid.sqrtBox {I : RatInterval} (hI : I.PosValid) (m : ℕ) :
 
 end RatInterval
 
-/-- Single interval Arithmetic-Geometric Mean step `(A, B) ↦ ((A + B)/2, √(A * B))`. -/
+/-- Single interval Arithmetic-Geometric Mean step `(A, B) ↦ ((A + B)/2, √(A * B))`
+with precision-coupled dyadic coarsening (`16 * m + 32` bits). -/
 def agmStep (m : ℕ) (A B : RatInterval) : RatInterval × RatInterval :=
-  ((A.add B).scalePos (1 / 2), (A.mulPos B).sqrtBox m)
+  let bits := 16 * m + 32
+  (((A.add B).scalePos (1 / 2)).coarsenPos bits, ((A.mulPos B).sqrtBox m).coarsenPos bits)
 
 /-- Structural `k`-step Gauss interval AGM iteration. -/
 def agmIter (m : ℕ) : ℕ → RatInterval → RatInterval → RatInterval × RatInterval
@@ -206,7 +208,9 @@ theorem agmStep_posValid (m : ℕ) {A B : RatInterval}
     (hA : A.PosValid) (hB : B.PosValid) :
     (agmStep m A B).1.PosValid ∧ (agmStep m A B).2.PosValid := by
   unfold agmStep
-  refine ⟨?_, (hA.mulPos hB).sqrtBox m⟩
+  dsimp only
+  refine ⟨?_, ((hA.mulPos hB).sqrtBox m).coarsenPos _⟩
+  apply RatInterval.PosValid.coarsenPos
   unfold RatInterval.scalePos RatInterval.add RatInterval.PosValid at *
   exact ⟨by linarith, by linarith⟩
 

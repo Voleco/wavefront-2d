@@ -27,23 +27,26 @@ namespace ConstructiveContinuum
 
 namespace Elliptic
 
-/-- Helper tactic: peels `scaleSqrtSeed` and `atanEvenSum` bottom-up via `norm_num`. -/
+/-- Helper tactic: peels `scaleSqrtSeed` before unfolding `coarsenPos` to avoid AST blow-up. -/
 local macro "cert_period" : tactic => `(tactic| (
   dsimp only
   simp only [periodOneRoot, periodThreeRoots, agmBox, agmIter, agmStep,
     piBoxFast, atanBox, atanEvenSum, atanPairTerm,
-    clampPos, RatInterval.sqrtBox, heronLower, heronUpper, heronIter, heronStep,
+    clampPos, RatInterval.sqrtBox,
+    heronLower, heronUpper, heronIter, heronStep,
     RatInterval.divPos, RatInterval.mulPos, RatInterval.scalePos, RatInterval.scale,
     RatInterval.add, RatInterval.sub, RatInterval.sq, RatInterval.hull, RatInterval.point,
     WeierstrassModel.b₂, WeierstrassModel.b₄,
     curve11a1, curve571a1, curve37a1, curve389a1]
+  try norm_num
   repeat (
+    (first
+      | simp (discharger := norm_num) only
+          [atanEvenSum, atanPairTerm,
+           scaleSqrtSeed_mul2, scaleSqrtSeed_div2, scaleSqrtSeed_stop]
+      | simp only [RatInterval.coarsenPos])
     try norm_num
-    simp (discharger := norm_num) only
-      [atanEvenSum, atanPairTerm,
-       scaleSqrtSeed_mul2, scaleSqrtSeed_div2, scaleSqrtSeed_stop]
-  )
-  norm_num))
+  )))
 
 /-- Certified sign-change root bracket `e₁ ∈ [4346 / 1000, 4347 / 1000]` on `11.a1`. -/
 theorem curve11a1_root_bracket :
