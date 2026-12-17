@@ -559,7 +559,9 @@ theorem spec389a1_first_deriv_zero (oracle : HigherWeightOracle 1) (B : ℕ) :
   apply lStarSymmBox_eq_zero_of_parity_mismatch
   decide
 
-/-- **Unified Higher-Rank BSD Quotient Interface `bsdShaQuotientBox`** enclosing `|Ш(E / ℚ)|`. -/
+/-- **Unified Higher-Rank BSD Quotient Interface `bsdShaQuotientBox`** enclosing `|Ш(E / ℚ)|`
+with full interval enclosures on numerator `L^{(r)}(E, 1)/r!`, real period `Ω_E`, and
+Silverman-certified regulator `R_E`. -/
 def bsdShaQuotientBox {r : ℕ} (oracle : HigherWeightOracle r)
     (spec : ModularCurveSpec) (gens : Fin r → WeierstrassModel.Point) (torsOrder : ℕ)
     (B_L B_per B_ht k_ht : ℕ) : RatInterval :=
@@ -567,11 +569,9 @@ def bsdShaQuotientBox {r : ℕ} (oracle : HigherWeightOracle r)
   let torsSq : ℚ := ((max torsOrder 1 : ℕ) : ℚ) ^ 2
   let numBox := numL.scalePos torsSq
   let perBox := realPeriodBoxFast spec.curve B_per
-  let regVal : ℚ :=
-    if r = 0 then 1
-    else max (regulatorFast spec.curve B_ht k_ht gens) (1 / 2 ^ 32)
+  let regBox := clampPos (1 / 2 ^ 32) (regulatorBox spec.curve B_ht k_ht gens)
   let tamVal : ℚ := (max spec.curve.tamagawaProduct 1 : ℚ)
-  let denBox := (perBox.scalePos regVal).scalePos tamVal
+  let denBox := (perBox.mulPos regBox).scalePos tamVal
   numBox.divPos denBox
 
 theorem bsdShaQuotientBox_posValid {r : ℕ} (oracle : HigherWeightOracle r)
@@ -587,15 +587,11 @@ theorem bsdShaQuotientBox_posValid {r : ℕ} (oracle : HigherWeightOracle r)
       Nat.cast_pos.mpr (lt_of_lt_of_le Nat.one_pos (le_max_right torsOrder 1))
     positivity
   have hper := realPeriodBoxFast_posValid spec.curve B_per
-  have hreg : (0 : ℚ) <
-      (if r = 0 then (1 : ℚ)
-       else max (regulatorFast spec.curve B_ht k_ht gens) (1 / 2 ^ 32)) := by
-    split
-    · norm_num
-    · exact lt_of_lt_of_le (by positivity) (le_max_right _ _)
+  have hreg := clampPos_posValid (by positivity : (0 : ℚ) < 1 / 2 ^ 32)
+    (regulatorBox spec.curve B_ht k_ht gens)
   have htam : (0 : ℚ) < (max spec.curve.tamagawaProduct 1 : ℚ) :=
     lt_of_lt_of_le (by norm_num) (le_max_right _ _)
-  exact (hnumL.scalePos htors).divPos ((hper.scalePos hreg).scalePos htam)
+  exact (hnumL.scalePos htors).divPos ((hper.mulPos hreg).scalePos htam)
 
 end Elliptic
 

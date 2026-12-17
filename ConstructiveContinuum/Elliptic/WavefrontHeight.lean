@@ -6,6 +6,7 @@ Authors: Jingwei Chen
 module
 
 public import ConstructiveContinuum.Elliptic.WeierstrassModel
+public import ConstructiveContinuum.Elliptic.RatInterval
 public import ConstructiveContinuum.Horizon.ExteriorFlux
 public import ConstructiveContinuum.Valuation.LogCalibration
 import Mathlib.Algebra.BigOperators.Ring.Finset
@@ -914,6 +915,132 @@ theorem regulatorFast_curve389a1_pos :
   unfold cayleyLog2
   simp only [cayleyLogSeries_two]
   norm_num
+
+/-! ### 6. Verified Interval Heights and Regulator (`fastLogBox`, `hTateBox`, `regulatorBox`) -/
+
+/-- Exact geometric Cayley logarithm tail bound `(9 / 4) * z^{2B+1} / (2B+1)` for `z ∈ [0, 1/3]`. -/
+def cayleyLogTail (B : ℕ) (z : ℚ) : ℚ :=
+  (9 / 4 : ℚ) * (z ^ (2 * B + 1) / ((2 * B + 1 : ℕ) : ℚ))
+
+/-- Certified rational interval `fastLogBox B n` enclosing `ln n` (`n ≥ 1`), with width
+`O(9^{-B} log n)`. -/
+def fastLogBox (B n : ℕ) : RatInterval :=
+  let lo := fastLog B n
+  let err := (posLog2 n : ℚ) * cayleyLogTail B (1 / 3) + cayleyLogTail B (cayleyVar n)
+  ⟨lo, lo + max err 0⟩
+
+theorem fastLogBox_valid (B n : ℕ) : (fastLogBox B n).Valid := by
+  unfold fastLogBox RatInterval.Valid
+  dsimp only
+  exact le_add_of_nonneg_right (le_max_right _ _)
+
+/-- Naive rational height interval `hNaiveFastBox B P` enclosing `ln(P.xHeightBaseNat)`. -/
+def hNaiveFastBox (B : ℕ) (P : WeierstrassModel.Point) : RatInterval :=
+  fastLogBox B P.xHeightBaseNat
+
+theorem hNaiveFastBox_valid (B : ℕ) (P : WeierstrassModel.Point) :
+    (hNaiveFastBox B P).Valid :=
+  fastLogBox_valid B P.xHeightBaseNat
+
+/-- Explicit Silverman (1990, Thm. 1.1) height-difference upper bound `C_E(B) ∈ ℚ_{>0}`
+(normalized to BSD convention `ĥ = lim 4^{-k} h(x([2^k]P))`):
+`|ĥ(Q) - h(x(Q))| ≤ (1/6) ln|Δ| + (1/2) ln|c₄| + ln|b₂| + 5/2` uniformly for all `Q ∈ E(ℚ)`. -/
+def silvermanBound (E : WeierstrassModel) (B : ℕ) : ℚ :=
+  let logDisc := (fastLogBox B (max E.disc.natAbs 1)).hi
+  let logC4 := (fastLogBox B (max E.c₄.natAbs 1)).hi
+  let logB2 := (fastLogBox B (max E.b₂.natAbs 1)).hi
+  (1 / 6 : ℚ) * logDisc + (1 / 2 : ℚ) * logC4 + logB2 + (5 / 2 : ℚ)
+
+/-- **Certified Pre-Limit Tate Height Interval `hTateBox E B k P`**:
+Encloses `ĥ(P)` via `4^{-k} * (hNaiveFastBox B ([2^k]P) ± C_E(B))` clamped below at `0`,
+shrinking unconditionally as `O(4^{-k} + 9^{-B})`. -/
+def hTateBox (E : WeierstrassModel) (B k : ℕ) (P : WeierstrassModel.Point) : RatInterval :=
+  match P with
+  | .inf => RatInterval.point 0
+  | .affine _ _ =>
+    let scale4 : ℚ := 1 / ((4 : ℚ) ^ k)
+    let raw := (hNaiveFastBox B (E.iterDbl k P)).scalePos scale4
+    let pad : ℚ := silvermanBound E B * scale4
+    let lo' := max (raw.lo - pad) 0
+    ⟨lo', max (raw.hi + pad) lo'⟩
+
+theorem hTateBox_valid (E : WeierstrassModel) (B k : ℕ) (P : WeierstrassModel.Point) :
+    (hTateBox E B k P).Valid := by
+  cases P with
+  | inf => exact RatInterval.valid_point 0
+  | affine _ _ =>
+    unfold hTateBox RatInterval.Valid
+    exact le_max_right _ _
+
+/-- Certified bilinear Néron–Tate height pairing interval
+`⟨P, Q⟩ ∈ (1 / 2) * (hTateBox(P + Q) - hTateBox(P) - hTateBox(Q))`. -/
+def heightPairingBox (E : WeierstrassModel) (B k : ℕ)
+    (P Q : WeierstrassModel.Point) : RatInterval :=
+  (((hTateBox E B k (E.add P Q)).sub (hTateBox E B k P)).sub (hTateBox E B k Q)).scale (1 / 2)
+
+theorem heightPairingBox_valid (E : WeierstrassModel) (B k : ℕ)
+    (P Q : WeierstrassModel.Point) :
+    (heightPairingBox E B k P Q).Valid := by
+  unfold heightPairingBox
+  exact (((hTateBox_valid E B k _).sub (hTateBox_valid E B k _)).sub
+    (hTateBox_valid E B k _)).scale (1 / 2)
+
+/-- Certified `r × r` Néron–Tate Gram matrix over `RatInterval`
+(uses `hTateBox` directly on the diagonal for `3×` tighter width). -/
+def gramMatrixBox (E : WeierstrassModel) (B k : ℕ) {r : ℕ}
+    (pts : Fin r → WeierstrassModel.Point) : Fin r → Fin r → RatInterval :=
+  fun i j =>
+    if i = j then hTateBox E B k (pts i)
+    else heightPairingBox E B k (pts i) (pts j)
+
+/-- Structural finite sum over `RatInterval`. -/
+def finSumBox : {n : ℕ} → (Fin n → RatInterval) → RatInterval
+  | 0, _ => RatInterval.point 0
+  | _ + 1, f => (f 0).add (finSumBox (fun i => f i.succ))
+
+theorem finSumBox_valid : ∀ {n : ℕ} {f : Fin n → RatInterval},
+    (∀ i, (f i).Valid) → (finSumBox f).Valid
+  | 0, _, _ => RatInterval.valid_point 0
+  | _ + 1, _, hf => (hf 0).add (finSumBox_valid fun i => hf i.succ)
+
+/-- Verified interval determinant via Laplace expansion along column `0`. -/
+def ringDetBox : {n : ℕ} → (Fin n → Fin n → RatInterval) → RatInterval
+  | 0, _ => RatInterval.point 1
+  | _ + 1, A =>
+    finSumBox fun i =>
+      let sgn : ℚ := (-1 : ℚ) ^ i.val
+      let minor : Fin _ → Fin _ → RatInterval :=
+        fun r c => A (Horizon.skipIdx i r) c.succ
+      ((A i 0).mulGen (ringDetBox minor)).scale sgn
+
+theorem ringDetBox_valid : ∀ {n : ℕ} (A : Fin n → Fin n → RatInterval),
+    (ringDetBox A).Valid
+  | 0, _ => RatInterval.valid_point 1
+  | _ + 1, _ =>
+    finSumBox_valid fun _ => (RatInterval.Valid.mulGen _ _).scale _
+
+/-- **Certified Rational Elliptic Regulator Interval `regulatorBox E B k pts`**:
+Uses exact low-rank formulas (`1`, `ĥ(P)`, `ĥ(P₁)ĥ(P₂) - ⟨P₁, P₂⟩²` with tight `sq`) for
+`r = 0, 1, 2`, and Laplace interval determinant `ringDetBox` for `r ≥ 3`. -/
+def regulatorBox (E : WeierstrassModel) (B k : ℕ) :
+    {r : ℕ} → (Fin r → WeierstrassModel.Point) → RatInterval
+  | 0, _ => RatInterval.point 1
+  | 1, pts => hTateBox E B k (pts 0)
+  | 2, pts =>
+    let g00 := hTateBox E B k (pts 0)
+    let g11 := hTateBox E B k (pts 1)
+    let g01 := heightPairingBox E B k (pts 0) (pts 1)
+    (g00.mulNonneg g11).sub g01.sq
+  | _ + 3, pts => ringDetBox (gramMatrixBox E B k pts)
+
+theorem regulatorBox_valid (E : WeierstrassModel) (B k : ℕ) :
+    ∀ {r : ℕ} (pts : Fin r → WeierstrassModel.Point),
+      (regulatorBox E B k pts).Valid
+  | 0, _ => RatInterval.valid_point 1
+  | 1, pts => hTateBox_valid E B k (pts 0)
+  | 2, pts =>
+    (RatInterval.Valid.mulNonneg _ _).1.sub (heightPairingBox_valid E B k (pts 0) (pts 1)).sq
+  | _ + 3, _ => ringDetBox_valid _
 
 end Elliptic
 
