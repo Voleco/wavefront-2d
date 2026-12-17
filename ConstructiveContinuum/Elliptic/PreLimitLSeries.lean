@@ -138,9 +138,10 @@ theorem PosValid.iterPow2Pos (bits : ℕ) : ∀ (s : ℕ) {I : RatInterval},
 
 end RatInterval
 
-/-- Adaptive logarithmic fuel guaranteeing `x / 2^fuel < 1/2` unconditionally for all `x : ℚ`. -/
+/-- Purely structural adaptive fuel
+using `posLog2` (`x / 2^(dyadicFuel x) < 1/2` for all `x : ℚ`). -/
 def dyadicFuel (x : ℚ) : ℕ :=
-  Nat.log2 (⌊max x 0⌋.toNat + 1) + 2
+  posLog2 (x.num.natAbs / x.den + 1) + 2
 
 /-- Find dyadic halving shift `s` such that `x / 2^s ≤ 1 / 2` (`fuel`-driven). -/
 def expHalvingShift : ℕ → ℚ → ℕ

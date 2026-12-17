@@ -943,13 +943,14 @@ theorem hNaiveFastBox_valid (B : ℕ) (P : WeierstrassModel.Point) :
   fastLogBox_valid B P.xHeightBaseNat
 
 /-- Explicit Silverman (1990, Thm. 1.1) height-difference upper bound `C_E(B) ∈ ℚ_{>0}`
-(normalized to BSD convention `ĥ = lim 4^{-k} h(x([2^k]P))`):
-`|ĥ(Q) - h(x(Q))| ≤ (1/6) ln|Δ| + (1/2) ln|c₄| + ln|b₂| + 5/2` uniformly for all `Q ∈ E(ℚ)`. -/
+(doubled for the BSD/LMFDB convention `ĥ_BSD = 2 ĥ_Sil = lim 4^{-k} h(x([2^k]P))`):
+majorizes `(5/12) ln|Δ| + (3/4) ln⁺|c₄| + ln⁺|b₂| + 2.833` by
+`|ĥ_BSD(Q) - h(x(Q))| ≤ (1/2) ln|Δ| + ln⁺|c₄| + ln⁺|b₂| + 3` uniformly for all `Q ∈ E(ℚ)`. -/
 def silvermanBound (E : WeierstrassModel) (B : ℕ) : ℚ :=
   let logDisc := (fastLogBox B (max E.disc.natAbs 1)).hi
   let logC4 := (fastLogBox B (max E.c₄.natAbs 1)).hi
   let logB2 := (fastLogBox B (max E.b₂.natAbs 1)).hi
-  (1 / 6 : ℚ) * logDisc + (1 / 2 : ℚ) * logC4 + logB2 + (5 / 2 : ℚ)
+  (1 / 2 : ℚ) * logDisc + logC4 + logB2 + (3 : ℚ)
 
 /-- **Certified Pre-Limit Tate Height Interval `hTateBox E B k P`**:
 Encloses `ĥ(P)` via `4^{-k} * (hNaiveFastBox B ([2^k]P) ± C_E(B))` clamped below at `0`,
