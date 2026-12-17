@@ -39,6 +39,8 @@ public import ConstructiveContinuum.Horizon.Log2Wavefront
 public import ConstructiveContinuum.Clifford.CayleyRotor
 public import ConstructiveContinuum.Clifford.GeometricProduct
 public import ConstructiveContinuum.Clifford.SchurInverse
+public import ConstructiveContinuum.Clifford.ExactUnitary
+
 
 /-!
 # Constructive Continuum
