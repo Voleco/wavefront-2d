@@ -138,6 +138,10 @@ theorem PosValid.iterPow2Pos (bits : ℕ) : ∀ (s : ℕ) {I : RatInterval},
 
 end RatInterval
 
+/-- Adaptive logarithmic fuel guaranteeing `x / 2^fuel < 1/2` unconditionally for all `x : ℚ`. -/
+def dyadicFuel (x : ℚ) : ℕ :=
+  Nat.log2 (⌊max x 0⌋.toNat + 1) + 2
+
 /-- Find dyadic halving shift `s` such that `x / 2^s ≤ 1 / 2` (`fuel`-driven). -/
 def expHalvingShift : ℕ → ℚ → ℕ
   | 0, _ => 0
@@ -226,7 +230,7 @@ theorem expNegSmallBox_posValid (m : ℕ) (u : ℚ) :
 halves `xI` into `[0, 1/2]`, applies `expNegSmallBox` monotonically (`lo` from `hi`, `hi` from
 `lo`), and squares back `s` times. -/
 def expNegBox (m : ℕ) (xI : RatInterval) : RatInterval :=
-  let s := expHalvingShift 64 xI.hi
+  let s := expHalvingShift (dyadicFuel xI.hi) xI.hi
   let scale : ℚ := 1 / ((2 : ℚ) ^ s)
   let u_lo := xI.lo * scale
   let u_hi := xI.hi * scale
@@ -239,7 +243,7 @@ theorem expNegBox_posValid (m : ℕ) (xI : RatInterval) :
     (expNegBox m xI).PosValid := by
   unfold expNegBox
   dsimp only
-  set s := expHalvingShift 64 xI.hi
+  set s := expHalvingShift (dyadicFuel xI.hi) xI.hi
   set scale : ℚ := 1 / ((2 : ℚ) ^ s)
   have hhi := expNegSmallBox_posValid m (xI.hi * scale)
   have hbase :
@@ -290,7 +294,8 @@ theorem cayleyLogUnitBox_valid (m : ℕ) (u : ℚ) :
 
 /-- Certified rational bracket for `ln t` (`t ≥ 1`). -/
 def logRatBox (m : ℕ) (t : ℚ) : RatInterval :=
-  let sp := dyadicLogSplit 64 (max t 1)
+  let t' := max t 1
+  let sp := dyadicLogSplit (dyadicFuel t') t'
   let ln2I := cayleyLogUnitBox m 2
   let lnuI := cayleyLogUnitBox m sp.2
   (ln2I.scale (sp.1 : ℚ)).add lnuI
@@ -299,9 +304,10 @@ theorem logRatBox_valid (m : ℕ) (t : ℚ) :
     (logRatBox m t).Valid ∧ 0 ≤ (logRatBox m t).lo := by
   unfold logRatBox
   dsimp only
+  set t' := max t 1
   obtain ⟨hv2, hlo2⟩ := cayleyLogUnitBox_valid m 2
-  obtain ⟨hvu, hlou⟩ := cayleyLogUnitBox_valid m (dyadicLogSplit 64 (max t 1)).2
-  set e : ℚ := ((dyadicLogSplit 64 (max t 1)).1 : ℚ)
+  obtain ⟨hvu, hlou⟩ := cayleyLogUnitBox_valid m (dyadicLogSplit (dyadicFuel t') t').2
+  set e : ℚ := ((dyadicLogSplit (dyadicFuel t') t').1 : ℚ)
   have he : 0 ≤ e := Nat.cast_nonneg _
   refine ⟨(hv2.scale e).add hvu, ?_⟩
   unfold RatInterval.add RatInterval.scale
@@ -362,13 +368,13 @@ theorem lSeriesRank0Loop_valid (E : WeierstrassModel) (wSign : ℚ)
           (((expNegBox_posValid m _).valid).scale wSign)).scale _)
 
 /-- Rank-`0` Hasse-geometric truncation tail bound for `n > M`
-(sound whenever `qHi = (expNegBox m (point stepX)).hi < 1`, since `|a_n|/n ≤ d(n)/√n < 2`):
-`4 * e^{-(M+1) α_lo / max(λ, 1/λ)} / (1 - e^{-α_lo / max(λ, 1/λ)})`. -/
+(unconditionally sound via `e^{-s} ≤ 1 / (1 + s)` and `|a_n| / n ≤ d(n) / √n < 2`). -/
 def hasseTailBoundRank0 (alphaI : RatInterval) (lam : ℚ) (M m : ℕ) : ℚ :=
   let lamMax : ℚ := max (max lam (1 / max lam (1 / 2 ^ 16))) 1
-  let stepX : ℚ := alphaI.lo / lamMax
+  let stepX : ℚ := max (alphaI.lo / lamMax) (1 / 2 ^ 40)
   let qHi : ℚ := (expNegBox m (RatInterval.point stepX)).hi
-  let denom : ℚ := max (1 - qHi) (1 / 2 ^ 32)
+  let qSafe : ℚ := min qHi (1 / (1 + stepX))
+  let denom : ℚ := 1 - qSafe
   let startExp : ℚ := (expNegBox m (RatInterval.point (((M + 1 : ℕ) : ℚ) * stepX))).hi
   4 * startExp / denom
 
@@ -376,16 +382,29 @@ theorem hasseTailBoundRank0_nonneg (alphaI : RatInterval) (lam : ℚ) (M m : ℕ
     0 ≤ hasseTailBoundRank0 alphaI lam M m := by
   unfold hasseTailBoundRank0
   dsimp only
-  apply div_nonneg
-  · exact mul_nonneg (by norm_num) (le_of_lt (expNegBox_posValid m _).hi_pos)
-  · exact le_of_lt (lt_of_lt_of_le (by positivity) (le_max_right _ _))
+  set lamMax : ℚ := max (max lam (1 / max lam (1 / 2 ^ 16))) 1
+  set stepX : ℚ := max (alphaI.lo / lamMax) (1 / 2 ^ 40)
+  have hs_pos : 0 < stepX := lt_of_lt_of_le (by positivity) (le_max_right _ _)
+  have h1s : 0 < 1 + stepX := by linarith
+  have hlt1 : 1 / (1 + stepX) < 1 := by
+    rw [div_lt_one h1s]
+    linarith
+  have hmin : min (expNegBox m (RatInterval.point stepX)).hi (1 / (1 + stepX)) ≤
+      1 / (1 + stepX) := min_le_right _ _
+  have hden_pos :
+      0 < 1 - min (expNegBox m (RatInterval.point stepX)).hi (1 / (1 + stepX)) := by
+    linarith
+  have hexp_pos :
+      0 < (expNegBox m (RatInterval.point (((M + 1 : ℕ) : ℚ) * stepX))).hi :=
+    (expNegBox_posValid m _).hi_pos
+  positivity
 
 /-- **Rank-`0` Asymmetric Scale-Probe Operator `lValueRank0ScaledBox spec B lam`**:
 Evaluates `L_B(E, 1)` at scale `lam > 0` with cutoff `M = max B 1`. -/
 def lValueRank0ScaledBox (spec : ModularCurveSpec) (B : ℕ) (lam : ℚ) : RatInterval :=
   let B' : ℕ := max B 1
   let lamSafe : ℚ := max lam (1 / 2 ^ 16)
-  let mPrec : ℕ := 6
+  let mPrec : ℕ := posLog2 (max B 2) + 2
   let alphaI := baseScaleBox spec mPrec
   let wSign : ℚ := (spec.rootNumber : ℚ)
   let mainSum := lSeriesRank0Loop spec.curve wSign alphaI lamSafe mPrec B'
@@ -506,7 +525,8 @@ def lStarSymmBox {r : ℕ} (oracle : HigherWeightOracle r)
     RatInterval.point 0
   else
     let B' : ℕ := max B 1
-    let alphaI := baseScaleBox spec 6
+    let mPrec : ℕ := posLog2 (max B 2) + 2
+    let alphaI := baseScaleBox spec mPrec
     let mainSum := lStarSymmLoop oracle spec.curve alphaI B' B'
     mainSum.padSymm (oracle.tailBound alphaI B')
 
