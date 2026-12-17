@@ -27,6 +27,12 @@ globs = ["QuantumDemos.+"]
 # Demo 中打印数据对比表可能较宽，局部关闭 100 字符行宽警告
 leanOptions = { weak.linter.style.longLine = false }
 
+# 用于放缩等探索实验区域
+[[lean_lib]]
+name = "Probes"
+globs = ["Probes.+"]
+leanOptions = { weak.linter.style.longLine = false }
+
 # 3. 编译为原生 C 二进制的量子计算 CLI 入口
 [[lean_exe]]
 name = "qm-lab"
