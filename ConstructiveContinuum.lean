@@ -55,6 +55,7 @@ public import ConstructiveContinuum.Elliptic.RationalAGM
 public import ConstructiveContinuum.Elliptic.RealPeriod
 public import ConstructiveContinuum.Elliptic.PeriodCerts
 public import ConstructiveContinuum.Elliptic.LocalFrobenius
+public import ConstructiveContinuum.Elliptic.HigherWeightKernels
 
 /-!
 # Constructive Continuum
