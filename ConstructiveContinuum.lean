@@ -41,7 +41,11 @@ public import ConstructiveContinuum.Clifford.GeometricProduct
 public import ConstructiveContinuum.Clifford.SchurInverse
 public import ConstructiveContinuum.Clifford.ExactUnitary
 
-
+-- Layer Physics
+public import ConstructiveContinuum.Physics.BornBudget
+public import ConstructiveContinuum.Physics.CliffordOscillator
+public import ConstructiveContinuum.Physics.DiracSpinor
+public import ConstructiveContinuum.Physics.FiniteLoopRG
 
 -- Layer Elliptic
 public import ConstructiveContinuum.Elliptic.WeierstrassModel
