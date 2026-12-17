@@ -42,6 +42,11 @@ public import ConstructiveContinuum.Clifford.SchurInverse
 public import ConstructiveContinuum.Clifford.ExactUnitary
 
 
+
+-- Layer Elliptic
+public import ConstructiveContinuum.Elliptic.WeierstrassModel
+public import ConstructiveContinuum.Elliptic.WavefrontHeight
+
 /-!
 # Constructive Continuum
 
