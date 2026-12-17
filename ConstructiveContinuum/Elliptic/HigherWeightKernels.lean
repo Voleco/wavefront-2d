@@ -20,8 +20,9 @@ Resolves the analytic challenges of higher-rank (`r = 1, 2`) pre-limit L-series 
 within `ℚ` (`Real`-free, `i`-free, `γ`-free, `noncomputable`-free, `sorry`-free):
 1. **Convergent Euler Geometric-Grid Quadrature (`expInt1GeomBox`, `mellinG2GeomBox`)**:
    Integrates `G₁(x) = E₁(x)` and `G₂(x) = ∫₁^∞ e^{-xt}(ln t / t) dt` over multiplicative nodes
-   `t_k = ((B + 1) / B)^k` (`k = 0 .. K_B`) with sound early horizon cutoff (`x t_k ≥ 32`),
-   instantiating `HigherWeightOracle 1` and `HigherWeightOracle 2`.
+   `t_k = ((B + 1) / B)^k` (`k = 0 .. K_B`) with budget-coupled precision `m = posLog2 B + 2`,
+   dyadic coarsening `16 * m + 32` bits, and early horizon cutoff `4 * m + 16`, instantiating
+   `HigherWeightOracle 1` and `HigherWeightOracle 2`.
 2. **Sound Unconditional Tail Envelopes (`hasseTailBoundOrder`)**:
    Uses the exact rational majorant `e^{-s} ≤ 1 / (1 + s) < 1` and includes the exact small-`x`
    factor `1 / x_{M+1}^r` from `G_r(x) ≤ e^{-x} / x^r`.
@@ -60,13 +61,12 @@ def geomGridSteps (B : ℕ) : ℕ :=
   B' * (posLog2 B' + 4)
 
 /-- Structural geometric quadrature loop for `G₁(x) = E₁(x) = ∫₁^∞ (e^{-xt} / t) dt`
-along `t_{k+1} = ρ * t_k` (`ρ > 1`), stopping early once `x.lo * t_cur ≥ 32` (at which point
-the exact tail bracket `[0, e^{-x T} / (x T)]` is already `< 10⁻¹⁵`). -/
-def expInt1GeomLoop (m : ℕ) (xI : RatInterval) (rho : ℚ) :
+along `t_{k+1} = ρ * t_k` (`ρ > 1`), with parameterized coarsening `bits` and horizon `cutoff`. -/
+def expInt1GeomLoop (m bits : ℕ) (cutoff : ℚ) (xI : RatInterval) (rho : ℚ) :
     ℕ → ℚ → RatInterval → (ℚ × RatInterval)
   | 0, t_cur, acc => (t_cur, acc)
   | rem + 1, t_cur, acc =>
-    if 32 ≤ xI.lo * t_cur then
+    if cutoff ≤ xI.lo * t_cur then
       (t_cur, acc)
     else
       let t_next : ℚ := rho * t_cur
@@ -75,42 +75,45 @@ def expInt1GeomLoop (m : ℕ) (xI : RatInterval) (rho : ℚ) :
       let lo_step : ℚ := ((rho - 1) / rho) * e_right.lo
       let hi_step : ℚ := (rho - 1) * e_left.hi
       let panel : RatInterval := ⟨lo_step, max hi_step lo_step⟩
-      let acc' := (acc.add panel).coarsen 64
-      expInt1GeomLoop m xI rho rem t_next acc'
+      let acc' := (acc.add panel).coarsen bits
+      expInt1GeomLoop m bits cutoff xI rho rem t_next acc'
 
-theorem expInt1GeomLoop_valid (m : ℕ) (xI : RatInterval) {rho : ℚ} (hrho1 : 1 ≤ rho) :
+theorem expInt1GeomLoop_valid (m bits : ℕ) (cutoff : ℚ) (xI : RatInterval)
+    {rho : ℚ} (hrho1 : 1 ≤ rho) :
     ∀ (rem : ℕ) {t_cur : ℚ} {acc : RatInterval},
       0 < t_cur → acc.Valid →
-      0 < (expInt1GeomLoop m xI rho rem t_cur acc).1 ∧
-      (expInt1GeomLoop m xI rho rem t_cur acc).2.Valid
+      0 < (expInt1GeomLoop m bits cutoff xI rho rem t_cur acc).1 ∧
+      (expInt1GeomLoop m bits cutoff xI rho rem t_cur acc).2.Valid
   | 0, _, _, ht, hacc => ⟨ht, hacc⟩
   | rem + 1, t_cur, acc, ht, hacc => by
     unfold expInt1GeomLoop
     dsimp only
-    by_cases hstop : 32 ≤ xI.lo * t_cur
+    by_cases hstop : cutoff ≤ xI.lo * t_cur
     · rw [cond_pos hstop]
       exact ⟨ht, hacc⟩
     · rw [cond_neg hstop]
       have hrho_pos : 0 < rho := lt_of_lt_of_le zero_lt_one hrho1
       have htnext : 0 < rho * t_cur := mul_pos hrho_pos ht
-      exact expInt1GeomLoop_valid m xI hrho1 rem htnext
-        ((hacc.add (le_max_right _ _)).coarsen 64)
+      exact expInt1GeomLoop_valid m bits cutoff xI hrho1 rem htnext
+        ((hacc.add (le_max_right _ _)).coarsen bits)
 
 /-- **Convergent `γ`-Free Rational Kernel `expInt1GeomBox B xI`** enclosing `E₁(x)`:
 Combines exact Haar-cancelled geometric panels over `[1, T_end]` with the rigorous positive
-tail bracket `[0, e^{-x T_end} / (x T_end)]`. -/
+tail bracket `[0, e^{-x T_end} / (x T_end)]`, scaling precision with `B`. -/
 def expInt1GeomBox (B : ℕ) (xI : RatInterval) : RatInterval :=
   let B' : ℕ := max B 2
-  let m : ℕ := 6
+  let m : ℕ := posLog2 B' + 2
+  let bits : ℕ := 16 * m + 32
+  let cutoff : ℚ := (4 * m + 16 : ℚ)
   let rho : ℚ := ((B' + 1 : ℕ) : ℚ) / (B' : ℚ)
   let K : ℕ := geomGridSteps B'
   let xSafe := clampPos (1 / 2 ^ 40) xI
-  let res := expInt1GeomLoop m xSafe rho K 1 (RatInterval.point 0)
+  let res := expInt1GeomLoop m bits cutoff xSafe rho K 1 (RatInterval.point 0)
   let T_end : ℚ := res.1
   let xT := xSafe.scalePos T_end
   let tailHi : ℚ := ((expNegBox m xT).divPos xT).hi
   let tailI : RatInterval := ⟨0, max tailHi 0⟩
-  (res.2.add tailI).coarsen 64
+  (res.2.add tailI).coarsen bits
 
 theorem expInt1GeomBox_valid (B : ℕ) (xI : RatInterval) :
     (expInt1GeomBox B xI).Valid := by
@@ -123,17 +126,20 @@ theorem expInt1GeomBox_valid (B : ℕ) (xI : RatInterval) :
     rw [le_div_iff₀ hB'_pos]
     push_cast
     linarith
-  have hloop := expInt1GeomLoop_valid 6 (clampPos (1 / 2 ^ 40) xI) hrho1
+  set m := posLog2 B' + 2
+  set bits := 16 * m + 32
+  set cutoff : ℚ := (4 * m + 16 : ℚ)
+  have hloop := expInt1GeomLoop_valid m bits cutoff (clampPos (1 / 2 ^ 40) xI) hrho1
     (geomGridSteps B') zero_lt_one (RatInterval.valid_point 0)
-  exact (hloop.2.add (le_max_right _ _)).coarsen 64
+  exact (hloop.2.add (le_max_right _ _)).coarsen bits
 
 /-- Structural geometric quadrature loop for `G₂(x) = ∫₁^∞ e^{-xt} (ln t / t) dt`
-along `t_k = ρ^k` where `ln(t_k) = k * ln(ρ)`, stopping early once `x.lo * t_cur ≥ 32`. -/
-def mellinG2GeomLoop (m : ℕ) (xI lnRhoI : RatInterval) (rho : ℚ) :
+along `t_k = ρ^k` where `ln(t_k) = k * ln(ρ)`, with parameterized `bits` and `cutoff`. -/
+def mellinG2GeomLoop (m bits : ℕ) (cutoff : ℚ) (xI lnRhoI : RatInterval) (rho : ℚ) :
     ℕ → ℕ → ℚ → RatInterval → (ℚ × RatInterval)
   | 0, _, t_cur, acc => (t_cur, acc)
   | rem + 1, k, t_cur, acc =>
-    if 32 ≤ xI.lo * t_cur then
+    if cutoff ≤ xI.lo * t_cur then
       (t_cur, acc)
     else
       let t_next : ℚ := rho * t_cur
@@ -144,26 +150,27 @@ def mellinG2GeomLoop (m : ℕ) (xI lnRhoI : RatInterval) (rho : ℚ) :
       let lo_step : ℚ := ((rho - 1) / rho) * e_right.lo * ln_lo
       let hi_step : ℚ := (rho - 1) * e_left.hi * ln_hi
       let panel : RatInterval := ⟨lo_step, max hi_step lo_step⟩
-      let acc' := (acc.add panel).coarsen 64
-      mellinG2GeomLoop m xI lnRhoI rho rem (k + 1) t_next acc'
+      let acc' := (acc.add panel).coarsen bits
+      mellinG2GeomLoop m bits cutoff xI lnRhoI rho rem (k + 1) t_next acc'
 
-theorem mellinG2GeomLoop_valid (m : ℕ) (xI lnRhoI : RatInterval) {rho : ℚ} (hrho1 : 1 ≤ rho) :
+theorem mellinG2GeomLoop_valid (m bits : ℕ) (cutoff : ℚ) (xI lnRhoI : RatInterval)
+    {rho : ℚ} (hrho1 : 1 ≤ rho) :
     ∀ (rem k : ℕ) {t_cur : ℚ} {acc : RatInterval},
       0 < t_cur → acc.Valid →
-      0 < (mellinG2GeomLoop m xI lnRhoI rho rem k t_cur acc).1 ∧
-      (mellinG2GeomLoop m xI lnRhoI rho rem k t_cur acc).2.Valid
+      0 < (mellinG2GeomLoop m bits cutoff xI lnRhoI rho rem k t_cur acc).1 ∧
+      (mellinG2GeomLoop m bits cutoff xI lnRhoI rho rem k t_cur acc).2.Valid
   | 0, _, _, _, ht, hacc => ⟨ht, hacc⟩
   | rem + 1, k, t_cur, acc, ht, hacc => by
     unfold mellinG2GeomLoop
     dsimp only
-    by_cases hstop : 32 ≤ xI.lo * t_cur
+    by_cases hstop : cutoff ≤ xI.lo * t_cur
     · rw [cond_pos hstop]
       exact ⟨ht, hacc⟩
     · rw [cond_neg hstop]
       have hrho_pos : 0 < rho := lt_of_lt_of_le zero_lt_one hrho1
       have htnext : 0 < rho * t_cur := mul_pos hrho_pos ht
-      exact mellinG2GeomLoop_valid m xI lnRhoI hrho1 rem (k + 1) htnext
-        ((hacc.add (le_max_right _ _)).coarsen 64)
+      exact mellinG2GeomLoop_valid m bits cutoff xI lnRhoI hrho1 rem (k + 1) htnext
+        ((hacc.add (le_max_right _ _)).coarsen bits)
 
 /-- **Convergent `γ`-Free Rank-`2` Kernel `mellinG2GeomBox B xI`** enclosing
 `G₂(x) = ∫₁^∞ e^{-xt} (ln t / t) dt`:
@@ -172,19 +179,21 @@ the exact integration-by-parts remainder
 `[0, e^{-x T_end} (K_B ln(ρ_B) + 1 / (x T_end)) / (x T_end)]`. -/
 def mellinG2GeomBox (B : ℕ) (xI : RatInterval) : RatInterval :=
   let B' : ℕ := max B 2
-  let m : ℕ := 6
+  let m : ℕ := posLog2 B' + 2
+  let bits : ℕ := 16 * m + 32
+  let cutoff : ℚ := (4 * m + 16 : ℚ)
   let rho : ℚ := ((B' + 1 : ℕ) : ℚ) / (B' : ℚ)
   let lnRhoI := logRatBox m rho
   let K : ℕ := geomGridSteps B'
   let xSafe := clampPos (1 / 2 ^ 40) xI
-  let res := mellinG2GeomLoop m xSafe lnRhoI rho K 0 1 (RatInterval.point 0)
+  let res := mellinG2GeomLoop m bits cutoff xSafe lnRhoI rho K 0 1 (RatInterval.point 0)
   let T_end : ℚ := res.1
   let xT := xSafe.scalePos T_end
   let inv_xT := (RatInterval.point 1).divPos xT
   let lnT_hi : ℚ := (K : ℚ) * lnRhoI.hi
   let tailHi : ℚ := (expNegBox m xT).hi * (lnT_hi + inv_xT.hi) * inv_xT.hi
   let tailI : RatInterval := ⟨0, max tailHi 0⟩
-  (res.2.add tailI).coarsen 64
+  (res.2.add tailI).coarsen bits
 
 theorem mellinG2GeomBox_valid (B : ℕ) (xI : RatInterval) :
     (mellinG2GeomBox B xI).Valid := by
@@ -197,10 +206,13 @@ theorem mellinG2GeomBox_valid (B : ℕ) (xI : RatInterval) :
     rw [le_div_iff₀ hB'_pos]
     push_cast
     linarith
-  have hloop := mellinG2GeomLoop_valid 6 (clampPos (1 / 2 ^ 40) xI)
-    (logRatBox 6 (((B' + 1 : ℕ) : ℚ) / (B' : ℚ))) hrho1
+  set m := posLog2 B' + 2
+  set bits := 16 * m + 32
+  set cutoff : ℚ := (4 * m + 16 : ℚ)
+  have hloop := mellinG2GeomLoop_valid m bits cutoff (clampPos (1 / 2 ^ 40) xI)
+    (logRatBox m (((B' + 1 : ℕ) : ℚ) / (B' : ℚ))) hrho1
     (geomGridSteps B') 0 zero_lt_one (RatInterval.valid_point 0)
-  exact (hloop.2.add (le_max_right _ _)).coarsen 64
+  exact (hloop.2.add (le_max_right _ _)).coarsen bits
 
 /-! ### 2. Sound Unconditional Tail Bounds & `HigherWeightOracle` Instances -/
 
@@ -262,16 +274,20 @@ theorem hasseTailBoundOrder_nonneg (r : ℕ) (alphaI : RatInterval) (lam : ℚ) 
 def oracleRank1 : HigherWeightOracle 1 where
   kernel := expInt1GeomBox
   kernel_valid := expInt1GeomBox_valid
-  tailBound := fun alphaI B => hasseTailBoundOrder 1 alphaI 1 (max B 1) 6
-  tailBound_nonneg := fun alphaI B => hasseTailBoundOrder_nonneg 1 alphaI 1 (max B 1) 6
+  tailBound := fun alphaI B =>
+    hasseTailBoundOrder 1 alphaI 1 (max B 1) (posLog2 (max B 2) + 2)
+  tailBound_nonneg := fun alphaI B =>
+    hasseTailBoundOrder_nonneg 1 alphaI 1 (max B 1) (posLog2 (max B 2) + 2)
 
 /-- **Concrete Certified Rank-`2` Oracle Instance (`oracleRank2`)** plugging directly into
 `PreLimitLSeries.lStarSymmBox` and `bsdShaQuotientBox` (e.g., for `389.a1`). -/
 def oracleRank2 : HigherWeightOracle 2 where
   kernel := mellinG2GeomBox
   kernel_valid := mellinG2GeomBox_valid
-  tailBound := fun alphaI B => hasseTailBoundOrder 2 alphaI 1 (max B 1) 6
-  tailBound_nonneg := fun alphaI B => hasseTailBoundOrder_nonneg 2 alphaI 1 (max B 1) 6
+  tailBound := fun alphaI B =>
+    hasseTailBoundOrder 2 alphaI 1 (max B 1) (posLog2 (max B 2) + 2)
+  tailBound_nonneg := fun alphaI B =>
+    hasseTailBoundOrder_nonneg 2 alphaI 1 (max B 1) (posLog2 (max B 2) + 2)
 
 /-! ### 3. Boundary-Corrected Asymmetric Scale Probes (`r = 1` & `r = 2`) -/
 
@@ -315,7 +331,7 @@ def lSeriesRank1ScaledLoop (E : WeierstrassModel) (wSign : ℚ)
       let term_fwd := g1_fwd.sub (lnLamI.mulGen g0_fwd)
       let term_dual := g1_dual.add (lnLamI.mulGen g0_dual)
       let combined := term_fwd.sub (term_dual.scale wSign)
-      (prev.add (combined.scale coeff)).coarsen 64
+      (prev.add (combined.scale coeff)).coarsen (16 * m + 32)
 
 theorem lSeriesRank1ScaledLoop_valid (E : WeierstrassModel) (wSign : ℚ)
     (alphaI lnLamI : RatInterval) (lam : ℚ) (B m : ℕ) :
@@ -331,7 +347,7 @@ theorem lSeriesRank1ScaledLoop_valid (E : WeierstrassModel) (wSign : ℚ)
       exact ((lSeriesRank1ScaledLoop_valid E wSign alphaI lnLamI lam B m n_pred).add
         ((((expInt1GeomBox_valid B _).sub (RatInterval.Valid.mulGen _ _)).sub
           (((expInt1GeomBox_valid B _).add (RatInterval.Valid.mulGen _ _)).scale wSign)).scale
-          _)).coarsen 64
+          _)).coarsen (16 * m + 32)
 
 /-- **Boundary-Corrected Rank-`2` Term** at scale `lam > 0`:
 `[G₂(x_+) - ln(λ) G₁(x_+) + (ln²λ / 2) G₀(x_+)]`
@@ -361,7 +377,7 @@ def lSeriesRank2ScaledLoop (E : WeierstrassModel) (wSign : ℚ)
       let term_fwd := (g2_fwd.sub (lnLamI.mulGen g1_fwd)).add (halfLnSqI.mulGen g0_fwd)
       let term_dual := (g2_dual.add (lnLamI.mulGen g1_dual)).add (halfLnSqI.mulGen g0_dual)
       let combined := term_fwd.add (term_dual.scale wSign)
-      (prev.add (combined.scale coeff)).coarsen 64
+      (prev.add (combined.scale coeff)).coarsen (16 * m + 32)
 
 theorem lSeriesRank2ScaledLoop_valid (E : WeierstrassModel) (wSign : ℚ)
     (alphaI lnLamI halfLnSqI : RatInterval) (lam : ℚ) (B m : ℕ) :
@@ -378,7 +394,7 @@ theorem lSeriesRank2ScaledLoop_valid (E : WeierstrassModel) (wSign : ℚ)
         (((((mellinG2GeomBox_valid B _).sub (RatInterval.Valid.mulGen _ _)).add
             (RatInterval.Valid.mulGen _ _)).add
           ((((mellinG2GeomBox_valid B _).add (RatInterval.Valid.mulGen _ _)).add
-            (RatInterval.Valid.mulGen _ _)).scale wSign)).scale _)).coarsen 64
+            (RatInterval.Valid.mulGen _ _)).scale wSign)).scale _)).coarsen (16 * m + 32)
 
 /-- **Exact Boundary-Corrected Rank-`2` Scale Operator `lStarRank2ScaledBox spec B M lam`**:
 Evaluates `(α / 2) Λ''(1)` with quadrature fineness `B` and series cutoff `M` at scale `lam > 0`
@@ -387,7 +403,7 @@ def lStarRank2ScaledBox (spec : ModularCurveSpec) (B M : ℕ) (lam : ℚ) : RatI
   let B' := max B 4
   let M' := max M 1
   let lamSafe := max lam (1 / 2 ^ 16)
-  let mPrec : ℕ := 6
+  let mPrec : ℕ := posLog2 B' + 2
   let alphaI := baseScaleBox spec mPrec
   let lnLamI := signedLogRatBox mPrec lamSafe
   let halfLnSqI := lnLamI.sq.scale (1 / 2)
@@ -404,7 +420,7 @@ theorem lStarRank2ScaledBox_valid (spec : ModularCurveSpec) (B M : ℕ) (lam : �
     (lStarRank2ScaledBox spec B M lam).Valid := by
   unfold lStarRank2ScaledBox
   dsimp only
-  exact (lSeriesRank2ScaledLoop_valid _ _ _ _ _ _ _ 6 (max M 1)).padSymm (le_max_right _ _)
+  exact (lSeriesRank2ScaledLoop_valid _ _ _ _ _ _ _ _ (max M 1)).padSymm (le_max_right _ _)
 
 /-- **Scale-Invariance Self-Consistency Gap `scaleResonanceGapRank2 spec B M lam₁ lam₂`**:
 Measures interval separation between scales `lam₁` and `lam₂` (`0` iff intervals overlap).
