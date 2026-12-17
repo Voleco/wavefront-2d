@@ -38,6 +38,7 @@ public import ConstructiveContinuum.Horizon.Log2Wavefront
 -- Layer Clifford
 public import ConstructiveContinuum.Clifford.CayleyRotor
 public import ConstructiveContinuum.Clifford.GeometricProduct
+public import ConstructiveContinuum.Clifford.SchurInverse
 
 /-!
 # Constructive Continuum
