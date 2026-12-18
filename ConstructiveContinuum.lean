@@ -28,6 +28,7 @@ public import ConstructiveContinuum.Valuation.HarmonicCocycle
 -- Layer Expr
 public import ConstructiveContinuum.Expr.QPoly
 public import ConstructiveContinuum.Expr.QRatFunc
+public import ConstructiveContinuum.Expr.LaurentOrbit
 
 -- Layer 4
 public import ConstructiveContinuum.Horizon.Dedekind2D
