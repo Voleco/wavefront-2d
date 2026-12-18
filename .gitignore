@@ -53,3 +53,6 @@ Thumbs.db
 
 
 /temp
+
+# 探索性的python脚本
+scripts/explore/
