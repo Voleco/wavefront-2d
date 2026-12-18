@@ -26,7 +26,8 @@ public import ConstructiveContinuum.Valuation.PreLimitField
 public import ConstructiveContinuum.Valuation.HarmonicCocycle
 
 -- Layer Expr
-public import ConstructiveContinuum.Expr.Qpoly
+public import ConstructiveContinuum.Expr.QPoly
+public import ConstructiveContinuum.Expr.QRatFunc
 
 -- Layer 4
 public import ConstructiveContinuum.Horizon.Dedekind2D
