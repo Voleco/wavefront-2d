@@ -25,6 +25,9 @@ public import ConstructiveContinuum.Valuation.DiscreteLog
 public import ConstructiveContinuum.Valuation.PreLimitField
 public import ConstructiveContinuum.Valuation.HarmonicCocycle
 
+-- Layer Expr
+public import ConstructiveContinuum.Expr.Qpoly
+
 -- Layer 4
 public import ConstructiveContinuum.Horizon.Dedekind2D
 public import ConstructiveContinuum.Horizon.TelescopingKernel
