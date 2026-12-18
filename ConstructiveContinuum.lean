@@ -43,6 +43,7 @@ public import ConstructiveContinuum.Horizon.ExteriorFlux
 public import ConstructiveContinuum.Horizon.HorizonTrichotomy
 
 public import ConstructiveContinuum.Horizon.Log2Wavefront
+public import ConstructiveContinuum.Horizon.ExpWavefront
 
 -- Layer Clifford
 public import ConstructiveContinuum.Clifford.CayleyRotor
