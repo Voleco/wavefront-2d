@@ -17,24 +17,24 @@
 4. **视界外代数通量、超越数判据与预极限消奇点 (`Horizon/`)**：
    - **二维乘性戴德金完备化**：纯通过有理序比较枚举有限波前多胞体 $V_B^{\mathrm{fin}}$，构造单调嵌套的双曲扇形盒并证明极限锁定定理；
    - **预极限奇点消除与奇 Zeta 维数阶梯**：通过有理高斯-欧拉算子 $\Gamma_B(s)$ 在赋值前多项式约分消除 $0 \times \infty$ 反射奇点；通过中心阶乘裂项势 $T_r(n)$ 导出 $\zeta(3), \zeta(5)$ 的 $O(4^{-B})$ 严格嵌套有理上下界（内生涌现截断 $\zeta(2)$ 权重）；
-   - **视界三分律与外代数通量 $\Omega_M$**：以跨视界高阶外代数楔积 $\Omega_M \in \bigwedge^{M+1}\mathbb{Z}^{M+1} \cong \mathbb{Z}$ 将数的代数复杂度几何化——机器验证有理数在 $M=1$ 坍缩、二次代数数（佩尔-凯莱波前 $\sqrt{m^2+1}$）在 $M=1$ 持续喷发通量而在 $M=2$ 精确秩坍缩，由整数离散间隙导出构造性超越数通用判据（引理 A），并构建 $\ln 2$ 的分母压缩波前（`Log2Wavefront`）。
+   - **视界三分律与外代数通量 $\Omega_M$**：以跨视界高阶外代数楔积 $\Omega_M \in \bigwedge^{M+1}\mathbb{Z}^{M+1} \cong \mathbb{Z}$ 将数的代数复杂度几何化——机器验证有理数在 $M=1$ 坍缩、二次代数数（佩尔-凯莱波前 $\sqrt{m^2+1}$）在 $M=1$ 持续喷发通量而在 $M=2$ 精确秩坍缩，由整数离散间隙导出构造性超越数通用判据（引理 A），并构建 $\ln 2$ 的分母压缩波前（`Log2Wavefront` + `Bridge/Log2Irrational` 完整无理性闭环）。
 5. **有理克利福德几何代数与精确幺正动力学 (`Clifford/`)**：
    - **射影圆周群律与离散三角学**：构建覆盖南极点的齐次射影旋子与预算复合有理三角函数 $(\cos_B, \sin_B)$，在任意有理参数下零漂移满足 $\cos_B^2 + \sin_B^2 \equiv 1$；
-   - **克利福德几何积与无 $i$ 泡利旋量**：在纯 $\mathbb{Q}$ 上建立平面克利福德代数 $\mathrm{Cl}_{2,0}(\mathbb{Q})$（将内积收缩与鞋带楔积统一为 $uv = u\cdot v + u\wedge v$）与三维泡利代数 $\mathrm{Cl}_{3,0}(\mathbb{Q})$（由三维体积伪标量 $I_3 = \sigma_1\sigma_2\sigma_3$ 内生导出 $I_3^2 = -1$），实现完全无需平方根的 $\mathrm{Spin}(2)/\mathrm{Spin}(3)$ 双重覆盖三明治旋转；
-   - **零主元 $O(n^3)$ 舒尔求逆与离散诺特定理**：利用严格增生不变量（Strict Accretivity）实现零行交换、零选择公理的 $O(n^3)$ 数组记忆化分块 LDU 矩阵求逆 `schurInv`，构造任意维无 $i$ 算子凯莱演化 $U(\tau) = (I - \tau J H)(I + \tau J H)^{-1}$，无条件证明任意步数演化下的**绝对概率守恒**与**精确离散诺特荷/能量守恒**（$[Q, H] = 0 \implies [Q, U(\tau)] \equiv 0$）。
+   - **克利福德几何积与无 $i$ 泡利旋量**：在纯 $\mathbb{Q}$ 上建立平面克利福德代数 $\mathrm{Cl}_{2,0}(\mathbb{Q})$ 与三维泡利代数 $\mathrm{Cl}_{3,0}(\mathbb{Q})$（由三维体积伪标量 $I_3 = \sigma_1\sigma_2\sigma_3$ 内生导出 $I_3^2 = -1$），实现完全无需平方根的 $\mathrm{Spin}(2)/\mathrm{Spin}(3)$ 双重覆盖三明治旋转；
+   - **零主元 $O(n^3)$ 舒尔求逆与离散诺特定理**：利用严格增生不变量实现零行交换、零选择公理的 $O(n^3)$ 分块 LDU 矩阵求逆 `schurInv`，构造任意维无 $i$ 算子凯莱演化 $U(\tau) = (I - \tau J H)(I + \tau J H)^{-1}$，无条件证明任意步数下的**绝对概率守恒**与**精确离散诺特荷/能量守恒**。
 6. **构造性量子物理重构与无重整化场论引擎 (`Physics/`)**：
    全程告别形式虚数 $i$、无理平方根与 $\infty - \infty$ 紫外抵消项，在纯 $\mathbb{Q}$ 上重构四大基础量子模型：
-   - **有理玻恩定则与 Hopf–Bloch 同变性 (`BornBudget`)**：将双分支预算配分 $\sigma_x + \sigma_w = 1$ 对接量子测量概率 $P_\uparrow + P_\downarrow = 1$，证明纯态精确有理球面恒等式 $\|\mathbf{S}(\psi)\|^2 = \|\psi\|^4$（克利福德均分扇区 $\sigma=1/2$ 精确对应布洛赫赤道 $S_z = 0$），并确立 $\mathrm{SU}(2) \to \mathrm{SO}(3)$ 塞曼/拉比演化的精确凯莱-罗德里格斯同变性；
-   - **有限预算克利福德谐振子 (`CliffordOscillator`)**：在奇数维空间 `CVec (2B + 1)` 上建立无 $\sqrt{n}$ 的 Bargmann–Fock 有理升降算符，证明边界态吸收 `-2B` 反常使 $\operatorname{Tr}[a_B, a_B^\dagger] \equiv 0$，内生导出内部态精确半整数能谱 $E_k = (k + 1/2)\omega$、严格零点能谱隙 $E_0 = \omega/2 > 0$ 与紫外有限的闭式真空总迹 $(2B^2 + B)\omega$；
-   - **无 $i$ 相对论狄拉克旋量与 $4\pi$ 自旋干涉仪 (`DiracSpinor`)**：在 `CMat 4` 分块代数上机器证明无根号爱因斯坦质能色散恒等式 $H_{\mathrm{Dirac}}(\mathbf{p}, m)^2 = (|\mathbf{p}|^2 + m^2)I_4$、相对论螺旋度与无质量手征诺特守恒、闭式有理颤动（Zitterbewegung）正反粒子混杂率，以及基于无 $\sqrt{2}$ 分束器 `⟨1/2, ±1/2⟩` 的马赫-曾德尔干涉仪（连接 `MobiusSpin` 证明 $2\pi$ 旋转亮端口 100% 相消归零、$4\pi$ 旋转精确复原）；
-   - **预极限圈图代数与无减除渐近自由 RG 流 (`FiniteLoopRG`)**：以双曲鞋带圈和 `loopBubble` 重构二维吸引 $\delta$-势量子散射，证明零截断漂移的精确离散重整化群半群律、纯有理渐近自由（$0 < g_B(M_2) < g_B(M_1)$）、维数嬗变束缚态极点下的紫外截断无关性以及无需重调抵消项的 $O(1/B^2)$ 预算细分收敛性。
-7. **纯有理椭圆曲线算术几何与预极限 BSD 底座 (`Elliptic/`)**：
-   在不引入实数 $\mathbb{R}$、复数 $i$、无理根号及 `noncomputable` 的前提下，重构 BSD 猜想代数与几何侧的全部超越不变量：
-   - **广义整模型与精确群律 (`WeierstrassModel`)**：完备实现整系数广义 Weierstrass 方程、Tate 不变式合冲恒等式（$1728\Delta = c_4^3 - c_6^2$）、机器验证曲线闭合的精确有理弦切群律及 $(2,3,1)$-加权射影整三元组；内置 `11.a1` ($r=0$)、`571.a1` ($r=0, |\Sha|=4$)、`37.a1` ($r=1$) 与最小秩 2 曲线 `389.a1` ($r=2, P_1+P_2=P_3$) 标准靶场；
-   - **双轨波前高度与外代数调节子 (`WavefrontHeight`)**：基于素数基底 `dLog_B` 与高阶拉普拉斯外积 `ringDet` 建立理论主轨（证明无穷远归零、偶对称、精确 $4^m$ 倍点缩放、超平面秩坍缩、`11.a1` 扭点周期衰减及 `37.a1` 闭式有理调节子），并配以免素因子分解的二进-凯莱高速轨（`fastLog`），机器证明秩 2 曲线 `389.a1` 二阶外积调节子严格正定（$R_{389.\text{a1}}(P_1, P_2) > 0$）；
-   - **无根号有理区间 AGM 与实周期证书 (`RatInterval` / `RationalAGM` / `RealPeriod` / `PeriodCerts`)**：通过二进缩放海伦上下界与 $(3,4,5)$ 凯莱旋子恒等式 $R_1(1/2)\times R_1(1/3)=R_1(1)$ 构造双轨有理 $\pi$ 盒与无根号高斯 AGM；利用 $c_4 > 0$（当 $\Delta > 0$）的有理驻点屏障严格隔离单分支/双分支三次实根，输出完全基于 `norm_num`（零 `ofReduceBool`）的四类基准曲线实周期 $\Omega_E$ 有理区间证书。
+   - **有理玻恩定则与 Hopf–Bloch 同变性 (`BornBudget`)**：将双分支预算配分 $\sigma_x + \sigma_w = 1$ 对接量子测量概率，证明 $\|\mathbf{S}(\psi)\|^2 = \|\psi\|^4$ 与 $\mathrm{SU}(2) \to \mathrm{SO}(3)$ 精确凯莱-罗德里格斯同变性；
+   - **有限预算克利福德谐振子 (`CliffordOscillator`)**：在奇数维空间 `CVec (2B + 1)` 上建立无 $\sqrt{n}$ 的 Bargmann–Fock 有理升降算符，证明 $\operatorname{Tr}[a_B, a_B^\dagger] \equiv 0$、精确半整数能谱与紫外有限真空总迹 $(2B^2 + B)\omega$；
+   - **无 $i$ 相对论狄拉克旋量与 $4\pi$ 自旋干涉仪 (`DiracSpinor`)**：机器证明无根号质能色散恒等式 $H_{\mathrm{Dirac}}^2 = (|\mathbf{p}|^2 + m^2)I_4$、螺旋度守恒、闭式有理颤动及 $2\pi$ 相消 / $4\pi$ 复原马赫-曾德尔干涉仪；
+   - **预极限圈图代数与无减除渐近自由 RG 流 (`FiniteLoopRG`)**：以双曲鞋带圈和重构二维吸引 $\delta$-势量子散射，证明精确离散 RG 半群律、纯有理渐近自由与无抵消项 $O(1/B^2)$ 收敛性。
+7. **纯有理椭圆曲线算术几何、全链路 BSD 引擎与 `Sym²` 层析反演 (`Elliptic/`)**：
+   在不引入实数 $\mathbb{R}$、复数 $i$、欧拉常数 $\gamma$、浮点及 `noncomputable` 的前提下，建成解析区间与离散同调**双轨并进**的完整 BSD 算术引擎：
+   - **整模型、Silverman 认证区间调节子与无根号实周期 (`WeierstrassModel` / `WavefrontHeight` / `RatInterval` / `RationalAGM` / `RealPeriod` / `PeriodCerts`)**：完备实现整系数弦切群律、带二进向外粗化（`coarsen` / `coarsenPos`）的严格区间算术、Silverman (1990) 2 倍归一化误差包络区间调节子 `regulatorBox`，以及纯 `norm_num`（零 `ofReduceBool`）认证的四条基准曲线实周期 $\Omega_E$ 区间；
+   - **全链路有理区间 BSD 解析轨 (`LocalFrobenius` / `PreLimitLSeries` / `HigherWeightKernels` / `Probes/BSD_probe2.lean`)**：实现有限域点计数 $a_p$、Hecke 递推 $a_n$、Kodaira 玉河数 $\prod c_p$、无 $\gamma$ 欧拉几何网格高阶权核（$G_0=e^{-x}, G_1=E_1, G_2$）与无条件 Hasse 尾项界；端到端实测将 `11.a1` ($r=0, |\Sha|=1$)、`571.a1` ($r=0, |\Sha|=4$)、`37.a1` ($r=1, |\Sha|=1$) 与 `389.a1` ($r=2, |\Sha|=1$) 的 $|\Sha|_{\mathrm{an}}$ 严格锁死在**仅含唯一整数**的有理区间内，并验证 $\lambda$-不变性模性自检（`gap = 0`）；
+   - **纯内核离散同调精确轨与 `Sym²` 盲层析反演 (`ModularSymbols` / `MazurTateMoments` / `Sym2Tomography` + 独立证书 `Cert571a1` / `Cert389a1` / `Cert389a1Sym2`)**：基于 `FastTree` $O(\log N)$ 内核查询与 Merel–Heilbronn 算子，以零区间、零 `native_decide` 的纯内核归约精确证出 `|Ш(11.a1)| = 1`、`(|Ш(571.a1)| = 4`、`L(389.a1, 1)/Ω = 0`（合围锁死解析秩 $r_{\mathrm{an}}=2$）及单位克利福德鞋带双向量 $\psi^+\wedge\psi^- = 1$；进一步证出普适 $\operatorname{Sym}^2$ Veronese $4\times 4$ 秩-3 坍缩定理与无根号四素数交比线性反演 $X_k = (1 + A_k - B_k)/2$，并在 `389.a1` 上纯内核认证 $\mathbb{F}_3$ 共线检测与 $\mathbb{F}_5$ 参考标架。
 8. **外部经典连续统贯通桥与原生精确量子实验室 (`Bridge/` & `QuantumDemos/`)**：
-   - 在物理隔离的 `Bridge/` 模块中，无条件证明 $\operatorname{DLog}_B \to \operatorname{Real.log}$、$\tilde{e}_B \to e$、有理裂项上下界严格卡死经典实数级数 $\zeta(3), \zeta(5)$，并将持续外代数通量判据无缝对接至 `Mathlib` 官方的经典无理性 `Irrational` 与超越性 `Transcendental ℚ α`；
+   - 在物理隔离的 `Bridge/` 模块中，无条件证明 $\operatorname{DLog}_B \to \operatorname{Real.log}$、$\tilde{e}_B \to e$、有理裂项上下界严格卡死经典 $\zeta(3), \zeta(5)$、持续外代数通量导出 `Irrational` 与 `Transcendental ℚ α`，并完成 $\ln 2$ 无理性的全链条贯通证明（`Log2Irrational.lean`）；
    - 在可执行实验室 `QuantumDemos/` 中，将无 $i$ 算子凯莱变换编译为原生 C + GMP 二进制程序，展示百万步零浮点幺正漂移的量子演化。
 
 ---
@@ -44,93 +44,102 @@
 本项目在逻辑基础与形式化工程上确立了明确的**近期铁律**与**远期公理重构目标**：
 
 ### 1. 我们的终极逻辑目标：`ZF`（经典排中律 `LEM`，但彻底剔除选择公理 `AC`）
-在数学基础层面，本理论的目标公理系统是**不含选择公理的经典集合论/类型论（`ZF` / Classical Logic without Choice）**：
-- **保留排中律（Law of Excluded Middle, $P \lor \neg P$）**：我们完全接受经典二值逻辑在命题真值判定上的清晰性；
-- **拒绝选择公理（Axiom of Choice, AC）**：我们严格拒绝一切非构造性的无穷任意选择黑盒（如非构造性 Hamel 基、Zorn 引理黑盒、非构造性 Siegel 引理辅助函数）。本框架中的所有基底（素数集 $\mathbb{P}$）、测度（有理哈尔赋值 $\mu_B$）、高阶外积行列式（`ringDet`）、任意维矩阵求逆（`schurInv`）、椭圆曲线实周期（`realPeriodBox`）与连续统逼近（二维有理戴德金分割）均由显式确定性算法给出。
+- **保留排中律（$P \lor \neg P$）**：接受经典二值逻辑在命题真值判定上的清晰性；
+- **拒绝选择公理（AC）**：严格拒绝非构造性 Hamel 基、Zorn 引理等无穷任意选择黑盒，所有基底、测度、行列式、矩阵求逆、椭圆曲线实周期与模符号同调均由显式确定性算法给出。
 
 ### 2. 当前 Lean 4 工程现状：100% 算法可计算，证明层物理隔离外部 `Real`
-在当前的 Lean 4 实现中，我们严格区分**「可计算内核层」**、**「经典桥接层」**与**「底层证明传递」**：
-- ✅ **可计算内核层（已 100% 达成零妥协纯净性，由 `Compute/AxiomAudit.lean` 守护）**：主入口 `ConstructiveContinuum.lean` 汇总的全部七大内生模块（`Core`、`Torus`、`Valuation`、`Horizon`、`Clifford`、`Physics`、`Elliptic`）**严禁使用 `noncomputable` 关键字，严禁导入 `Real` / `Complex` / `Float`**。所有算子均可直接通过 `#eval` 精确求值，或经由 Lean 编译器擦除证明项后编译为原生 C + GMP 任意精度二进制程序。
-- 🔒 **外部对照隔离区（`Bridge/`）**：仅在独立隔离的 `ConstructiveContinuum/Bridge/` 目录（不被主入口导入）中允许引用 `Mathlib` 的 `Real` 与 `Polynomial ℚ`，用于向经典数学界出具极限收敛与经典超越数判据的对齐证书。
-- ⚠️ **证明层隐式传递说明**：对当前库中调用了 `Mathlib4`（如切比雪夫定理 `Nat.exists_prime_lt_and_le_two_mul` 或 `Finset`）的定理运行 `#print axioms` 仍会看到 `Classical.choice`。这并非源于本框架的数学构造，而是由于 `Mathlib4` 在依赖类型论中直接以希尔伯特选择算子 `Classical.choice` 作为底层原语（经 Diaconescu 定理导出排中律 `Classical.em`）。
-
-### 3. 社区共建倡议（Future Work：重造无 `AC` 的 `ZF` 基础轮子）
-我们的长期开源愿景是与形式化数学社区携手，逐步推进底层去 `AC` 化重构：
-1. 以规范有序无重复列表（如已在 `Dedekind2D`、`ExteriorFlux` 与 `SchurInverse` 中落地的 `primeList`、`BoxedVec` 与结构递归 `finSum`）逐步替换依赖经典商集的底层容器；
-2. 将命题层的排中律（`LEM`）与类型层的选择算子（`Classical.choice`）在基础引理层面彻底解耦；
-3. 最终将全库定理迁移至纯粹的 **`ZF`（`propext` + `Quot.sound` + `LEM`，零 `Classical.choice`）** 基础轮子之上。
+- ✅ **可计算内核层（由 `Compute/AxiomAudit.lean` 守护）**：主入口 `ConstructiveContinuum.lean` 汇总的全部七大内生模块（`Core`、`Torus`、`Valuation`、`Horizon`、`Clifford`、`Physics`、`Elliptic`）**严禁使用 `noncomputable`、`Real`、`Complex`、`Float` 与 `native_decide`**。
+- 🔒 **外部对照隔离区（`Bridge/`）**：仅在独立隔离的 `ConstructiveContinuum/Bridge/` 目录（不被主入口导入）中引用 `Mathlib` 的 `Real` 与 `Polynomial ℚ`，用于与经典数学定义对齐。
+- ⚡ **重型纯内核证书隔离（`Cert571a1` / `Cert389a1` / `Cert389a1Sym2`）**：为了保证日常 `lake build` 秒级响应，三个大导子纯内核离散同调/层析证书文件**未导入根入口 `ConstructiveContinuum.lean`**，作为独立叶子目标按需编译验证（均零 `sorry`、零 `native_decide`，详见下方快速开始与硬件基准）。
+- ⚠️ **证明层隐式传递说明**：部分定理调用了 `Mathlib4` 基础数论/有限集引理，因此 `#print axioms` 仍会看到 `Mathlib4` 底层传递的 `Classical.choice`（源于 `Mathlib4` 以 `choice` 经 Diaconescu 定理导出排中律）。长期愿景是逐步以规范有序列表与独立 `LEM` 原语完成底层去 `AC` 重构。
 
 ---
 
 ## 🏗️ 仓库结构与完成状态 (Repository Layout & Status)
 
-目前核心七层内生构造性数学/物理/算术几何库、经典实数贯通桥以及原生精确量子演化实验室均已实现 **`0 error, 0 warning` 全量编译通过**：
+目前核心七层内生构造性库、经典实数贯通桥、三大椭圆曲线独立重型纯内核证书以及原生精确量子演化实验室均已实现 **`0 error, 0 warning` 全量编译通过**：
 
 ```text
 wavefront-2d/
 ├── .github/workflows/                -- CI 自动构建、缓存管理与版本发布流水线
 ├── lakefile.toml                     -- Lake 工程配置（核心数学库 + qm-lab 原生二进制构建）
-├── lean-toolchain                    -- Lean 4 版本锁定（启用最新 module 系统）
-├── ConstructiveContinuum.lean        -- 核心库根入口（导出全部 7 大内生层，零 Real / 零 IO / 零 Float）
+├── lean-toolchain                    -- Lean 4 版本锁定（启用 module 系统）
+├── ConstructiveContinuum.lean        -- 核心库根入口（导出 7 大内生层；不含重型独立 Cert* 模块）
 ├── QuantumMain.lean                  -- 原生 CLI 可执行总入口（导出 public def main）
 │
-├── ConstructiveContinuum/            -- 【核心形式化数学与物理库（已验证模块 ✅）】
+├── ConstructiveContinuum/            -- 【核心形式化数学、物理与算术几何库 ✅】
 │   ├── Core/                         -- [第1层] 离散算力底座与共享预算几何 ✅
 │   │   ├── PrimeVec.lean             -- 素数生成自由阿贝尔群（显式可计算支撑集）与正有理数求值
-│   │   ├── WordMetric.lean           -- 凯莱字长度量 L(x)、离散间隙刚性 (L < 1 ↔ x = 1) 与 Gromov 抵消等式
-│   │   └── SharedBudget.lean         -- 共享预算滤过 V_B、配分扇区 Ω_B、拓扑残余下界与完美抵消定理
+│   │   ├── WordMetric.lean           -- 凯莱字长度量 L(x)、离散间隙刚性 (L < 1 ↔ x = 1) 与 Gromov 抵消
+│   │   └── SharedBudget.lean         -- 共享预算滤过 V_B、配分扇区 Ω_B、残余下界与完美抵消定理
 │   │
 │   ├── Torus/                        -- [第2层] 离散克利福德环面与内生自旋 ✅
-│   │   ├── OddModular.lean           -- Z_{2B+1} 奇数阶圆周、无 2-挠精确整数开方 half 与 [q, u] 正交双射
-│   │   ├── MobiusSpin.lean           -- 视界跨越 +B → -B 符号翻转与费米子 2π 反号 / 4π 复原自旋同调
-│   │   └── SymplecticJ.lean          -- 无 i 辛对合 J(x,w)=(w,x⁻¹)、J² = ⊖Id 及与完美抵消的主等价定理
+│   │   ├── OddModular.lean           -- Z_{2B+1} 奇数阶圆周、无 2-挠精确整数开方与 [q, u] 正交双射
+│   │   ├── MobiusSpin.lean           -- 视界跨越 +B → -B 符号翻转与费米子 2π/4π 自旋同调
+│   │   └── SymplecticJ.lean          -- 无 i 辛对合 J(x,w)=(w,x⁻¹)、J² = ⊖Id 及预算均分不变性
 │   │
 │   ├── Valuation/                    -- [第3层] 外代数测度、孪生常数与预极限域 ✅
-│   │   ├── Shoelace.lean             -- ℚ² 二阶楔积行列式、多边形鞋带面积算子与有理凯莱旋子 R₁(τ)
+│   │   ├── Shoelace.lean             -- ℚ² 二阶楔积行列式、鞋带面积算子与有理凯莱旋子 R₁(τ)
 │   │   ├── TwinConstants.lean        -- 孪生有理常数 (e_B, π_B) 的几何/级数等价性与正定基准
-│   │   ├── HarmonicLog.lean          -- 构造性整数素因子分解 (ofPosNat, dEVec) 与未归一化双曲鞋带对数 wtLog
-│   │   ├── LogCalibration.lean       -- 纯有理对称配对 1/(8B²) 精化界、wtLog(e_B) > 0、归一化 dLog 与哈尔测度
-│   │   ├── ChebyshevPole.lean        -- 基于切比雪夫定理的孤立 q^M 极点构造（零 padicValRat 依赖）
-│   │   ├── DiscreteLog.lean          -- 通用裴蜀子群满射判据与预极限严格满射主定理 (dLog_B(ℚ_{>0}) = ℚ)
+│   │   ├── HarmonicLog.lean          -- 构造性整数素因子分解 (ofPosNat, dEVec) 与双曲鞋带对数 wtLog
+│   │   ├── LogCalibration.lean       -- 对称配对 1/(8B²) 精化界、wtLog(e_B) > 0、归一化 dLog 与哈尔测度
+│   │   ├── ChebyshevPole.lean        -- 基于切比雪夫定理的孤立 q^M 极点构造
+│   │   ├── DiscreteLog.lean          -- 裴蜀子群满射判据与预极限严格满射主定理 (dLog_B(ℚ_{>0}) = ℚ)
 │   │   └── PreLimitField.lean        -- 无 i 平面域 RatComplex、分辨率商域 F_B 与精确离散欧拉恒等式
 │   │
 │   ├── Horizon/                      -- [第4层] 视界外代数通量、超越数判据与预极限消奇点 ✅
-│   │   ├── Dedekind2D.lean           -- 有限波前多胞体 V_B^{fin} 枚举、纯序比较 Oracle2D、双曲扇形盒与极限锁定
-│   │   ├── DiscreteGamma.lean        -- 有理高斯-欧拉算子 Γ_B(s) 与 0×∞ 反射奇点的预极限多项式精确消除
+│   │   ├── Dedekind2D.lean           -- 有限波前多胞体 V_B^{fin} 枚举、纯序比较 Oracle2D 与双曲扇形盒
+│   │   ├── DiscreteGamma.lean        -- 有理高斯-欧拉算子 Γ_B(s) 与 0×∞ 反射奇点多项式消除
 │   │   ├── TelescopingKernel.lean    -- 中心阶乘核 P_r(n)、有理裂项势 T_r(n) 与对角线二项式恒等式
-│   │   ├── ZetaLadder.lean           -- ζ(3), ζ(5) 有理逼近子、O(4⁻ᴮ) 精确余项与均匀严格戴德金间隙
-│   │   ├── ExteriorFlux.lean         -- 自包含拉普拉斯外积 Ω_M、无选择公理超平面秩坍缩与离散间隙排斥定理
-│   │   ├── HorizonTrichotomy.lean    -- 视界三分律构造验证：有理数 M=1 坍缩 vs 佩尔代数数 √(m²+1) M=2 坍缩
+│   │   ├── ZetaLadder.lean           -- ζ(3), ζ(5) 有理逼近子、O(4⁻ᴮ) 精确余项与严格戴德金间隙
+│   │   ├── ExteriorFlux.lean         -- 自包含拉普拉斯外积 Ω_M、无 AC 超平面秩坍缩与离散间隙排斥
+│   │   ├── HorizonTrichotomy.lean    -- 视界三分律构造验证：有理数 M=1 坍缩 vs 佩尔代数数 M=2 坍缩
 │   │   └── Log2Wavefront.lean        -- ln 2 跨壳层分母压缩波前与有理外代数通量构造
 │   │
 │   ├── Clifford/                     -- [第5层] 有理克利福德代数与精确幺正运动学 ✅
 │   │   ├── CayleyRotor.lean          -- 射影/仿射凯莱旋子群律、离散三角函数 (cos_B, sin_B) 与零漂移恒等式
-│   │   ├── GeometricProduct.lean     -- Cl_{2,0}(ℚ) 与三维无 i 泡利代数 Cl_{3,0}(ℚ)、无根号旋量三明治与布洛赫旋转
-│   │   ├── SchurInverse.lean         -- 无选择公理、零主元 O(n³) 数组记忆化舒尔分块求逆 schurInv 与严格增生不变量
-│   │   └── ExactUnitary.lean         -- 任意维无 i 算子凯莱演化 U(τ, H)、严格双边幺正性与精确离散诺特/能量守恒
+│   │   ├── GeometricProduct.lean     -- Cl_{2,0}(ℚ) 与三维无 i 泡利代数 Cl_{3,0}(ℚ)、无根号三明治旋转
+│   │   ├── SchurInverse.lean         -- 无 AC、零主元 O(n³) 舒尔分块求逆 schurInv 与严格增生不变量
+│   │   └── ExactUnitary.lean         -- 任意维无 i 算子凯莱演化 U(τ, H)、严格幺正性与精确离散诺特守恒
 │   │
 │   ├── Physics/                      -- [第6层] 构造性量子物理重构与无重整化场论引擎 ✅
-│   │   ├── BornBudget.lean           -- 预算配分玻恩定则、有理 Hopf–Bloch 球面纤维化与 SU(2)→SO(3) 拉比同变性
-│   │   ├── CliffordOscillator.lean   -- (2B+1) 维无根号谐振子、无反常零迹对易子、精确半整数零点能与有限真空迹
-│   │   ├── DiracSpinor.lean          -- 无 i 三维相对论狄拉克算子、螺旋度守恒、闭式有理颤动与 2π/4π 马赫-曾德尔干涉仪
-│   │   └── FiniteLoopRG.lean         -- 二维吸引 δ-势圈和、精确离散 RG 半群律、纯有理渐近自由与无抵消项维数嬗变
+│   │   ├── BornBudget.lean           -- 预算配分玻恩定则、有理 Hopf–Bloch 纤维化与 SU(2)→SO(3) 同变性
+│   │   ├── CliffordOscillator.lean   -- (2B+1) 维无根号谐振子、零迹对易子、精确零点能与有限真空迹
+│   │   ├── DiracSpinor.lean          -- 无 i 三维狄拉克算子、螺旋度守恒、闭式颤动与 2π/4π 马赫-曾德尔干涉
+│   │   └── FiniteLoopRG.lean         -- 二维吸引 δ-势圈和、精确离散 RG 半群律、渐近自由与无抵消项收敛
 │   │
-│   ├── Elliptic/                     -- [第7层] 纯有理无 i 椭圆曲线算术几何与 BSD 代数底座 ✅
-│   │   ├── WeierstrassModel.lean     -- 广义整模型、Tate 不变式合冲、精确弦切群律、加权射影三元组与基准曲线库
-│   │   ├── WavefrontHeight.lean      -- 双轨预极限 Néron–Tate 高度配对、外积调节子 R_{E,B} 与 389.a1(r=2) 正定证书
-│   │   ├── RatInterval.lean          -- 经验证纯有理区间算术 (RatInterval)、正定截断保护与燃料驱动二分隔离引擎
-│   │   ├── RationalAGM.lean          -- 无根号海伦开方、有理区间高斯 AGM 与双轨 π 夹逼 ((3,4,5) 凯莱旋子恒等式)
-│   │   ├── RealPeriod.lean           -- 二倍除多项式判别式分解 (Δ>0 → c₄>0)、驻点屏障实根隔离与无 i 实周期引擎
-│   │   └── PeriodCerts.lean          -- 零 ofReduceBool 内核证书：11.a1 / 571.a1(|Ш|=4) / 37.a1 / 389.a1(r=2) 周期夹逼
+│   ├── Elliptic/                     -- [第7层] 纯有理椭圆曲线算术几何、BSD 全链路与 Sym² 层析 ✅
+│   │   ├── WeierstrassModel.lean     -- 广义整模型、Tate 合冲、精确弦切群律、加权射影三元组与基准曲线库
+│   │   ├── WavefrontHeight.lean      -- 双轨高度配对、外积调节子与 Silverman 2× 认证误差区间 regulatorBox
+│   │   ├── RatInterval.lean          -- 经验证有理区间算术、二进向外粗化 (coarsen/coarsenPos) 与二分隔离
+│   │   ├── RationalAGM.lean          -- 无根号海伦开方、有理区间高斯 AGM 与双轨 π 夹逼 ((3,4,5) 凯莱旋子)
+│   │   ├── RealPeriod.lean           -- 二倍除判别式分解 (Δ>0 → c₄>0)、驻点屏障实根隔离与无 i 实周期引擎
+│   │   ├── PeriodCerts.lean          -- 零 ofReduceBool 纯 norm_num 四曲线实周期 Ω_E 区间证书
+│   │   ├── LocalFrobenius.lean       -- 局部约化分类、O(p log p) 有限域数点 a_p、Hecke 递推 a_n 与玉河数 c_p
+│   │   ├── PreLimitLSeries.lean      -- ModularCurveSpec、r=0 完整指数引擎与高秩 HigherWeightOracle 接口
+│   │   ├── HigherWeightKernels.lean  -- 无 γ 欧拉几何网格核 (E₁, G₂)、无条件 Hasse 尾界与 λ-不变性自检
+│   │   ├── ModularSymbols.lean       -- FastTree O(log N) 内核查询、Merel–Heilbronn 算子与 11.a1(|Ш|=1) 精确证毕
+│   │   ├── MazurTateMoments.lean     -- 100% 结构化欧几里得连分数模符号求值器与 Mazur–Tate 规范矩 (M₀,M₁,M̃₂)
+│   │   ├── Sym2Tomography.lean       -- 普适 Sym² Veronese 4×4 秩-3 坍缩定理、无根号交比反演与内核严格 CRT 算子
+│   │   ├── BSDCerts.lean             -- [独立证书] 唯一整数/平方数区间锁死引理与 BSD 证书汇总
+│   │   ├── Cert571a1.lean            -- [独立重型证书 🔒] 亏格 47 纯内核零区间精确证毕 |Ш(571.a1)| = 4
+│   │   ├── Cert389a1.lean            -- [独立重型证书 🔒] 秩 2 曲线 389.a1 双闭链本征、L/Ω = 0 与 ψ⁺∧ψ⁻ = 1
+│   │   └── Cert389a1Sym2.lean        -- [独立重型证书 🔒] 389.a1 纯内核 Sym² 共线检测 (𝔽₃) 与非退化标架 (𝔽₅)
 │   │
 │   ├── Bridge/                       -- [隔离边界层] 对接 Mathlib 经典 ℝ 与超越数定义 ✅
 │   │   ├── RealLogBridge.lean        -- 证明 wtLog 实对数夹逼、e_B → exp(1) 及 dLog_B(x) → Real.log(x)
 │   │   ├── RealZetaBridge.lean       -- N → ∞ 贯通定理：证明 Z^(3), Z^(5) 严格卡死经典实数级数 ζ(3), ζ(5)
-│   │   └── RealTranscendenceBridge.lean -- 引理 A 贯通桥：持续外代数通量导出经典 Irrational 与 Transcendental ℚ α
+│   │   ├── RealTranscendenceBridge.lean -- 引理 A 贯通桥：持续外代数通量导出 Irrational 与 Transcendental ℚ α
+│   │   └── Log2Irrational.lean       -- 基于 Log2Wavefront 的经典无理性 Irrational (Real.log 2) 贯通证明
 │   │
 │   └── Compute/                      -- [库内验证与公理审计台] ✅
 │       ├── AxiomAudit.lean           -- 核心计算层零 noncomputable / 零 Real 守护见证
 │       └── EvalBench.lean            -- 编辑器内轻量级 #eval 精确大有理数基准抽检
+│
+├── Probes/                           -- 【独立轻量级实验与全链路数值探针（不纳入核心库）】
+│   ├── BSD_probe.lean                -- 早期轻量实周期与 Rank-0 BSD 探针
+│   ├── BSD_probe2.lean               -- 四曲线 (11.a1/571.a1/37.a1/389.a1) 端到端全区间 BSD 与模性自检探针 ✅
+│   └── EulerGammaLab.lean            -- 欧拉-马歇罗尼常数 γ 的鞋带与外代数通量实验探针
 │
 ├── QuantumDemos/                     -- 【原生可执行量子计算实验室（编译为 C + GMP 二进制程序）】
 │   ├── Common/
@@ -138,12 +147,9 @@ wavefront-2d/
 │   │   └── FloatBaseline.lean        -- 传统 IEEE-754 浮点积分对照组（展示非幺正模长漂移） ✅
 │   └── Demo1_ZeroDriftUnitary.lean   -- [运动学演示] 深层量子演化：1/1 绝对概率守恒 vs 浮点幺正崩溃 ✅
 │
-├── paper/                            -- [LaTeX] 学术论文源码与编译成品
-│   ├── Wavefronts Dynamics 2D.tex    -- 核心理论手稿源码
-│   ├── Wavefronts Dynamics 2D.pdf    -- 论文 PDF 预印本
-│   └── ref.bib                       -- 参考文献库
-├── drafts/ & discussion/             -- 早期推导手稿、视界三分律构想与研究笔记
-└── scripts/                          -- [Python + uv] 几何可视化与 BibTeX 文献整理脚本
+├── paper/                            -- [LaTeX] 学术论文源码、分节源码与编译成品
+├── discussion/ & drafts/ & specs/    -- 研究笔记（含 1218Note_Rank2_Sym2_Tomography.md）与推导手稿
+└── scripts/                          -- [Python + uv] 稀疏零空间离线探寻脚本 (solve_571.py, solve_389_pair.py) 与文献工具
 ```
 
 ---
@@ -155,57 +161,84 @@ wavefront-2d/
 | 模块文件 | 核心构造 / 物理算子 | 代表性形式化定理与物理定律 |
 | :--- | :--- | :--- |
 | **`BornBudget.lean`** | `budgetShareX/W`, `bornUp/Down`, `hopfBloch`, `zeemanHam` | `normSq3_hopfBloch` ($\|\mathbf{S}\|^2=\|\psi\|^4$)、`clifford_equator_iff` ($\sigma=\frac{1}{2} \iff S_z=0$)、`hopfBloch_cayleyUnitary` ($\mathrm{SU}(2)\to\mathrm{SO}(3)$ 精确同变)、`rabi_precession_conservation` |
-| **`CliffordOscillator.lean`** | `raiseOp`, `lowerOp`, `oscHam B ω` (`dim = 2B+1`) | `comm_lower_raise_eq` (边界吸收 `-2B` 且 $\operatorname{Tr}[a,a^\dagger]=0$)、`zero_point_spectral_gap` ($\langle H_B\rangle \ge \frac{\omega}{2}\|\psi\|^2$)、`matTrace_oscHam` (真空总迹 $=(2B^2+B)\omega$)、`oscHam_evolve_exact` |
-| **`DiracSpinor.lean`** | `diracHam p m`, `diracSpin`, `mzSplitter`, `mzInterferometer` | `diracHam_sq` ($H_{\mathrm{Dirac}}^2=(|\mathbf{p}|^2+m^2)I_4$)、`dirac_helicity_and_norm_conserved`、`dirac_zitterbewegung_exact`、`fermionic_2pi_4pi_interferometry` + `mobius_spin_interferometer_bridge` |
-| **`FiniteLoopRG.lean`** | `loopBubble`, `runningCoupling`, `renormTInv`, `boundStateTInv` | `invCoupling_semigroup` (精确离散 RG 群律)、`runningCoupling_strict_anti` (纯有理渐近自由)、`bareTInv_eq_renormTInv` (零 $\infty-\infty$ 消去紫外截断)、`boundStateTInv_refinement_bound` ($\le \frac{1}{8B^2}$) |
+| **`CliffordOscillator.lean`** | `raiseOp`, `lowerOp`, `oscHam B ω` (`dim = 2B+1`) | `comm_lower_raise_eq` ($\operatorname{Tr}[a,a^\dagger]=0$)、`zero_point_spectral_gap` ($\langle H_B\rangle \ge \frac{\omega}{2}\|\psi\|^2$)、`matTrace_oscHam` (真空总迹 $=(2B^2+B)\omega$) |
+| **`DiracSpinor.lean`** | `diracHam p m`, `diracSpin`, `mzSplitter`, `mzInterferometer` | `diracHam_sq` ($H_{\mathrm{Dirac}}^2=(|\mathbf{p}|^2+m^2)I_4$)、`dirac_helicity_and_norm_conserved`、`dirac_zitterbewegung_exact`、`fermionic_2pi_4pi_interferometry` |
+| **`FiniteLoopRG.lean`** | `loopBubble`, `runningCoupling`, `renormTInv`, `boundStateTInv` | `invCoupling_semigroup` (精确离散 RG 群律)、`runningCoupling_strict_anti` (纯有理渐近自由)、`bareTInv_eq_renormTInv`、`boundStateTInv_refinement_bound` ($\le \frac{1}{8B^2}$) |
 
-### B. 纯有理椭圆曲线算术几何与预极限 BSD 底座 (`Elliptic/`)
+### B. 纯有理椭圆曲线算术几何、BSD 全链路与 `Sym²` 层析 (`Elliptic/`)
 
 | 模块文件 | 核心构造 / 算子 | 代表性形式化定理与证书 |
 | :--- | :--- | :--- |
-| **`WeierstrassModel.lean`** | `WeierstrassModel`, `Point.add`, `zsmulPoint`, `WeightedTriple`, `xHeightBaseNat` | `c₄_cube_sub_c₆_sq` ($1728\Delta=c_4^3-c_6^2$)、`OnCurve.add`、`add_comm_of_onCurve`、`pt11a1_tors_order5`、`pt389a1_gen1_add_gen2` |
-| **`WavefrontHeight.lean`** | 主轨 `hTate` / `heightPairing` / `regulator`；高速轨 `fastLog` / `regulatorFast` | `dbl_neg`、`hTate_iterDbl`、`regulator_eq_zero_of_ortho`、`hTate_pt11a1_tors_decay`、`regulator_curve37a1_one_one` (`= 1/8`)、`regulatorFast_curve389a1_pos` |
-| **`RatInterval.lean`** | `RatInterval` (`Valid`, `PosValid`), `clampPos`, `bisectIncreasing` / `bisectDecreasing` | 四则运算与平方的单调包络保持定理 (`Contains.mulPos`, `Contains.divPos`, `Contains.sq`) 及二分法符号不变性 |
-| **`RationalAGM.lean`** | `heronLower`/`heronUpper`, `sqrtBox`, `agmBox`, 主轨 `piBox B` 与高速轨 `piBoxFast m` | `sqrtBox_spec`、`piSummand_eq_rational_atan`、`piBox_width_le` ($\le 4/B^2$)、`cayleyRotor_half_mul_third` |
-| **`RealPeriod.lean`** | `twoDivPoly`, `isolateUniqueRoot`, `isolateThreeRoots`, `realPeriodBox` / `realPeriodBoxFast` | `twoDivPoly_disc_eq` ($\operatorname{disc}=16\Delta$)、`c₄_pos_of_disc_pos`、单/双连通分支实周期 `PosValid` 定理 |
-| **`PeriodCerts.lean`** | 剥离归约宏 `cert_period` 与四条基准曲线的根隔离及实周期上下界 | `period_curve11a1_certified`、`period_curve571a1_certified`、`period_curve37a1_certified`、`period_curve389a1_certified` |
+| **`WeierstrassModel.lean`** | `WeierstrassModel`, `Point.add`, `zsmulPoint`, `WeightedTriple` | `c₄_cube_sub_c₆_sq` ($1728\Delta=c_4^3-c_6^2$)、`OnCurve.add`、`pt11a1_tors_order5`、`pt389a1_gen1_add_gen2` |
+| **`WavefrontHeight.lean`** | 主轨 `hTate`/`regulator`；高速轨 `fastLog`/`regulatorFast`；全区间 `silvermanBound`/`regulatorBox` | `hTate_iterDbl`、`regulator_eq_zero_of_ortho`、`regulator_curve37a1_one_one` (`= 1/8`)、`regulatorFast_curve389a1_pos`、`regulatorBox_valid` |
+| **`RatInterval.lean` & `RationalAGM.lean`** | `RatInterval`, `coarsen`, `coarsenPos`, `bisect*`, `sqrtBox`, `agmBox`, `piBox`/`piBoxFast` | `subinterval_coarsen`、`PosValid.coarsenPos`、`sqrtBox_spec`、`piBox_width_le` ($\le 4/B^2$)、`cayleyRotor_half_mul_third` |
+| **`RealPeriod.lean` & `PeriodCerts.lean`** | `twoDivPoly`, `isolateUniqueRoot`/`isolateThreeRoots`, `realPeriodBoxFast`, 归约宏 `cert_period` | `twoDivPoly_disc_eq` ($\operatorname{disc}=16\Delta$)、`c₄_pos_of_disc_pos`；四曲线零 `ofReduceBool` 实周期区间证书 |
+| **`LocalFrobenius.lean`** | `reductionType`, `countPointsFp`, `ap`, `an`, `tamagawaProduct`, `hasseRotorBox` | `hasse_double_angle_unit_norm`、`curve11a1_tamagawa` (`= 5`)、`curve571a1/37a1/389a1_tamagawa` (`= 1`)、`curve389a1_an_prefix` |
+| **`PreLimitLSeries.lean` & `HigherWeightKernels.lean`** | `expNegBox`, `lValueRank0Box`, `bsdShaQuotientRank0Box`, `HigherWeightOracle`, `expInt1GeomBox`, `mellinG2GeomBox`, `bsdShaQuotientBox`, `scaleResonanceGapRank2` | `benchmark_semistable_rootNumbers` ($W_E=a_N$)、`spec389a1_first_deriv_zero`、`safeOneSubRatio_pos`、`bsdShaQuotientBox_posValid` |
+| **`ModularSymbols.lean`** | `FastTree`, `heilbronnMerelNat`, `isManinPlusCocycleArr`, `isNonEisensteinHeckeEigenArr`, `ExactRank0Cert` | `period_ratio_scale_invariant`、`lOverOmega_11a1_exact` (`= 1/5`)、`exactSha_11a1_eq_one` (`= 1`) |
+| **`MazurTateMoments.lean` & `Sym2Tomography.lean`** | `evalModSym`, `canonicalMoments`, `sym2DetSqEntry`, `twoPrimeSymEntry`, `blindProjectiveDir` | `veronese4x4_det_eq_zero` (普适 $\operatorname{Sym}^2$ 秩-3 坍缩)、`anharmonic_slope_recovery` ($X = \frac{1+A-B}{2}$)、`twoPrimeOuterRun_add`、`cert_11a1_mt_p5/p7` |
+| **`Cert571a1.lean`** *(独立 🔒)* | `cocycle571a1Arr` (`572` 维), `cert571a1Modular` (`ℓ ∈ {2,3,5,7}`) | `lOverOmega_571a1_exact` (`= 4`)、`exactSha_571a1_eq_four` (**纯内核精确证毕 `= 4`**) |
+| **`Cert389a1.lean`** *(独立 🔒)* | `isManinMinusCocycleArr`, `cocycle389a1PlusArr`/`MinusArr`, `cocycleWedgeAt` | `lOverOmega_389a1_zero` (**精确零阶消没 `= 0`**)、`cliffordWedge_389a1_unit` (**$\psi^+\wedge\psi^- = 1$**) |
+| **`Cert389a1Sym2.lean`** *(独立 🔒)* | 按素数对拆分的纯内核 CRT `Sym²` 证书 | `cert_389a1_sym2_mod3_collinearity` ($\mathbb{F}_3$ 共线检测)、`cert_389a1_sym2_mod5_frame` ($\mathbb{F}_5$ 非退化标架) |
 
 ---
 
 ## 🗺️ 下一阶段开发路线图 (Upcoming Roadmap)
 
-在已完成七层内生核心底座（`Core`、`Torus`、`Valuation`、`Horizon`、`Clifford`、`Physics`、`Elliptic`）与经典贯通桥的基础上，后续研发重点聚焦于三大高阶方向：
+在已完成七层内生核心底座（含 `Elliptic/` 跨秩 $0, 1, 2$ 解析区间闭环、亏格 47 纯内核精确 $|\Sha|=4$ 证书及秩 2 `Sym²` 层析反演）与经典贯通桥（含 `Log2Irrational`）的基础上，后续研发聚焦于三大方向：
 
 - 🚧 **方向 A：多体格点规范场论与原生 CLI 实验室扩展 (`Physics/` & `QuantumDemos/`)**
-  - 将 `Physics/` 已验证的 `DiracSpinor`（$2\pi/4\pi$ 马赫-曾德尔干涉与有理颤动）和 `FiniteLoopRG`（无减除渐近自由重整化流）接入原生 C + GMP 可执行套件 `QuantumDemos/`（`Demo2` & `Demo3`）；
-  - 基于奇数阶环 $\mathbb{Z}_{2B+1}$（消除布里渊区二阶挠元简并点）与有理鞋带 Plaquette 作用量，探索无费米子倍增灾难（Fermion Doubling-Free）的 $1+1$ 维格点 Schwinger 规范场模型。
-- 🚧 **方向 B：高阶分母压缩与未解常数外代数探针 (`Horizon/`)**
-  - 在 `Log2Wavefront` 基础上推进高阶 Hermite–Padé 跨壳层波前叠加，完成 $\tilde{e}_\infty = e$ 及高阶多对数在 `RealTranscendenceBridge` 下的完整自产超越性闭环；
-  - 搭建面向**欧拉-马歇罗尼常数 $\gamma$**（$\gamma_B = H_B^{(1)} - \widetilde{\operatorname{DLog}}_1(B)$）与高阶奇 Zeta 值 $\zeta(2k+1)$ 的交互式外代数通量探针，探索分母压缩极限与阻碍机制。
-- 🚧 **方向 C：椭圆曲线预极限 $L$-函数与算术 BSD 比值匹配 (`Elliptic/`)**
-  - 结合局部素数模点计数 $a_p(E)$ 与有限预算泛函反射算子，构造预极限有理 $L$-级数导数逼近子 $L_B^{(r)}(E, 1)$；
-  - 将已获内核认证的实周期盒 $\Omega_E$（`PeriodCerts`）与波前高度调节子 $R_{E,B}$（`WavefrontHeight`）组合，在 `11.a1`、`571.a1` ($|\Sha|=4$)、`37.a1` 与 `389.a1` ($r=2$) 上精确验证预极限有理 BSD 主导项整数比值（提取 $|\Sha(E/\mathbb{Q})|$ 与 Tamagawa 乘积）。
+  - 将 `DiracSpinor`（$2\pi/4\pi$ 马赫-曾德尔干涉与有理颤动）和 `FiniteLoopRG`（无减除渐近自由重整化流）接入原生 C + GMP 可执行套件 `QuantumDemos/`（`Demo2` & `Demo3`）；
+  - 基于奇数阶环 $\mathbb{Z}_{2B+1}$ 与有理鞋带 Plaquette 作用量，探索无费米子倍增灾难的 $1+1$ 维格点 Schwinger 规范场模型。
+- 🚧 **方向 B：高阶分母压缩与未解常数外代数探针 (`Horizon/` & `Probes/`)**
+  - 在 `Log2Wavefront` + `Log2Irrational` 基础上推进高阶 Hermite–Padé 跨壳层波前叠加，完成 $\tilde{e}_\infty = e$ 及高阶多对数在 `RealTranscendenceBridge` 下的完整自产超越性闭环；
+  - 深化 `Probes/EulerGammaLab.lean` 对欧拉-马歇罗尼常数 $\gamma$ 与高阶奇 Zeta 值 $\zeta(2k+1)$ 的外代数通量探索。
+- 🚧 **方向 C：椭圆曲线经典实数桥接与高阶层析扩展 (`Bridge/` & `Elliptic/`)**
+  - 在隔离边界 `Bridge/` 中补全 `RealPeriod` / `PreLimitLSeries` / `WavefrontHeight` 的区间包含性（Soundness）定理，将端到端有理区间与经典实数 $L^{(r)}(E, 1), \Omega_E, R_E$ 严格对接；
+  - 将 `Sym2Tomography` 推广至更高秩曲线（$r \ge 3$）及更多奇素数纤维 $\ell$，并利用 `twoPrimeOuterRun_add` 切片机制补充盲反演完整纯内核证书。
 
 ---
 
 ## 🚀 快速开始 (Quick Start)
 
-### 1. 编译与形式化验证 (Lean 4)
+### 1. 编译核心构造性库（快速模式）
 本项目基于最新 **Lean 4 模块系统** 构建：
 
 ```bash
 # 拉取预编译的 Mathlib4 缓存（免去本地漫长编译）
 lake exe cache get
 
-# 全量编译七层构造性核心库、隔离桥接层与量子实验室
+# 全量编译七层构造性核心库（不含独立重型 Cert* 证书，快速完成）
 lake build
 
 # 运行编译后的原生精确量子演化对比实验（零浮点幺正漂移演示）
 lake exe qm-lab
 ```
 
-### 2. 交互式精确有理计算抽检 (`#eval`)
-你可以在 VS Code 中打开 `ConstructiveContinuum/Compute/EvalBench.lean` 查看实时 Infoview 输出，或直接在终端通过标准输入调用任意可计算算子：
+### 2. 按需验证椭圆曲线重型纯内核证书（零 `native_decide` / 零 `sorry`）
+`Cert571a1`、`Cert389a1` 与 `Cert389a1Sym2` 未包含在根入口 `ConstructiveContinuum.lean` 中，可按需独立触发纯内核 `decide` 编译验证（编译完成后 Lake 会自动缓存 `.olean`）：
+
+```bash
+# 1. 亏格 47 纯内核零区间精确证毕 |Ш(571.a1)| = 4
+lake build ConstructiveContinuum.Elliptic.Cert571a1
+
+# 2. 秩 2 曲线 389.a1 双闭链本征、精确零阶消没 L/Ω = 0 与单位楔积 ψ⁺∧ψ⁻ = 1
+lake build ConstructiveContinuum.Elliptic.Cert389a1
+
+# 3. 389.a1 纯内核 Sym² 共线检测 (𝔽₃) 与非退化参考标架 (𝔽₅)
+lake build ConstructiveContinuum.Elliptic.Cert389a1Sym2
+```
+
+> **实测编译硬件基准**：在 **Intel(R) Core(TM) Ultra 5 125H (1.20 GHz) / 32.0 GB RAM / Intel(R) Arc(TM) Graphics / Windows 11 家庭中文版** 环境下，上述三个独立纯内核证书模块均**不会 OOM**，单模块首次全量编译耗时约 **10 分钟左右**即可 `0 error, 0 warning` 顺利通过。
+
+### 3. 运行四曲线端到端有理 BSD 探针与交互式 `#eval`
+运行跨秩 $r = 0, 1, 2$ 四条经典 BSD 曲线（`11.a1`, `571.a1`, `37.a1`, `389.a1`）的全区间有理探针（全程零 `Float` / 零 `Real`）：
+
+```bash
+lake env lean --run Probes/BSD_probe2.lean
+```
+
+也可直接在终端通过标准输入抽检任意核心可计算算子：
 
 ```bash
 lake env lean --stdin << 'EOF'
@@ -223,12 +256,12 @@ open ConstructiveContinuum
        Physics.mzInterferometer 2 (Physics.spin2 1 0) 0)
 
 -- 3. [Elliptic] 秩 2 基准椭圆曲线 389.a1 的无根号 AGM 实周期有理上下界盒
-#eval Elliptic.realPeriodBoxFast Elliptic.curve389a1 6 20
+#eval Elliptic.realPeriodBoxFast Elliptic.curve389a1 6
 EOF
 ```
 
-### 3. 可视化与辅助脚本 (Python + uv)
-本项目使用 [uv](https://github.com/astral-sh/uv) 管理 Python 环境以运行 `scripts/` 下的辅助工具。
+### 4. 可视化与辅助脚本 (Python + uv)
+本项目使用 [uv](https://github.com/astral-sh/uv) 管理 Python 环境以运行 `scripts/` 下的辅助工具（注：Lean 形式化证明本身 100% 零 Python 依赖）。
 
 ---
 

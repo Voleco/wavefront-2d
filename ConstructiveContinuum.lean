@@ -58,6 +58,7 @@ public import ConstructiveContinuum.Elliptic.LocalFrobenius
 public import ConstructiveContinuum.Elliptic.PreLimitLSeries
 public import ConstructiveContinuum.Elliptic.HigherWeightKernels
 public import ConstructiveContinuum.Elliptic.ModularSymbols
+public import ConstructiveContinuum.Elliptic.MazurTateMoments
 public import ConstructiveContinuum.Elliptic.Sym2Tomography
 
 /-!
