@@ -23,6 +23,7 @@ public import ConstructiveContinuum.Valuation.LogCalibration
 public import ConstructiveContinuum.Valuation.ChebyshevPole
 public import ConstructiveContinuum.Valuation.DiscreteLog
 public import ConstructiveContinuum.Valuation.PreLimitField
+public import ConstructiveContinuum.Valuation.HarmonicCocycle
 
 -- Layer 4
 public import ConstructiveContinuum.Horizon.Dedekind2D
