@@ -17,9 +17,9 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Unconditional Bridge to Classical `Real.eulerMascheroniConstant` (`RealGammaBridge`)
+# Unconditional Bridge to Classical `Real.eulerMascheroniConstant` (`RealEulerGammaBridge`)
 
-File path: `ConstructiveContinuum/Bridge/RealGammaBridge.lean`
+File path: `ConstructiveContinuum/Bridge/RealEulerGammaBridge.lean`
 
 **Architectural Isolation Notice**: Living inside `Bridge/`, this module connects the purely
 rational 2D harmonic 2-cocycle `harmonicCocycle x w` and diagonal constant `dEulerGamma B`
