@@ -42,7 +42,7 @@
    - **轨道洛朗主部、离散斯托克斯定理与 $3\times 3$ 对角指纹 (`LaurentOrbit` / `WavefrontFingerprints`)**：建立可计算形式幂级数 $\mathbb{Q}[[T]]$ 单位求逆 `invSeries`、任意有理点洛朗主部提取 `laurentCoeff` 与有限窗口轨道泛函 `orbitalResidue`，证毕**离散斯托克斯定理** $\operatorname{Orb}_{c+\mathbb{Z}, k}(\Delta R) \equiv 0$，并在 $\{\Delta\tilde{H}_B, \Delta_B\gamma(B,p), \Delta\zeta_B(k)\}$ 上精确实现上三角对角化与模 $\Delta\mathbb{Q}(B)$ 线性独立；
    - **双强归纳差分消元、联合代数独立主定理与自认证裂项器 (`DiffElimination` / `VerifiedTelescoper`)**：以 `(D, countNonzero)` 双强归纳证毕离散 Kolchin–Ostrowski 消元定理，导出**无穷波前表达式族 $\{\tilde{H}_B\} \cup \{\gamma(B,p)\}_{p \in \mathbb{P}} \cup \{\zeta_B(k)\}_{k \ge 2}$ 在 $\mathbb{Q}(B)$ 上的严格联合代数独立性**、素数上循环 $\gamma(B,p)$ 的表达式超越性以及偶 Zeta 预极限非简并性（$5\zeta_B(4) - 2\zeta_B(2)^2 \not\equiv 0$）；并交付 `#eval` 可执行的自认证 Hermite–Karr 全息分解与有理原函数求解器 `solveHolographicDecomp`。
 9. **外部经典连续统贯通桥与原生精确量子实验室 (`Bridge/` & `QuantumDemos/`)**：
-   - 在物理隔离的 `Bridge/` 模块中，无条件证明 $\operatorname{DLog}_B \to \operatorname{Real.log}$、$\tilde{e}_B \to e$、有理裂项上下界严格卡死经典 $\zeta(3), \zeta(5)$、持续外代数通量导出 `Irrational` 与 `Transcendental ℚ α`，并完成 $\ln 2$ 无理性的全链条贯通证明（`Log2Irrational.lean`）；
+   - 在物理隔离的 `Bridge/` 模块中，无条件证明 $\operatorname{DLog}_B \to \operatorname{Real.log}$、$\tilde{e}_B \to e$、**$\tilde{\gamma}_B \to \gamma$（欧拉常数）**；通过纯有理 2-上循环与 1/12、1/120 伯努利裂项，严格从上下两侧夹逼经典 $\gamma$（`RealEulerGammaBridge.lean`）；有理裂项上下界严格卡死经典 $\zeta(3), \zeta(5)$、持续外代数通量导出 `Irrational` 与 `Transcendental ℚ α`，并完成 $\ln 2$ 无理性的全链条贯通证明（`Log2Irrational.lean`）；
    - 在可执行实验室 `QuantumDemos/` 中，将无 $i$ 算子凯莱变换编译为原生 C + GMP 二进制程序，展示百万步零浮点幺正漂移的量子演化。
 
 ---
@@ -145,6 +145,7 @@ wavefront-2d/
 │   │
 │   ├── Bridge/                       -- [隔离边界层] 对接 Mathlib 经典 ℝ 与超越数定义 ✅
 │   │   ├── RealLogBridge.lean        -- 证明 wtLog 实对数夹逼、e_B → exp(1) 及 dLog_B(x) → Real.log(x)
+│   │   ├── RealEulerGammaBridge.lean -- 欧拉常数贯通定理：证明 γ̃_B 收敛并以 1/12 及 1/120 伯努利裂项严格夹逼经典 γ
 │   │   ├── RealZetaBridge.lean       -- N → ∞ 贯通定理：证明 Z^(3), Z^(5) 严格卡死经典实数级数 ζ(3), ζ(5)
 │   │   ├── RealTranscendenceBridge.lean -- 引理 A 贯通桥：持续外代数通量导出 Irrational 与 Transcendental ℚ α
 │   │   └── Log2Irrational.lean       -- 基于 Log2Wavefront 的经典无理性 Irrational (Real.log 2) 贯通证明
@@ -220,7 +221,7 @@ wavefront-2d/
   - 将 `DiracSpinor`（$2\pi/4\pi$ 马赫-曾德尔干涉与有理颤动）和 `FiniteLoopRG`（无减除渐近自由重整化流）接入原生 C + GMP 可执行套件 `QuantumDemos/`（`Demo2` & `Demo3`）；
   - 基于奇数阶环 $\mathbb{Z}_{2B+1}$ 与有理鞋带 Plaquette 作用量，探索无费米子倍增灾难的 $1+1$ 维格点 Schwinger 规范场模型。
 - 🚧 **方向 B：欧拉常数上循环格、经典实数桥与标量极限分母压缩 (`Valuation/` & `Horizon/` & `Bridge/`)**
-  - 补全 `Valuation/CocycleLattice.lean`（形式调和零核格的 $N - \pi(N)$ 维普适生成元与素因子剥离消元算法）与 `Bridge/RealGammaBridge.lean`（对接 Mathlib `Real.eulerMascheroniConstant` 的严格有理戴德金夹逼界）；
+  - 补全 `Valuation/CocycleLattice.lean`（形式调和零核格的 $N - \pi(N)$ 维普适生成元与素因子剥离消元算法）；
   - 在 `Log2Wavefront` + `Log2Irrational` 基础上推进高阶 Hermite–Padé 跨壳层波前叠加与分母 $p$-进压缩，探索欧拉常数 $\gamma$、$e$ 与高阶奇 Zeta 值 $\zeta(2k+1)$ 在 `RealTranscendenceBridge` 下的标量无理性/超越性闭环。
 - 🚧 **方向 C：椭圆曲线经典实数桥接与高阶层析扩展 (`Bridge/` & `Elliptic/`)**
   - 在隔离边界 `Bridge/` 中补全 `RealPeriod` / `PreLimitLSeries` / `WavefrontHeight` 的区间包含性（Soundness）定理，将端到端有理区间与经典实数 $L^{(r)}(E, 1), \Omega_E, R_E$ 严格对接；
