@@ -796,6 +796,91 @@ theorem equipartition_curv2_min {x w B : ℚ}
     have hsub0 : (1 / x - 1 / x) ^ 2 = 0 := by ring
     linarith [hdiff, hsub0]
 
+
+/-! ### 6. Partial-Fraction Step Fingerprint (Bridge to `ExpressionAlgebra`) -/
+
+/-- **Single-Step Interior Pole Expansion**:
+For every `m ≥ 1` and `B : ℕ`,
+`trapSum (m * B) (m * (B + 1)) = 1/(2mB) + ∑_{r=1}^{m-1} 1/(mB + r) + 1/(2m(B+1))`. -/
+theorem trapSum_mul_step_eq_harmonic {m B : ℕ} (hm : 1 ≤ m) :
+    trapSum (m * B) (m * (B + 1)) =
+      1 / (2 * ((m * B : ℕ) : ℚ)) +
+        intervalSum (fun r => 1 / ((m * B + r : ℕ) : ℚ)) 1 m +
+        1 / (2 * ((m * (B + 1) : ℕ) : ℚ)) := by
+  have hlt : m * B < m * (B + 1) := by
+    rw [Nat.mul_add, Nat.mul_one]
+    omega
+  have hhalf : ∀ x : ℚ, (1 / 2 : ℚ) * (1 / x) = 1 / (2 * x) := fun x => by
+    rw [div_mul_div_comm, one_mul]
+  have hshift :
+      intervalSum (fun k => 1 / (k : ℚ)) (m * B + 1) (m * (B + 1)) =
+        intervalSum (fun r => 1 / ((m * B + r : ℕ) : ℚ)) 1 m := by
+    unfold intervalSum
+    have hsub : m * (B + 1) - (m * B + 1) = m - 1 := by
+      rw [Nat.mul_add, Nat.mul_one]
+      omega
+    rw [hsub]
+    apply Finset.sum_congr rfl
+    intro j _
+    have hidx : (m * B + 1) + j = m * B + (1 + j) := by omega
+    rw [hidx]
+  unfold trapSum trapStep
+  rw [intervalSum_mul_const, intervalSum_add_distrib,
+      intervalSum_shift_one (fun k : ℕ => 1 / (k : ℚ)) (m * B) (m * (B + 1)),
+      intervalSum_succ_left hlt,
+      intervalSum_succ_right (by omega : m * B + 1 ≤ m * (B + 1)),
+      hshift, ← hhalf ((m * B : ℕ) : ℚ), ← hhalf ((m * (B + 1) : ℕ) : ℚ)]
+  ring
+
+/-- **Partial-Fraction Step Fingerprint of `γ(B, m)`**:
+For every `m ≥ 1` and `B ≥ 1`, stepping the budget `B ↦ B + 1` at fixed resolution `m` yields
+`γ(B + 1, m) - γ(B, m) = ((m - 1) / (2m)) * (1 / B + 1 / (B + 1))`
+`  - (1 / m) * ∑_{r=1}^{m-1} 1 / (B + r / m)`. -/
+theorem harmonicCocycle_succ_left_partialFrac {m B : ℕ} (hm : 1 ≤ m) (hB : 1 ≤ B) :
+    harmonicCocycle (B + 1) m - harmonicCocycle B m =
+      (((m : ℚ) - 1) / (2 * (m : ℚ))) * (1 / (B : ℚ) + 1 / (((B + 1 : ℕ) : ℚ))) -
+        (1 / (m : ℚ)) *
+          intervalSum (fun r => 1 / ((B : ℚ) + (r : ℚ) / (m : ℚ))) 1 m := by
+  have hm0 : (m : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+  have hB0 : (B : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+  have hB10 : (((B + 1 : ℕ) : ℚ)) ≠ 0 := by positivity
+  rw [harmonicCocycle_comm (B + 1) m, harmonicCocycle_comm B m,
+      harmonicCocycle_succ_right_sub hm hB, trapSum_mul_step_eq_harmonic hm]
+  have hsum_eq :
+      intervalSum (fun r => 1 / ((m * B + r : ℕ) : ℚ)) 1 m =
+        (1 / (m : ℚ)) * intervalSum (fun r => 1 / ((B : ℚ) + (r : ℚ) / (m : ℚ))) 1 m := by
+    rw [← intervalSum_mul_const]
+    unfold intervalSum
+    apply Finset.sum_congr rfl
+    intro j _
+    have hfactor :
+        ((m * B + (1 + j) : ℕ) : ℚ) =
+          (m : ℚ) * ((B : ℚ) + ((1 + j : ℕ) : ℚ) / (m : ℚ)) := by
+      rw [mul_add, mul_div_cancel₀ _ hm0]
+      push_cast
+      rfl
+    dsimp only
+    rw [hfactor, div_mul_div_comm, one_mul]
+  have hbd :
+      trapStep B - 1 / (2 * ((m * B : ℕ) : ℚ)) - 1 / (2 * ((m * (B + 1) : ℕ) : ℚ)) =
+        (((m : ℚ) - 1) / (2 * (m : ℚ))) * (1 / (B : ℚ) + 1 / (((B + 1 : ℕ) : ℚ))) := by
+    unfold trapStep
+    have hc1 : ((m * B : ℕ) : ℚ) = (m : ℚ) * (B : ℚ) := by push_cast; rfl
+    have hc2 : ((m * (B + 1) : ℕ) : ℚ) = (m : ℚ) * (((B + 1 : ℕ) : ℚ)) := by push_cast; rfl
+    rw [hc1, hc2]
+    field_simp [hm0, hB0, hB10]
+    ring
+  rw [hsum_eq]
+  linarith [hbd]
+
+/-- Prime-indexed specialization of `harmonicCocycle_succ_left_partialFrac`. -/
+theorem harmonicCocycle_succ_left_prime (p : Primes) {B : ℕ} (hB : 1 ≤ B) :
+    harmonicCocycle (B + 1) p.val - harmonicCocycle B p.val =
+      (((p.val : ℚ) - 1) / (2 * (p.val : ℚ))) * (1 / (B : ℚ) + 1 / (((B + 1 : ℕ) : ℚ))) -
+        (1 / (p.val : ℚ)) *
+          intervalSum (fun r => 1 / ((B : ℚ) + (r : ℚ) / (p.val : ℚ))) 1 p.val :=
+  harmonicCocycle_succ_left_partialFrac p.prop.one_lt.le hB
+
 end Valuation
 
 end ConstructiveContinuum
