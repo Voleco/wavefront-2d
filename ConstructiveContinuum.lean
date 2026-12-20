@@ -59,6 +59,7 @@ public import ConstructiveContinuum.Horizon.ChiralDenominator
 -- Barriers
 public import ConstructiveContinuum.Horizon.GaugeRankBarrier
 public import ConstructiveContinuum.Horizon.BesselStokesBarrier
+public import ConstructiveContinuum.Horizon.HomomorphismBoundary
 
 -- Layer Clifford
 public import ConstructiveContinuum.Clifford.CayleyRotor
