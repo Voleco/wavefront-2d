@@ -18,4 +18,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: leanprover/lean-action@v1
-      - uses: leanprover-community/docgen-action@v1
+
+      # disable docs gen for now
+      # - uses: leanprover-community/docgen-action@v1
