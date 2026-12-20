@@ -24,6 +24,10 @@ public import ConstructiveContinuum.Valuation.ChebyshevPole
 public import ConstructiveContinuum.Valuation.DiscreteLog
 public import ConstructiveContinuum.Valuation.PreLimitField
 public import ConstructiveContinuum.Valuation.HarmonicCocycle
+public import ConstructiveContinuum.Valuation.JustIntonationOctave
+public import ConstructiveContinuum.Valuation.CocycleLattice
+
+
 
 -- Layer Expr
 public import ConstructiveContinuum.Expr.QPoly
@@ -44,6 +48,9 @@ public import ConstructiveContinuum.Horizon.HorizonTrichotomy
 
 public import ConstructiveContinuum.Horizon.Log2Wavefront
 public import ConstructiveContinuum.Horizon.ExpWavefront
+
+public import ConstructiveContinuum.Horizon.DualRegisterMachine
+public import ConstructiveContinuum.Horizon.CatalanSpinorWavefront
 
 -- Layer Clifford
 public import ConstructiveContinuum.Clifford.CayleyRotor
