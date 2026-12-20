@@ -53,6 +53,7 @@ public import ConstructiveContinuum.Horizon.DualRegisterMachine
 public import ConstructiveContinuum.Horizon.CatalanSpinorWavefront
 public import ConstructiveContinuum.Horizon.PrimePoleUnwinding
 public import ConstructiveContinuum.Horizon.BernoulliFaulhaber
+public import ConstructiveContinuum.Horizon.BernoulliCayleyLock
 
 -- Layer Clifford
 public import ConstructiveContinuum.Clifford.CayleyRotor
