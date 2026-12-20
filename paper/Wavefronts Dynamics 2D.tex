@@ -820,7 +820,7 @@ Although the present paper focuses on the foundational pipeline, the same \emph{
 From a structural perspective, our budget-filtered valuations $(\len{\cdot}, \dLog)$ also act as a bottom-up dual to top-down \emph{asymptotic spectrum} frameworks (such as Strassen's tensor spectrum \cite{Strassen1988}): monotone additive functionals on the prime generation semiring whose $B \to \infty$ limit recovers the Archimedean spectral point while preserving finite-budget arithmetic rigidity.
 
 \subsection{Open Problems}
-We close by recording three foundational directions left open by the present paper:
+We close by recording four foundational directions left open by the present paper:
 
 \begin{problem}[Multi-Shell Denominator Compression for Odd Zeta Values]
 Construct binomial or Pad\'e wavefront superpositions across $V_1 \subset \dots \subset V_B$ that compress the $\lcm(1,\dots,B)^{2k+1}$ denominator growth in Theorem~\ref{thm:zeta_3_5} below the $4^B$ telescoping decay threshold (Remark~\ref{rem:diophantine_limitation}), and generalize the ladder to all odd weights $\zeta(2k+1)$.
@@ -832,6 +832,10 @@ Construct an explicit regularization functor from periodic orbits of Connes' ad\
 
 \begin{problem}[Axiom Minimization to Choice-Free \texttt{ZF}]
 While the computational layer of \texttt{wavefront-2d} is already 100\% free of \texttt{noncomputable} definitions, proofs invoking \texttt{Mathlib} number-theoretic lemmas still transitively inherit \texttt{Classical.choice} (used in Lean~4 to derive the Law of Excluded Middle). Refactoring the proof layer onto canonical sorted structures and a standalone propositional excluded-middle axiom would place the entire hierarchy strictly inside choice-free \texttt{ZF}.
+\end{problem}
+
+\begin{problem}[Topology and Discrete Curvature of Pruned Cubical Subcomplexes]
+Restricted to any finite prime alphabet $\PP_{\le B}$ of cardinality $d = |\PP_{\le B}|$, the unconstrained state space $\Z^d$ (or $\Z^{2d}$ for entangled pairs) is the $1$-skeleton of the standard flat, homogeneous, contractible $\mathrm{CAT}(0)$ cubical complex, in which every vertex has $2d$ edge-neighbors and is incident to $2^d$ unit orthant cubes, carrying no intrinsic topological shape. Imposing external arithmetic, algebraic, or dynamical constraints---beyond the uniform $\ell_1$-ball filtration $V_B$---prunes the edges and higher-dimensional faces of this ambient lattice, carving out a constrained cubical subcomplex $\mathcal{K} \subset \Z^{2d}$. A systematic investigation using tools from $\mathrm{CAT}(0)$ cubical complex theory and combinatorial topology is needed to determine how arithmetic pruning alters connectivity ($\beta_0$), generates non-trivial higher homology and periodic cycles, and induces discrete curvature (such as failure of Gromov's link condition or Forman--Ricci curvature) and metric distortion.
 \end{problem}
 
 % ==========================================
