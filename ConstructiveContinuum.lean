@@ -56,6 +56,10 @@ public import ConstructiveContinuum.Horizon.BernoulliFaulhaber
 public import ConstructiveContinuum.Horizon.BernoulliCayleyLock
 public import ConstructiveContinuum.Horizon.ChiralDenominator
 
+-- Barriers
+public import ConstructiveContinuum.Horizon.GaugeRankBarrier
+
+
 -- Layer Clifford
 public import ConstructiveContinuum.Clifford.CayleyRotor
 public import ConstructiveContinuum.Clifford.GeometricProduct
