@@ -12,8 +12,10 @@
 \usepackage{booktabs}
 \usepackage{enumitem}
 \usepackage{tikz-cd}
+\usetikzlibrary{arrows.meta, patterns, calc, decorations.pathreplacing}
 \usepackage[hidelinks]{hyperref}
 \usepackage[margin=1.1in]{geometry}
+\usepackage{microtype}
 
 % ==========================================
 % Theorem Styles
@@ -82,7 +84,7 @@
 \begin{abstract}
 Whether the Euler--Mascheroni constant $\gamma$ is irrational remains open, largely because $\gamma$ is conjectured not to be a Kontsevich--Zagier period and resists classical linear Pad\'e and differential-Galois elimination. Following a constructive \emph{structure-before-limit} methodology free of prior real numbers or transcendental logarithms, we realize $\gamma$ natively over $\Q$ as the coboundary defect $\gamma(x, w) = \trapH_x + \trapH_w - \trapH_{xw}$ of the trapezoidal harmonic potential $\trapH_n = H_n - \frac{1}{2n}$ on the multiplicative semigroup $(\Z_{>0}, \times)$.
 
-We establish three main results, all 100\% machine-verified in a computable, \texttt{Real}-free Lean~4 kernel. First (\textbf{Theorem~\ref{thm:main_A}}), in the pre-limit difference field $(\Q(B), \Delta_B)$ prior to Archimedean quotient collapse, we construct orbital Laurent residue functionals satisfying a Discrete Stokes Theorem $\Orb_{c+\Z, k}(\Delta_B R) \equiv 0$; extracting isolated prime-coset charges $-\frac{1}{p}$ on $\Z - \frac{1}{p}$ and applying discrete Kolchin--Ostrowski elimination proves that the infinite family $\{\trapH_B\} \cup \{\gamma(B, p)\}_{p \in \PP} \cup \{\zeta_B(k)\}_{k \ge 2}$ is unconditionally jointly algebraically independent over $\Q(B)$. Second (\textbf{Theorem~\ref{thm:main_B}}), evolving adjacent binomial wavepackets on $[N, 2N]^2$ under a single-step asynchronous antisymmetric curl $\mathcal{T}_-$ yields a rank-4 spinor channel $W_{\mathrm{step}}$ carrying diagonal charge $2\Cat(N-1)$ strictly transverse ($\Omega_2 > 0$) to the classical Sondow--Beukers symmetric channel, obeying an exact $(2d_0 + 1)$-order Bernoulli--Cayley moment lock, palindrome cut symmetry, chiral half-horizon denominator compression $Q_{\mathrm{global}} \mid 2\lcm(1,\dots,2^m)$, and zero odd-prime crosstalk in the unimodular Just-Intonation Octave Basis $\Boct = \{2\} \cup \{p / 2^{\lfloor \log_2 p \rfloor}\}$. Third (\textbf{Theorem~\ref{thm:main_C}}), we prove four arithmetic No-Go barriers explaining why classical linear elimination stalls after Archimedean projection: a $\binom{\mathrm{hi}-\mathrm{lo}}{2}$-dimensional 2D difference-quotient gauge null-kernel against a $(\pi(\mathrm{hi}) + 2)$-dimensional observable image bottleneck, four-zone $\Theta(N)$-bit natural amortization versus static wavepacket diffraction, an exact $\Ga$ Stokes gauge automorphism of the $(n!)^{-2}$ Bessel system forcing $\gamma$-self-cancellation, and an orthogonal splitting barrier on $(\Z \times \Q, +) \times (\Qpos, \times)$ certified by an $A = 0$ cross-true touchstone state.
+We establish three main results, all 100\% machine-verified in a computable, \texttt{Real}-free Lean~4 kernel. First (\textbf{Theorem~\ref{thm:main_A}}), in the pre-limit difference field $(\Q(B), \Delta_B)$ prior to Archimedean quotient collapse, we construct orbital Laurent residue functionals satisfying a Discrete Stokes Theorem $\Orb_{c+\Z, k}(\Delta_B R) \equiv 0$; extracting isolated prime-coset charges $-\frac{1}{p}$ on $\Z - \frac{1}{p}$ and applying discrete Kolchin--Ostrowski elimination proves that the infinite family $\{\trapH_B\} \cup \{\gamma(B, p)\}_{p \in \PP} \cup \{\zeta_B(k)\}_{k \ge 2}$ is unconditionally jointly algebraically independent over $\Q(B)$. Second (\textbf{Theorem~\ref{thm:main_B}}), evolving adjacent binomial wavepackets on $[N, 2N]^2$ under a single-step asynchronous antisymmetric curl $\mathcal{T}_-$ yields a rank-4 spinor channel $W_{\mathrm{step}}$ carrying diagonal charge $2\Cat(N-1)$ strictly transverse ($\Omega_2 > 0$) to the classical Sondow--Beukers symmetric channel, obeying an exact $(2N - 3)$-order Bernoulli--Cayley moment lock, palindrome cut symmetry, chiral half-horizon denominator compression $Q_{\mathrm{global}} \mid 2\lcm(1,\dots,2^m)$, and zero odd-prime crosstalk in the unimodular Just-Intonation Octave Basis $\Boct = \{2\} \cup \{p / 2^{\lfloor \log_2 p \rfloor}\}$. Third (\textbf{Theorem~\ref{thm:main_C}}), we prove four arithmetic No-Go barriers explaining why classical linear elimination stalls after Archimedean projection: a $\binom{\mathrm{hi}-\mathrm{lo}}{2}$-dimensional 2D difference-quotient gauge null-kernel against a $(\pi(\mathrm{hi}) + 2)$-dimensional observable image bottleneck, four-zone $\Theta(N)$-bit natural amortization versus static wavepacket diffraction, an exact $\Ga$ Stokes gauge automorphism of the $(n!)^{-2}$ Bessel system forcing $\gamma$-self-cancellation, and an orthogonal splitting barrier on $(\Z \times \Q, +) \times (\Qpos, \times)$ certified by an $A = 0$ cross-true touchstone state.
 \end{abstract}
 
 \maketitle
@@ -93,7 +95,7 @@ We establish three main results, all 100\% machine-verified in a computable, \te
 \label{sec:intro}
 % ==========================================
 
-\subsection{The $\mathrm{SL}_2$ Constant Triad and Archimedean Quotient Lossiness}
+\subsection{The \texorpdfstring{$\mathrm{SL}_2$}{SL2} Constant Triad and Archimedean Quotient Lossiness}
 Among the fundamental constants of analysis, $e$, $\pi$, and the Euler--Mascheroni constant $\gamma$ occupy sharply distinct algebraic-geometric strata. Along the universal covering exact sequence $0 \to \Z \to \widetilde{\C^\times} \to \C^\times \to 0$ and the conjugacy classification of $\mathrm{SL}_2(\R)$, their roles separate into an exact trichotomy:
 \begin{enumerate}[label=(\roman*), leftmargin=*]
     \item \textbf{Hyperbolic radial growth ($e$):} governed by semisimple scaling $\mathrm{diag}(\lambda, \lambda^{-1})$, whose self-similar factorial denominators $n!$ permit direct Pad\'e/Hermite irrationality and transcendence proofs;
@@ -130,19 +132,19 @@ For every integer $N \ge 2$, the evolved symmetric state $W_{\mathrm{step}} = \m
     \Omega_2(N) = A(W_+)P(W_{\mathrm{step}}) - A(W_{\mathrm{step}})P(W_+) \;\ge\; \frac{4\Cat(N-1)}{N+1} > 0;
     \]
     \item \textbf{Unimodular Just-Intonation Basis \& Cayley Folding:} In the $\det = 1$ basis $\Boct = \{2\} \cup \{I_p = p / 2^{\lfloor \log_2 p \rfloor} \in (1, 2) : p \ge 3\}$, odd-prime micro-interval exponents suffer zero inter-prime crosstalk ($\tilde{\nu}_p = \nu_p$), while local Cayley steps $\mathcal{C}_k = \frac{k+1}{k}$ satisfy $\mathcal{C}_{2j}\mathcal{C}_{2j+1} = \mathcal{C}_j$ and $\prod_{k=2^m}^{2^{m+1}-1} \mathcal{C}_k = 2$;
-    \item \textbf{Pure-Octave Rational Rigidities:} On $[N, 2N]$ (and dyadic octaves $N = 2^m$), $W_{\mathrm{step}}$ obeys homogeneity conservation $\sum E_k = A$, the exact Bernoulli--Cayley moment lock $\sum_{k=N}^{2N-1}((k+1)^r - k^r)S_{k+1} = \sum_{x=N}^{2N} D_x(B_r(x+1) - x^r)$ for all $0 \le r \le 2N - 3$, cut-flux palindrome symmetry $E_k = E_{3N+1-k}$ locking $G_2(W_{\mathrm{step}}) = \Cat(N-1)$ for even $N$, prime-birth pole non-vanishing at $2N-1 = p^k$, two-beat complete-Beta unwinding $\nu_p = 1/\binom{N}{2}$ at $N \in \{p-1, p\}$, and chiral full-slot denominator compression $Q_{\mathrm{global}} \mid 2\lcm(1, \dots, 2^m)$.
+    \item \textbf{Pure-Octave Rational Rigidities:} On $[N, 2N]$ (and dyadic octaves $N = 2^m$), $W_{\mathrm{step}}$ obeys homogeneity conservation $\sum E_k = A$, the exact Bernoulli--Cayley moment lock $\sum_{k=N}^{2N-1}((k+1)^r - k^r)S_{k+1} = \sum_{x=N}^{2N} D_x(B_r(x+1) - x^r)$ for all $0 \le r \le 2N - 3$ (where $B_r(x)$ is the $r$-th Bernoulli polynomial with $B_1(x) = x - \frac{1}{2}$), cut-flux palindrome symmetry $E_k = E_{3N+1-k}$ locking the even-cut flux sum $G_2(W_{\mathrm{step}}) \coloneqq \sum_{k=N+1,\, 2\mid k}^{2N} E_k(W_{\mathrm{step}}) = \Cat(N-1)$ for even $N$, prime-birth pole non-vanishing at $2N-1 = p^k$, two-beat complete-Beta unwinding $\nu_p = 1/\binom{N}{2}$ at $N \in \{p-1, p\}$, and chiral full-slot denominator compression $Q_{\mathrm{global}} \mid 2\lcm(1, \dots, 2^m)$.
 \end{enumerate}
 \end{maintheorem}
 
 Third, we turn these constructive structures inward to prove why linear and group-homomorphic Diophantine strategies---from Sondow-type integrals \cite{Sondow2003, Prevost2005, Aptekarev2007, Rivoal2009} to lattice counting and Mahler--Bessel recurrences \cite{Mahler1968, BrentMcMillan1980}---hit a hard wall after Archimedean projection:
 
-\begin{maintheorem}[Arithmetic No-Go Barriers and the $\Ga \leftrightarrow \Gm$ Boundary; Section~\ref{sec:barriers}]
+\begin{maintheorem}[Arithmetic No-Go Barriers and the \texorpdfstring{$\Ga \leftrightarrow \Gm$}{Ga <-> Gm} Boundary; Section~\ref{sec:barriers}]
 \label{thm:main_C}
 Classical linear elimination schemes for $\gamma$ are obstructed by four exact barriers:
 \begin{enumerate}[label=(\roman*)]
     \item \textbf{2D Gauge Null-Kernel \& Image-Rank Bottleneck:} Every zero-sum pair $(a, b)$ generates a symmetric kernel $W_{\mathrm{gauge}}(x, w) = (x - w)(a_x b_w - a_w b_x)$ annihilating all dual-register observables $(A, P, \{E_n\}, \{\nu_p\})$, spanning an explicit $\binom{\mathrm{hi}-\mathrm{lo}}{2}$-dimensional null subspace while all observables factor through a space of dimension at most $\pi(\mathrm{hi}) + 2$;
-    \item \textbf{Four-Zone Amortization vs.\ Diffraction \& Roughness:} On the intrinsic spin torus $\mathcal{T}_{\mathrm{nat}}(B) = \prod_{p \le B} \Z_{2\lfloor B/p\rfloor + 1}$, Zone-II primes ($p \le B < 2p$) lock to $\Z_3$ with frozen carries $\Delta\lfloor B/p\rfloor = 0$, keeping natural holographic entropy at $\Theta(N)$ bits, whereas $\Theta(N)$-order moment vanishing forces $2^{\Theta(N)}$ wavepacket amplitude \cite{BEK1999} cut into incomplete Beta sums, and discarding fractional remainders $\{B/x\}$ triggers Hardy's $\Omega(B^{-3/4})$ divisor barrier ($Q_B|\mathrm{err}| \sim B^{5/4} \to \infty$);
-    \item \textbf{Bessel $\Ga$ Stokes Automorphism:} The coupled shear $(\gamma_0 \mapsto \gamma_0 + c,\, K_0 \mapsto K_0 - c I_0)$ is an exact $\Ga$ automorphism of the $(n!)^{-2}$ Bessel ODE, its 2nd-order step-$B$ recurrence, its $B = 0$ initial condition, and the all-order nonlinear Wronskian $x W_{2x}(I_0, K_0) = -\frac{1}{2}$, forcing $\gamma_0$ to self-cancel in every companion- or log-eliminating contraction;
+    \item \textbf{Four-Zone Amortization vs.\ Diffraction \& Roughness:} On the intrinsic spin torus $\mathcal{T}_{\mathrm{nat}}(B) = \prod_{p \le B} \Z_{2\lfloor B/p\rfloor + 1}$, Zone-II primes ($p \le B < 2p$) lock to $\Z_3$ with frozen carries $\Delta q_p(B) \coloneqq \lfloor (B+1)/p\rfloor - \lfloor B/p\rfloor = 0$, keeping natural holographic entropy at $\Theta(N)$ bits, whereas $\Theta(N)$-order moment vanishing forces $2^{\Theta(N)}$ wavepacket amplitude \cite{BEK1999} cut into incomplete Beta sums, and discarding fractional remainders $\{B/x\}$ triggers Hardy's $\Omega(B^{-3/4})$ divisor barrier ($Q_B|\mathrm{err}| \sim B^{5/4} \to \infty$);
+    \item \textbf{Bessel \texorpdfstring{$\Ga$}{Ga} Stokes Automorphism:} The coupled shear $(\gamma_0 \mapsto \gamma_0 + c,\, K_0 \mapsto K_0 - c I_0)$ is an exact $\Ga$ automorphism of the $(n!)^{-2}$ Bessel ODE, its 2nd-order step-$B$ recurrence, its $B = 0$ initial condition, and the all-order nonlinear Wronskian $x \mathcal{W}_{2x}(I_0, K_0) = -\frac{1}{2}$, forcing $\gamma_0$ to self-cancel in every companion- or log-eliminating contraction;
     \item \textbf{Cross-True Touchstone \& Homomorphism Indistinguishability:} On $\Gadd \times \Gmult = (\Z \times \Q, +) \times (\PrimeVec, +)$, every group homomorphism splits orthogonally as $\Phi_{\mathrm{add}} + \Phi_{\mathrm{mult}}$. The $A = 0$ state $W_{\mathrm{cross}} = N W_{\mathrm{step}} - 2 W_+$ satisfies $P(W_{\mathrm{cross}}) \ge \frac{4}{N+1} > 0$, falsifying merged-slot tests $vP - uA \neq 0$, and forces any multiplicative-blind homomorphism $\Phi : \Gadd \times \Gmult \to \Q$ respecting $W_{\mathrm{cross}}$ to collapse identically across all rational candidates $(v, u', 0)$ ($u' \in \Q$).
 \end{enumerate}
 \end{maintheorem}
@@ -154,22 +156,24 @@ Every definition and theorem in Sections~\ref{sec:cocycle}--\ref{sec:barriers} h
 \label{sec:cocycle}
 % ==========================================
 
-Let $\PP = \{2, 3, 5, \dots\}$ be the set of rational primes, and let $\PrimeVec = \bigoplus_{p \in \PP} \Z$ denote the constructive free abelian group with evaluation isomorphism $\mathrm{toRat} : (\PrimeVec, +) \xrightarrow{\sim} (\Qpos, \times)$ and \texttt{minFac}-driven factorization $\mathrm{ofPosNat} : \Z_{>0} \to \PrimeVec$ \cite{Chen2026Wavefront}.
+\begin{sloppypar}
+Let $\PP = \{2, 3, 5, \dots\}$ be the set of rational primes, and let $\PrimeVec = \bigoplus_{p \in \PP} \Z$ denote the constructive free abelian group with evaluation isomorphism $\mathrm{toRat} : \allowbreak (\PrimeVec, +) \xrightarrow{\sim} \allowbreak (\Qpos, \times)$ and \texttt{minFac}-driven factorization $\mathrm{ofPosNat} : \allowbreak \Z_{>0} \to \allowbreak \PrimeVec$ \cite{Chen2026Wavefront}.
+\end{sloppypar}
 
 \subsection{Trapezoidal Harmonic Potential and the 2D Harmonic 2-Cocycle}
-For $n \in \Z_{>0}$, write $H_n = \sum_{k=1}^n \frac{1}{k} \in \Qpos$ ($H_0 = 0$) and define the \textbf{trapezoidal harmonic potential}
+For $n \in \Z_{>0}$, write $H_n = \sum_{k=1}^n \frac{1}{k} \in \Qpos$ ($H_0 = 0$), let $\tau_k \coloneqq \frac{1}{2}\big(\frac{1}{k} + \frac{1}{k+1}\big)$ denote the $k$-th trapezoidal step, and define the \textbf{trapezoidal harmonic potential}
 \begin{equation}
 \label{eq:trapH}
-\trapH_n \;\coloneqq\; H_n - \frac{1}{2n} \;=\; \frac{1}{2} + \sum_{k=1}^{n-1} \frac{1}{2}\left(\frac{1}{k} + \frac{1}{k+1}\right) \in \Qpos \qquad (\trapH_1 = \tfrac{1}{2}).
+\trapH_n \;\coloneqq\; H_n - \frac{1}{2n} \;=\; \frac{1}{2} + \sum_{k=1}^{n-1} \tau_k \in \Qpos \qquad (\trapH_1 = \tfrac{1}{2}).
 \end{equation}
 Sampling the hyperbolic equator $XY = 1$ at rational nodes $P_k = (\frac{k}{w}, \frac{w}{k})$ ($k = w, \dots, xw$) for $x, w \in \Z_{>0}$, the exterior Shoelace area $\frac{1}{2}\sum_{k=w}^{xw-1} (P_{k+1} \wedge P_k)$ equals the resolution-$w$ logarithm
 \[
-T_w(x) \;\coloneqq\; \sum_{k=w}^{xw-1} \frac{1}{2}\left(\frac{1}{k} + \frac{1}{k+1}\right) \;=\; \trapH_{xw} - \trapH_w \in \Q_{\ge 0}.
+T_w(x) \;\coloneqq\; \sum_{k=w}^{xw-1} \tau_k \;=\; \trapH_{xw} - \trapH_w \in \Q_{\ge 0}.
 \]
 
 \begin{definition}[2D Harmonic 2-Cocycle and Rational Euler Constant]
 \label{def:cocycle}
-For $x, w \in \Z_{>0}$, the \textbf{2D harmonic 2-cocycle} and \textbf{diagonal rational Euler constant} ($x = w = B$) are
+For $x, w \in \Z_{>0}$, the \textbf{2D harmonic 2-cocycle} and \textbf{diagonal rational Euler constant} ($x = w = B \in \Z_{>0}$) are
 \begin{equation}
 \label{eq:cocycle}
 \gamma(x, w) \;\coloneqq\; \trapH_x - T_w(x) \;=\; \trapH_x + \trapH_w - \trapH_{xw} \in \Qpos, \qquad \dGam \;\coloneqq\; \gamma(B, B) = 2\trapH_B - \trapH_{B^2}.
@@ -177,7 +181,7 @@ For $x, w \in \Z_{>0}$, the \textbf{2D harmonic 2-cocycle} and \textbf{diagonal 
 For example, $\tilde{\gamma}_1 = \frac{1}{2}$, $\tilde{\gamma}_2 = \frac{13}{24}$, and $\tilde{\gamma}_3 = \frac{1411}{2520}$.
 \end{definition}
 
-\begin{proposition}[Algebraic Rigidity, Sharp $\frac{1}{12}$ Bounds, and $\sigma = \frac{1}{2}$ Extremality]
+\begin{proposition}[Algebraic Rigidity, Sharp \texorpdfstring{$\frac{1}{12}$}{1/12} Bounds, and \texorpdfstring{$\sigma = \frac{1}{2}$}{sigma = 1/2} Extremality]
 \label{prop:cocycle_rigidity}
 For all $x, y, z, w, B, M \in \Z_{>0}$, the following hold strictly within rational arithmetic:
 \begin{enumerate}[label=(\roman*)]
@@ -186,23 +190,23 @@ For all $x, y, z, w, B, M \in \Z_{>0}$, the following hold strictly within ratio
     \gamma(x, y) + \gamma(xy, z) \;=\; \gamma(x, yz) + \gamma(y, z),
     \]
     and both $\trapH_{xw} = \trapH_x + \trapH_w - \gamma(x, w)$ and $T_w(x) = \trapH_x - \gamma(x, w)$ are losslessly recovered;
-    \item \textbf{Calculus-Free $\frac{1}{12}$ Cauchy Bounds \& Strict Monotonicity:} By Gauss symmetric pairing and discrete Archimedes parabola summation,
+    \item \textbf{Calculus-Free \texorpdfstring{$\frac{1}{12}$}{1/12} Cauchy Bounds \& Strict Monotonicity:} By Gauss symmetric pairing and discrete Archimedes parabola summation,
     \[
     0 \;\le\; \gamma(Mx, Mw) - \gamma(x, w) \;\le\; \frac{1}{12}\left(1 - \frac{1}{M^2}\right)\!\left(\frac{1}{x^2} + \frac{1}{w^2} - \frac{1}{x^2 w^2}\right).
     \]
     Moreover, $\dGam < \tilde{\gamma}_{B+1}$ for all $B \ge 1$, and $\frac{1}{2} \le \gamma(x, w) < \frac{37}{64} < \frac{7}{12}$ globally;
-    \item \textbf{Equipartition ($\sigma = \frac{1}{2}$) Curvature Minimum:} Along $xw = B^2$ in $\Qpos^2$, the 2nd-order defect $\frac{1}{12}(x^{-2} + w^{-2} - (xw)^{-2})$ exceeds its diagonal value by $\frac{1}{12}(x^{-1} - w^{-1})^2 \ge 0$, vanishing if and only if $x = w = B$.
+    \item \textbf{Equipartition (\texorpdfstring{$\sigma = \frac{1}{2}$}{sigma = 1/2}) Curvature Minimum:} Along $xw = B^2$ in $\Qpos^2$, the 2nd-order defect $\frac{1}{12}(x^{-2} + w^{-2} - (xw)^{-2})$ exceeds its diagonal value by $\frac{1}{12}(x^{-1} - w^{-1})^2 \ge 0$, vanishing if and only if $x = w = B$.
 \end{enumerate}
 \end{proposition}
 
 \begin{proof}
-Part (i) follows directly from \eqref{eq:cocycle} and associativity of multiplication. For (ii), stepping $w \mapsto w+1$ gives $\gamma(x, w+1) - \gamma(x, w) = \tau_w - \sum_{j=0}^{x-1}\tau_{xw+j}$ where $\tau_k = \frac{1}{2}(\frac{1}{k} + \frac{1}{k+1})$. Pairing $j$ with $x - 1 - j$ and applying $\frac{1}{A} + \frac{1}{C} - (\frac{1}{u} + \frac{1}{A+C-u}) = \frac{(A+C)(u-A)(C-u)}{AC u(A+C-u)} \le \frac{(A+C)(u-A)(C-u)}{A^2 C^2}$ together with $\sum_{j=0}^{x-1} j(x-j) = \frac{x(x^2-1)}{6}$ yields $0 \le \gamma(x, w+1) - \gamma(x, w) \le \frac{1}{12}(1 - x^{-2})(w^{-2} - (w+1)^{-2})$ (strictly positive for $x \ge 2$). Telescoping gives the 2D scale bound, strict monotonicity $\dGam < \tilde{\gamma}_{B+1}$, and $\gamma(x, w) \le \tilde{\gamma}_N < \tilde{\gamma}_{2N} \le \tilde{\gamma}_2 + \frac{7}{192} = \frac{37}{64}$ ($N = \max(x, w)$). Part (iii) is the rational identity $x^{-2} + w^{-2} - 2 B^{-2} = (x^{-1} - w^{-1})^2$ under $xw = B^2$. (In the isolated bridge to $\R$, letting $M \to \infty$ sandwiches classical $\gamma$ strictly inside $(\dGam,\, \dGam + \frac{2B^2-1}{12B^4})$, refined to $O(B^{-8})$ at the next Bernoulli order.)
+Part (i) follows directly from \eqref{eq:cocycle} and associativity of multiplication. For (ii), stepping $w \mapsto w+1$ gives $\gamma(x, w+1) - \gamma(x, w) = \tau_w - \sum_{j=0}^{x-1}\tau_{xw+j}$. Pairing $j$ with $x - 1 - j$ and applying $\frac{1}{A} + \frac{1}{C} - (\frac{1}{u} + \frac{1}{A+C-u}) = \frac{(A+C)(u-A)(C-u)}{AC u(A+C-u)} \le \frac{(A+C)(u-A)(C-u)}{A^2 C^2}$ together with $\sum_{j=0}^{x-1} j(x-j) = \frac{x(x^2-1)}{6}$ yields $0 \le \gamma(x, w+1) - \gamma(x, w) \le \frac{1}{12}(1 - x^{-2})(w^{-2} - (w+1)^{-2})$ (strictly positive for $x \ge 2$). Telescoping gives the 2D scale bound, strict monotonicity $\dGam < \tilde{\gamma}_{B+1}$, and $\gamma(x, w) \le \tilde{\gamma}_N < \tilde{\gamma}_{2N} \le \tilde{\gamma}_2 + \frac{7}{192} = \frac{37}{64}$ ($N = \max(x, w)$). Part (iii) is the rational identity $x^{-2} + w^{-2} - 2 B^{-2} = (x^{-1} - w^{-1})^2$ under $xw = B^2$. (In the isolated bridge to $\R$, letting $M \to \infty$ sandwiches classical $\gamma$ strictly inside $(\dGam,\, \dGam + \frac{2B^2-1}{12B^4})$, refined to $O(B^{-8})$ at the next Bernoulli order.)
 \end{proof}
 
-\subsection{The Multiplicative Relation Lattice and $N - \pi(N)$ Dimension Theorem}
+\subsection{The Multiplicative Relation Lattice and \texorpdfstring{$N - \pi(N)$}{N - pi(N)} Dimension Theorem}
 For any horizon $N \ge 1$, consider the formal $\Q$-vector space $\Q^N = \bigoplus_{n=1}^N \Q e_n$ and the prime-exponent map $\mathcal{L}_N : \Q^N \to \PrimeVec \otimes_\Z \Q$ sending $c = (c_1, \dots, c_N)$ to $\sum_{n=1}^N c_n \, \mathrm{ofPosNat}(n)$. Under $\mathcal{L}_N$, a linear combination $\sum_{n=1}^N c_n \trapH_n$ eliminates all formal prime logarithms if and only if $c \in \ker \mathcal{L}_N$.
 
-\begin{proposition}[Universal Cocycle Generation and Exact Dimension $N - \pi(N)$]
+\begin{proposition}[Universal Cocycle Generation and Exact Dimension \texorpdfstring{$N - \pi(N)$}{N - pi(N)}]
 \label{prop:cocycle_dim}
 For every $N \ge 1$, let $\mathcal{I}_{\mathrm{np}}(N) = \{n \in \{1, \dots, N\} : n \notin \PP\}$ be the set of non-prime indices, of cardinality $|\mathcal{I}_{\mathrm{np}}(N)| = N - \pi(N)$.
 \begin{enumerate}[label=(\roman*)]
@@ -223,6 +227,8 @@ For $n = 1$, $r_1 = e_1 = -(e_1 + e_1 - e_{1\cdot 1})$. For composite $n \ge 4$,
 We now prove Theorem~\ref{thm:main_A}. Rather than relying on classical non-constructive \texttt{Finsupp} polynomials, we work in a purely computable canonical rational function field $\Q(B)$ constructed via Euclid--B\'ezout \texttt{xgcd} with forward shift $\sigma f(B) = f(B+1)$ and difference operator $\Delta_B f = \sigma f - f$, establishing a constructive counterpart of Karr's $\Pi\Sigma$-theory \cite{Karr1981, Schneider2007} and difference Galois theory \cite{HardouinSinger2008}.
 
 \subsection{Orbital Laurent Residues and the Discrete Stokes Theorem}
+Throughout this paper, $B \in \Z_{>0}$ denotes an integer horizon budget. In the present section, via the asymptotic sequence identity theorem (\texttt{eq\_iff\_eventually\_eval\_eq}), we uniquely identify eventually-rational sequences $B \mapsto f(B)$ ($B \ge B_0$) with formal elements of the rational function field $\Q(B)$ (treating $B$ formally as an indeterminate), allowing us to inspect their algebraic poles at arbitrary rational points $\alpha \in \Q$.
+
 For any rational point $\alpha \in \Q$, expanding $f \in \Q(B)$ in the local parameter $T = B - \alpha$ via formal power-series unit inversion in $\Q[[T]]$ extracts the exact Laurent principal-part coefficient $\mathrm{coeff}_{\alpha, -k}(f) \in \Q$ of $(B - \alpha)^{-k}$ ($k \ge 1$). Because $\sigma((B - \alpha)^{-k}) = (B - (\alpha - 1))^{-k}$, shifting translates poles by $-1$ along the $\Z$-coset $\alpha + \Z \in \Q / \Z$.
 
 \begin{definition}[Orbital Residue Functional]
@@ -277,23 +283,134 @@ Consequently, $\{\Delta_B \trapH_B\} \cup \{\Delta_B \gamma(B, p)\}_{p \in \PP} 
 \end{proposition}
 
 \begin{proof}
-Since $\frac{1}{p} \notin \Z$, $-1/q + \Z = -r/p + \Z$ ($1 \le r \le p-1$) implies $p \mid q r$; as $p, q \in \PP$ and $1 \le r < p$, this forces $p = q$ and $r = 1$, isolating a single simple pole at $B = -1/p$ of residue $-1/p$. On $0 + \Z$, $\frac{1}{2B} + \frac{1}{2(B+1)}$ contributes $\frac{1}{2} + \frac{1}{2} = 1$ at $k = 1$ and $0$ for $m \ge 2$, while $(B+1)^{-k}$ contributes $\delta_{k, m}$. Suppose $\lambda_0 \Delta_B \trapH_B + \sum_{p \in S} \lambda_p \Delta_B \gamma(B, p) + \sum_{k=2}^K \mu_k \Delta_B \zeta_B(k) = \Delta_B R$ for some $R \in \Q(B)$. Applying $\Orb_{-1/q + \Z, 1}$ and Lemma~\ref{lem:discrete_stokes}(ii) gives $-\frac{\lambda_q}{q} = 0 \implies \lambda_q = 0$ for all $q \in S$; then $\Orb_{0+\Z, 1}$ gives $\lambda_0 = 0$, and $\Orb_{0+\Z, m}$ gives $\mu_m = 0$ for $2 \le m \le K$.
+Since $\frac{1}{p} \notin \Z$, $-1/q + \Z = -r/p + \Z$ ($1 \le r \le p-1$) implies $p \mid q r$; as $p, q \in \PP$ and $1 \le r < p$, this forces $p = q$ and $r = 1$, isolating a single simple pole at $\alpha = -1/p$ of residue $-1/p$. On $0 + \Z$, $\frac{1}{2B} + \frac{1}{2(B+1)}$ contributes $\frac{1}{2} + \frac{1}{2} = 1$ at $k = 1$ and $0$ for $m \ge 2$, while $(B+1)^{-k}$ contributes $\delta_{k, m}$. Suppose $\lambda_0 \Delta_B \trapH_B + \sum_{p \in S} \lambda_p \Delta_B \gamma(B, p) + \sum_{k=2}^K \mu_k \Delta_B \zeta_B(k) = \Delta_B R$ for some $R \in \Q(B)$. Applying $\Orb_{-1/q + \Z, 1}$ and Lemma~\ref{lem:discrete_stokes}(ii) gives $-\frac{\lambda_q}{q} = 0 \implies \lambda_q = 0$ for all $q \in S$; then $\Orb_{0+\Z, 1}$ gives $\lambda_0 = 0$, and $\Orb_{0+\Z, m}$ gives $\mu_m = 0$ for $2 \le m \le K$.
 \end{proof}
 
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    >=Latex,
+    scale=0.95,
+    pole/.style={circle, fill=red!75!black, inner sep=2.2pt},
+    zpole/.style={circle, fill=blue!75!black, inner sep=2.2pt},
+    spole/.style={circle, fill=teal!75!black, inner sep=2.2pt}
+]
+% Column headers
+\node[font=\scriptsize\bfseries, gray!70!black, anchor=east] at (1.9, 6.65) {$\Z$-Coset};
+\node[font=\scriptsize\bfseries, gray!70!black] at (5.55, 6.65) {Simple Poles \& Residues ($k=1$)};
+\node[font=\scriptsize\bfseries, gray!70!black, anchor=west] at (9.3, 6.65) {Generator $\Rightarrow$ Orbital Sum};
+% ============================================================
+% TOP BOX: Discrete Stokes Cancellation of any coboundary Δ_B R
+% ============================================================
+\fill[teal!6, rounded corners=3pt] (0.1, 4.75) rectangle (14.2, 6.35);
+\draw[teal!65!black, dashed, rounded corners=3pt] (0.1, 4.75) rectangle (14.2, 6.35);
+
+\node[font=\scriptsize\bfseries, teal!75!black, anchor=east, align=right] at (1.9, 5.55)
+    {Any orbit\\$c + \Z$};
+
+\draw[teal!50!black, thick] (2.3, 5.35) -- (8.8, 5.35);
+\node[spole] at (4.6, 5.35) {};
+\node[spole] at (6.6, 5.35) {};
+\node[above, font=\scriptsize, teal!80!black] at (4.6, 5.45) {$+r$};
+\node[above, font=\scriptsize, teal!80!black] at (6.6, 5.45) {$-r$};
+\node[below, font=\scriptsize, teal!80!black] at (4.6, 5.25) {$\alpha - 1$};
+\node[below, font=\scriptsize, teal!80!black] at (6.6, 5.25) {$\alpha$};
+
+\draw[->, thick, teal!75!black, bend right=22] (6.45, 5.75) to (4.75, 5.75);
+\node[above, font=\scriptsize, teal!75!black] at (5.6, 5.95) {$\sigma$ shifts poles by $-1$};
+
+\node[font=\scriptsize, teal!80!black, anchor=west, align=left] at (9.3, 5.55)
+    {$\Delta_B R = \sigma R - R$\\$\Rightarrow\; \Orb_{c+\Z, 1}(\Delta_B R) = r - r = 0$};
+
+% ============================================================
+% TRACK 1: 0 + Z
+% ============================================================
+\node[font=\small, anchor=east] at (1.9, 3.6) {$0 + \Z$};
+\draw[gray!65, thick] (2.3, 3.6) -- (8.8, 3.6);
+\foreach \x/\lbl in {2.6/{-2}, 4.6/{-1}, 6.6/{0}, 8.6/{1}} {
+    \draw[gray!75] (\x, 3.5) -- (\x, 3.7);
+    \node[below, font=\scriptsize, gray!80!black] at (\x, 3.48) {$\lbl$};
+}
+\node[zpole] at (4.6, 3.6) {};
+\node[zpole] at (6.6, 3.6) {};
+\node[above, font=\scriptsize, blue!75!black] at (4.6, 3.72) {$+\frac{1}{2}$};
+\node[above, font=\scriptsize, blue!75!black] at (6.6, 3.72) {$+\frac{1}{2}$};
+
+\node[font=\scriptsize, blue!75!black, anchor=west, align=left] at (9.3, 3.6)
+    {$\Delta_B \trapH_B \;\Rightarrow\; \Orb_{0+\Z, 1} = +1$\\[-1pt]
+     \textcolor{gray!75!black}{\tiny (and $\Delta_B \zeta_B(k)$ at pole order $k \ge 2$)}};
+
+% ============================================================
+% TRACK 2: -1/2 + Z
+% ============================================================
+\node[font=\small, anchor=east] at (1.9, 2.2) {$-\frac{1}{2} + \Z$};
+\draw[gray!65, thick] (2.3, 2.2) -- (8.8, 2.2);
+\foreach \x in {3.6, 5.6, 7.6} {
+    \draw[gray!55] (\x, 2.12) -- (\x, 2.28);
+}
+\node[pole] at (5.6, 2.2) {};
+\node[above, font=\scriptsize, red!75!black] at (5.6, 2.32) {$-\frac{1}{2}$};
+\node[below, font=\scriptsize, red!75!black] at (5.6, 2.08) {$\alpha = -\frac{1}{2}$};
+
+\node[font=\scriptsize, red!75!black, anchor=west] at (9.3, 2.2)
+    {$\Delta_B \gamma(B, 2) \;\Rightarrow\; \Orb_{-1/2+\Z, 1} = -\frac{1}{2}$};
+
+% ============================================================
+% TRACK 3: -1/3 + Z
+% ============================================================
+\node[font=\small, anchor=east] at (1.9, 0.9) {$-\frac{1}{3} + \Z$};
+\draw[gray!65, thick] (2.3, 0.9) -- (8.8, 0.9);
+\foreach \x in {3.93, 5.93, 7.93} {
+    \draw[gray!55] (\x, 0.82) -- (\x, 0.98);
+}
+\node[pole] at (5.93, 0.9) {};
+\node[above, font=\scriptsize, red!75!black] at (5.93, 1.02) {$-\frac{1}{3}$};
+\node[below, font=\scriptsize, red!75!black] at (5.93, 0.78) {$\alpha = -\frac{1}{3}$};
+
+\node[font=\scriptsize, red!75!black, anchor=west] at (9.3, 0.9)
+    {$\Delta_B \gamma(B, 3) \;\Rightarrow\; \Orb_{-1/3+\Z, 1} = -\frac{1}{3}$};
+
+% Vertical dots
+\node[font=\small, gray!70!black] at (1.4, 0.1) {$\vdots$};
+\node[font=\small, gray!70!black] at (5.6, 0.1) {$\vdots$};
+\node[font=\small, gray!70!black] at (11.2, 0.1) {$\vdots$};
+
+% ============================================================
+% TRACK 4: -1/p + Z
+% ============================================================
+\node[font=\small, anchor=east] at (1.9, -0.7) {$-\frac{1}{p} + \Z$};
+\draw[gray!65, thick] (2.3, -0.7) -- (8.8, -0.7);
+\foreach \x in {4.2, 6.2, 8.2} {
+    \draw[gray!55] (\x, -0.78) -- (\x, -0.62);
+}
+\node[pole] at (6.2, -0.7) {};
+\node[above, font=\scriptsize, red!75!black] at (6.2, -0.58) {$-\frac{1}{p}$};
+\node[below, font=\scriptsize, red!75!black] at (6.2, -0.82) {$\alpha = -\frac{1}{p}$};
+
+\node[font=\scriptsize, red!75!black, anchor=west] at (9.3, -0.7)
+    {$\Delta_B \gamma(B, p) \;\Rightarrow\; \Orb_{-1/p+\Z, 1} = -\frac{1}{p}$};
+\end{tikzpicture}
+\caption{Discrete Stokes cancellation versus prime-coset pole fingerprints in $\Q/\Z$. \textbf{Top:} any coboundary $\Delta_B R = \sigma R - R$ creates cancelling residue dipoles $(+r, -r)$ within the same $\Z$-orbit, forcing $\Orb_{c+\Z, k}(\Delta_B R) = 0$. \textbf{Bottom:} the step generators $\Delta_B \trapH_B$ and $\Delta_B \gamma(B, p)$ carry non-zero net orbital charges on mutually disjoint $\Z$-cosets, ruling out any non-trivial linear relation modulo $\Delta_B \Q(B)$.}
+\label{fig:orbital_stokes}
+\end{figure}
+
 \begin{proof}[Proof of Theorem~\ref{thm:main_A}]
-It suffices to prove the discrete Kolchin--Ostrowski elimination theorem: for any finite subset $Y_1, \dots, Y_n$ of our wavefront family whose steps $u_i = \Delta_B Y_i \in \Q(B)$ are $\Q$-linearly independent modulo $\Delta_B \Q(B)$, no non-zero polynomial $P \in \Q(B)[X_1, \dots, X_n]$ vanishes identically on $(Y_1(B), \dots, Y_n(B))$ for all sufficiently large $B \in \N$.
+It suffices to prove the discrete Kolchin--Ostrowski elimination theorem: for any finite subset $Y_1, \dots, Y_n$ of our wavefront family whose steps $u_i = \Delta_B Y_i \in \Q(B)$ are $\Q$-linearly independent modulo $\Delta_B \Q(B)$, no non-zero polynomial $P \in \Q(B)[X_1, \dots, X_n]$ vanishes identically on $(Y_1(B), \dots, Y_n(B))$ for all sufficiently large integer budgets $B \in \N$.
 
-Proceed by strong induction on $n$, and for fixed $n \ge 1$ by lexicographic strong induction on $(D, \nu(P))$, where $D = \deg_{X_n} P$ and $\nu(P)$ is the number of non-zero monomials of total degree $D$ in $(X_1, \dots, X_n)$ (or simply in $X_n$ after normalizing a minimal witness). Suppose for contradiction that a non-zero relation exists; choose $P \neq 0$ minimal in $(D, \nu(P))$, and divide by a top coefficient so that a chosen maximal-degree monomial $\mathbf{X}^{\alpha^*}$ ($\alpha^*_n \ge 1$ by induction on $n$) has constant coefficient $1 \in \Q(B)$. Define the shifted-twisted polynomial
+Proceed by lexicographic strong induction on $(D, \nu(P))$, where $D = \deg_{\mathrm{tot}}(P)$ is the total degree of $P$ in $(X_1, \dots, X_n)$ and $\nu(P)$ is the number of non-zero monomials of total degree $D$. If $D = 0$, then $P \in \Q(B) \setminus \{0\}$ cannot vanish for all large $B \in \N$ by Cauchy root bounds (`eq\_iff\_eventually\_eval\_eq`). Suppose now that a non-zero relation exists with $D \ge 1$, and choose $P \neq 0$ minimal in $(D, \nu(P))$. Pick a monomial $\mathbf{X}^{\alpha^*}$ of total degree $|\alpha^*| = D$ with non-zero coefficient $c_{\alpha^*} \in \Q(B)$, and normalize $P$ by dividing by $c_{\alpha^*}$ so that $c_{\alpha^*} = 1$. Define the shifted-twisted polynomial
 \[
-P^\sharp(X_1, \dots, X_n) \;\coloneqq\; (\sigma P)(X_1 + u_1, \dots, X_n + u_n) - P(X_1, \dots, X_n) \in \Q(B)[X_1, \dots, X_n],
+\begin{split}
+P^\sharp(X_1, \dots, X_n) \;\coloneqq\;& (\sigma P)(X_1 + u_1, \dots, X_n + u_n) \\
+&- P(X_1, \dots, X_n) \in \Q(B)[X_1, \dots, X_n],
+\end{split}
 \]
-where $\sigma$ acts on the coefficients in $\Q(B)$. Since $Y_i(B+1) = Y_i(B) + u_i(B)$, $P^\sharp(Y_1(B), \dots, Y_n(B)) = 0$ for all large $B$. Because the leading coefficient of $\mathbf{X}^{\alpha^*}$ is $1$ ($\Delta_B(1) = 0$), $\mathbf{X}^{\alpha^*}$ cancels in $P^\sharp$, strictly reducing $(D, \nu)$. By minimality, $P^\sharp = 0$ identically as a formal polynomial!
+where $\sigma$ acts on the coefficients in $\Q(B)$. Since $Y_i(B+1) = \allowbreak Y_i(B) + u_i(B)$, $P^\sharp(Y_1(B), \dots, \allowbreak Y_n(B)) = \allowbreak 0$ for all sufficiently large $B$. For every monomial $\mathbf{X}^\gamma$ of total degree $D$, its coefficient in $P^\sharp$ equals $\sigma(c_\gamma) - c_\gamma = \Delta_B c_\gamma$. In particular, at $\gamma = \alpha^*$ we have $\Delta_B(1) = 0$, so $P^\sharp$ has total degree $\le D$ with strictly fewer non-zero monomials of total degree $D$. By minimality of $(D, \nu(P))$, $P^\sharp = 0$ identically as a formal polynomial!
 
-Now let $M$ be the maximum total degree of $P$, and extract the homogeneous sub-leading coefficients around a degree-$M$ monomial $\mathbf{X}^\beta$ ($\beta_i \ge 1$ for some $i$; choose $M$ and $\beta$ with $\beta$ maximal). Expanding $(\mathbf{X} + \mathbf{u})^\gamma$ via the multivariate binomial theorem inside $P^\sharp = 0$, the coefficient of $\mathbf{X}^{\beta - e_j}$ receives contributions $\Delta_B c_{\beta - e_j}$ plus $\sum_{i=1}^n (\beta_i + \delta_{i,j}) \sigma(c_{\beta - e_j + e_i}) u_i$. When $\beta$ has maximal total degree $M$ and constant normalized coefficient $c_\beta = 1$, degree-$M$ invariance $\Delta_B c_\gamma = 0$ forces $\sigma(c_{\beta - e_{i_0} + e_i}) = c_{\beta - e_{i_0} + e_i} \in \Q$ by Lemma~\ref{lem:discrete_stokes}(i). Picking $i_0$ with $\beta_{i_0} \ge 1$ and reading off the coefficient of $\mathbf{X}^{\beta - e_{i_0}}$ yields an exact coboundary relation
+Consequently, $\Delta_B c_\gamma = 0$ for all $|\gamma| = D$, which forces every top-degree coefficient $c_\gamma$ to be a constant in $\Q$ by Lemma~\ref{lem:discrete_stokes}(i). Since $|\alpha^*| = D \ge 1$, choose an index $i_0$ with $\alpha^*_{i_0} \ge 1$. Expanding $(\mathbf{X} + \mathbf{u})^\gamma$ via the multivariate binomial theorem inside $P^\sharp = 0$ and reading off the coefficient of $\mathbf{X}^{\alpha^* - e_{i_0}}$ yields an exact coboundary relation
 \[
-\beta_{i_0} u_{i_0} + \sum_{i \neq i_0} (\beta_i + 1)\, c_{\beta - e_{i_0} + e_i} \, u_i \;=\; -\Delta_B c_{\beta - e_{i_0}},
+\alpha^*_{i_0} u_{i_0} + \sum_{i \neq i_0} (\alpha^*_i + 1)\, c_{\alpha^* - e_{i_0} + e_i}\, u_i \;=\; -\Delta_B c_{\alpha^* - e_{i_0}},
 \]
-a non-trivial $\Q$-linear combination of $u_1, \dots, u_n$ lying in $\Delta_B \Q(B)$ since $\beta_{i_0} \ge 1$, contradicting Proposition~\ref{prop:orbital_matrix}.
+where each $c_{\alpha^* - e_{i_0} + e_i} \in \Q$ since $|\alpha^* - e_{i_0} + e_i| = D$. As $\alpha^*_{i_0} \ge 1$, this is a non-trivial $\Q$-linear combination of $u_1, \dots, u_n$ lying in $\Delta_B \Q(B)$, contradicting Proposition~\ref{prop:orbital_matrix}.
 \end{proof}
 
 \begin{remark}[Pre-Limit Non-Degeneracy of Even Zeta Wavefronts and Certified Telescoping]
@@ -315,9 +432,11 @@ Let $W : \N \times \N \to \Z$ be an integer kernel supported on $[\mathrm{lo}, \
     \item \textbf{Multiplicative Cut-Flux Register $\{E_n\}, \{\nu_p\}$:} for $\mathrm{lo} < n \le \mathrm{hi}$, define the cut flux, suffix shift, and intrinsic prime exponents
     \begin{equation}
     \label{eq:cut_flux}
-    E_n(W) \coloneqq \sum_{w=\mathrm{lo}}^{n-1} \sum_{x=n}^{\mathrm{hi}} \frac{-2 W(x, w)}{x - w}, \quad
-    S_m(W) \coloneqq \sum_{n=m}^{\mathrm{hi}} \big(E_n(W) - D_n\big), \quad
-    \nu_p(W) \coloneqq \sum_{n=\mathrm{lo}+1}^{\mathrm{hi}} v_p(n) E_n(W).
+    \begin{aligned}
+        E_n(W) &\coloneqq \sum_{w=\mathrm{lo}}^{n-1} \sum_{x=n}^{\mathrm{hi}} \frac{-2 W(x, w)}{x - w}, \\
+        S_m(W) &\coloneqq \sum_{n=m}^{\mathrm{hi}} \big(E_n(W) - D_n\big), \\
+        \nu_p(W) &\coloneqq \sum_{n=\mathrm{lo}+1}^{\mathrm{hi}} v_p(n) E_n(W).
+    \end{aligned}
     \end{equation}
 \end{enumerate}
 
@@ -330,24 +449,30 @@ For any symmetric kernel $W$ on $[\mathrm{lo}, \mathrm{hi}]$ ($\mathrm{lo} \le \
     \label{eq:cayley_abel}
     \sum_{n=\mathrm{lo}+1}^{\mathrm{hi}} E_n(W) g(n) - \sum_{x=\mathrm{lo}}^{\mathrm{hi}} D_x g(x) \;=\; \sum_{k=\mathrm{lo}}^{\mathrm{hi}-1} S_{k+1}(W)\big(g(k+1) - g(k)\big);
     \end{equation}
-    \item \textbf{Multiplicative Half-Horizon Lock:} Since $1 \le x - w \le \mathrm{hi} - \mathrm{lo}$ in \eqref{eq:cut_flux}, the reduced denominators of every $E_n(W)$ and $\nu_p(W)$ divide $L_{\mathrm{hi} - \mathrm{lo}} \coloneqq \lcm(1, 2, \dots, \mathrm{hi} - \mathrm{lo})$. On $[N, 2N]$, no prime $p > N$ ever divides $\mathrm{den}(\nu_q(W))$.
+    \item \textbf{Multiplicative Half-Horizon Lock:} Since $1 \le \allowbreak x - w \le \allowbreak \mathrm{hi} - \mathrm{lo}$ in \eqref{eq:cut_flux}, the reduced denominators of every $E_n(W)$ and $\nu_p(W)$ divide $L_{\mathrm{hi} - \mathrm{lo}} \coloneqq \allowbreak \lcm(1, 2, \dots, \allowbreak \mathrm{hi} - \mathrm{lo})$. On $[N, 2N]$, no prime $p > N$ ever divides $\mathrm{den}(\nu_q(W))$.
 \end{enumerate}
 \end{lemma}
 
 \begin{proof}
-Reordering the triangular sum $\sum_{n=\mathrm{lo}+1}^{\mathrm{hi}} h(n) \sum_{w=\mathrm{lo}}^{n-1}\sum_{x=n}^{\mathrm{hi}} \frac{-2 W(x,w)}{x-w}$ via Fubini gives $\sum_{x > w} \frac{-2 W(x,w)}{x-w}\sum_{n=w+1}^x h(n)$. Setting $h \equiv 1$ yields $-2\sum_{x > w} W(x,w) = \sum_x W(x,x) - \sum_{x,w} W(x,w) = A(W)$. Applying suffix summation by parts to $c_n = E_n(W) - D_n$ with $\sum_{n=\mathrm{lo}+1}^{\mathrm{hi}} c_n = D_{\mathrm{lo}}$ proves \eqref{eq:cayley_abel}. Part (ii) follows because $L_{\mathrm{hi}-\mathrm{lo}} / (x - w) \in \Z$ clears every summand denominator into $\Z$.
+Reordering the triangular sum $\sum_{n=\mathrm{lo}+1}^{\mathrm{hi}} h(n) \allowbreak \sum_{w=\mathrm{lo}}^{n-1}\sum_{x=n}^{\mathrm{hi}} \frac{-2 W(x,w)}{x-w}$ via Fubini gives $\sum_{x > w} \frac{-2 W(x,w)}{x-w} \allowbreak \sum_{n=w+1}^x h(n)$. Setting $h \equiv 1$ yields
+\[
+-2\sum_{x > w} W(x,w) \;=\; \sum_x W(x,x) - \sum_{x,w} W(x,w) \;=\; A(W).
+\]
+Applying suffix summation by parts to $c_n = E_n(W) - D_n$ with $\sum_{n=\mathrm{lo}+1}^{\mathrm{hi}} c_n = D_{\mathrm{lo}}$ proves \eqref{eq:cayley_abel}. Part (ii) follows because $L_{\mathrm{hi}-\mathrm{lo}} / (x - w) \in \Z$ clears every summand denominator into $\Z$.
 \end{proof}
 
-\subsection{Catalan Emergence and $\Omega_2 > 0$ Spinor Transversality}
+\subsection{Catalan Emergence and \texorpdfstring{$\Omega_2 > 0$}{Omega2 > 0} Spinor Transversality}
 For $N \ge 2$, define the adjacent alternating binomial wavepackets supported on $[N, 2N-1]$:
 \[
-u(x) = (-1)^{x - N} \binom{N - 1}{x - N}, \qquad v(x) = (-1)^{x - N} \binom{N - 2}{x - N}.
+u(x) = u_{N-1}(x) \coloneqq (-1)^{x - N} \binom{N - 1}{x - N}, \qquad v(x) = u_{N-2}(x) \coloneqq (-1)^{x - N} \binom{N - 2}{x - N}.
 \]
-Splitting their tensor product into the commutative anticommutator $W_+ = \{u, v\}(x,w) = u(x)v(w) + u(w)v(x)$ and skew-symmetric bivector $W_- = [u, v](x,w) = u(x)v(w) - u(w)v(x)$, we apply the \textbf{single-step asynchronous antisymmetric curl} $(\mathcal{T}_- K)(x, w) \coloneqq K(x-1, w) - K(x, w-1)$ to obtain the rank-4 symmetric state
+\begin{sloppypar}
+Splitting their tensor product into the commutative anticommutator $W_+ = \allowbreak \{u, v\}(x,w) = \allowbreak u(x)v(w) + \allowbreak u(w)v(x)$ and skew-symmetric bivector $W_- = \allowbreak [u, v](x,w) = \allowbreak u(x)v(w) - \allowbreak u(w)v(x)$, we apply the \textbf{single-step asynchronous antisymmetric curl} $(\mathcal{T}_- K)(x, w) \coloneqq \allowbreak K(x-1, w) - \allowbreak K(x, w-1)$ to obtain the rank-4 symmetric state
 \[
 W_{\mathrm{step}} \;\coloneqq\; \mathcal{T}_- W_- \qquad \text{supported on } [N, 2N]^2.
 \]
 Note that $W_+$ corresponds to the classical Beukers--Sondow symmetric double-integral channel achieving $|\varepsilon_N| \sim (e^2/16)^N$ \cite{Sondow2003}, whereas $W_{\mathrm{step}}$ arises purely from the non-commutative bivector sector.
+\end{sloppypar}
 
 \begin{proposition}[Catalan Emergence and Unconditional Spinor Transversality]
 \label{prop:catalan_omega2}
@@ -369,8 +494,105 @@ For every $N \ge 2$, let $\Cat(n) = \frac{1}{n+1}\binom{2n}{n} \in \Z_{>0}$.
 \begin{proof}
 Since $W_-$ is skew-symmetric, $D_{\mathrm{step}}(x) = -2 W_-(x, x-1)$. Expanding binomials and applying the Narayana determinant $(k+1)\big(\binom{m+1}{k+1}\binom{m}{k} - \binom{m+1}{k}\binom{m}{k+1}\big) = \binom{m+1}{k}\binom{m}{k}$ ($m = N-2$) gives $(k+1)D_{\mathrm{step}}(N+k+1) = D_+(N+k) > 0$. Using anti-diagonal reflection $W_{\mathrm{step}}(3N - x, 3N - w) = W_{\mathrm{step}}(x, w)$ (derived from $u(x) = v(x) - v(x-1)$), summing $j D_{\mathrm{step}}(N+j) + (N-j)D_{\mathrm{step}}(N+j)$ yields $2 A(W_+) = N A(W_{\mathrm{step}})$; Chu--Vandermonde gives $A(W_+) = 2\sum_{k=0}^{N-2}\binom{N-1}{k}\binom{N-2}{k} = \binom{2N-2}{N-1} = N \Cat(N-1)$, proving (i).
 
-For (ii), $j \, D_{\mathrm{cross}}(N+j) = \big(j N - 2(N-j)(N-1-j)\big) D_{\mathrm{step}}(N+j)$. Because the quadratic factor is strictly increasing on $1 \le j \le N-1$ while $D_{\mathrm{cross}}(N) = -4$ and $\sum_{x=N}^{2N} D_{\mathrm{cross}}(x) = 0$, the suffix sums $T_N(m) = \sum_{x=m}^{2N} D_{\mathrm{cross}}(x)$ are unimodal and satisfy $T_N(m) \ge 4$ for all $N+1 \le m \le 2N-1$ (with $T_N(N+1) = 4$). Summation by parts gives $P(W_{\mathrm{cross}}) = \sum_{k=N}^{2N-1} \frac{T_N(k+1)}{k+1} \ge \frac{4}{N+1}$, establishing \eqref{eq:omega2_bound}.
+For (ii), $j \, D_{\mathrm{cross}}(N+j) = \big(j N - 2(N-j)(N-1-j)\big) D_{\mathrm{step}}(N+j)$. Because the quadratic factor is strictly increasing on $1 \le j \le N-1$ while $D_{\mathrm{cross}}(N) = -4$ and $\sum_{x=N}^{2N} D_{\mathrm{cross}}(x) = 0$, the suffix sums $\Sigma_N(m) = \sum_{x=m}^{2N} D_{\mathrm{cross}}(x)$ are unimodal and satisfy $\Sigma_N(m) \ge 4$ for all $N+1 \le m \le 2N-1$ (with $\Sigma_N(N+1) = 4$). Summation by parts gives $P(W_{\mathrm{cross}}) = \sum_{k=N}^{2N-1} \frac{\Sigma_N(k+1)}{k+1} \ge \frac{4}{N+1}$, establishing \eqref{eq:omega2_bound}.
 \end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Latex, scale=0.95]
+% ============================================================
+% PANEL (a): 2D Domain [N, 2N]^2 and Cut-Flux Rectangle
+% ============================================================
+\node[font=\small\bfseries] at (2.8, 5.25) {(a) Cut-Flux Domain on $[N, 2N]^2$};
+
+% Upper-left triangle (symmetric copy w > x)
+\fill[gray!10] (0.8, 0.7) -- (0.8, 4.7) -- (4.8, 4.7) -- cycle;
+\node[align=center, font=\scriptsize, gray!70!black] at (2.05, 3.65)
+    {Symmetric copy\\$W(w,x) = W(x,w)$};
+
+% Blue cut-flux rectangle E_k: w < k <= x (here k at offset 1.5 -> x=2.3, w=2.2)
+\fill[blue!15] (2.3, 0.7) rectangle (4.8, 2.2);
+\draw[blue!75!black, thick] (2.3, 0.7) rectangle (4.8, 2.2);
+\node[align=center, font=\scriptsize, blue!80!black] at (3.85, 1.35)
+    {\textbf{Cut $E_k$}\\$w < k \le x$};
+
+% Outer square border
+\draw[thick] (0.8, 0.7) rectangle (4.8, 4.7);
+
+% Dashed guide lines for cut k
+\draw[blue!60!black, dashed] (2.3, 2.2) -- (2.3, 4.7);
+\draw[blue!60!black, dashed] (0.8, 2.2) -- (2.3, 2.2);
+
+% Main diagonal x = w (Narayana charges)
+\draw[very thick, orange!85!black] (0.8, 0.7) -- (4.8, 4.7);
+\foreach \t in {0.65, 1.3, 1.95, 2.6, 3.25} {
+    \fill[orange!85!black] (0.8 + \t, 0.7 + \t) circle (2pt);
+}
+\node[right, font=\scriptsize, orange!80!black] at (4.85, 4.65) {$x = w$};
+
+% Anti-diagonal symmetry axis x + w = 3N (inside lower-right triangle)
+\draw[purple!75!black, thick, densely dotted] (2.8, 2.7) -- (4.8, 0.7);
+\node[right, font=\scriptsize, purple!75!black] at (4.85, 0.7) {$x+w=3N$};
+
+% Reflection pair strictly inside lower-right triangle w < x
+\fill[purple!80!black] (2.6, 1.1) circle (1.8pt);
+\fill[purple!80!black] (4.4, 2.9) circle (1.8pt);
+\draw[<->, thick, purple!75!black] (2.68, 1.18) -- (4.32, 2.82);
+\node[above left, font=\tiny, purple!80!black] at (3.75, 2.35) {reflect};
+
+% Axis ticks & labels
+\node[below, font=\scriptsize] at (0.8, 0.65) {$N$};
+\node[below, font=\scriptsize, blue!75!black] at (2.3, 0.65) {$k$};
+\node[below, font=\scriptsize] at (4.8, 0.65) {$2N$};
+\node[below, font=\scriptsize] at (2.8, 0.25) {$x$};
+
+\node[left, font=\scriptsize] at (0.75, 0.7) {$N$};
+\node[left, font=\scriptsize, blue!75!black] at (0.75, 2.2) {$k$};
+\node[left, font=\scriptsize] at (0.75, 4.7) {$2N$};
+\node[left, font=\scriptsize] at (0.35, 2.7) {$w$};
+
+% ============================================================
+% PANEL (b): Exact Palindrome Bar Chart for N = 4 ([4, 8])
+% ============================================================
+\node[font=\small\bfseries] at (10.6, 5.25) {(b) Exact Cut Fluxes $E_k(W_{\mathrm{step}})$ at $N = 4$};
+
+% Axes
+\draw[->, thick] (7.5, 0.7) -- (13.8, 0.7) node[right, font=\scriptsize] {$k$};
+\draw[->, thick] (7.5, 0.7) -- (7.5, 4.75) node[above, font=\scriptsize] {$E_k$};
+
+% Scale: 1 unit = 0.68 cm -> 1/6 = 0.113 cm, 29/6 = 3.29 cm
+% Bars at x = 8.5, 9.9, 11.3, 12.7 (width 0.76)
+\fill[red!65!black] (8.12, 0.7) rectangle (8.88, 0.84);
+\draw[red!75!black] (8.12, 0.7) rectangle (8.88, 0.84);
+\node[above, font=\scriptsize, red!75!black] at (8.5, 0.90) {$\frac{1}{6}$};
+\node[below, font=\scriptsize] at (8.5, 0.65) {$5$};
+
+\fill[blue!30] (9.52, 0.7) rectangle (10.28, 3.99);
+\draw[blue!75!black, thick] (9.52, 0.7) rectangle (10.28, 3.99);
+\node[above, font=\scriptsize, blue!80!black] at (9.9, 4.02) {$\frac{29}{6}$};
+\node[below, font=\scriptsize] at (9.9, 0.65) {$6$};
+
+\fill[blue!30] (10.92, 0.7) rectangle (11.68, 3.99);
+\draw[blue!75!black, thick] (10.92, 0.7) rectangle (11.68, 3.99);
+\node[above, font=\scriptsize, blue!80!black] at (11.3, 4.02) {$\frac{29}{6}$};
+\node[below, font=\scriptsize] at (11.3, 0.65) {$7$};
+
+\fill[red!65!black] (12.32, 0.7) rectangle (13.08, 0.84);
+\draw[red!75!black] (12.32, 0.7) rectangle (13.08, 0.84);
+\node[above, font=\scriptsize, red!75!black] at (12.7, 0.90) {$\frac{1}{6}$};
+\node[below, font=\scriptsize] at (12.7, 0.65) {$8$};
+
+% Mirror symmetry axis between k=6 and k=7
+\draw[purple!75!black, thick, dashed] (10.6, 0.7) -- (10.6, 4.45);
+\node[above, font=\scriptsize, purple!75!black] at (10.6, 4.45) {$E_k = E_{3N+1-k}$};
+
+% Concise summary line beneath panel (b)
+\node[below, font=\scriptsize, gray!80!black, align=center] at (10.6, 0.18)
+    {$\sum E_k = 2\Cat(3) = 10$,\quad $E_5 = E_8 = 1/\binom{4}{2}$,\quad $G_2 = E_6 + E_8 = 5$};
+\end{tikzpicture}
+\caption{Cut-flux geometry and palindrome symmetry of $W_{\mathrm{step}}$. \textbf{(a)} Inside the lower-right triangle $w < x$ of $[N, 2N]^2$, each cut flux $E_k$ sums $-2W(x,w)/(x-w)$ over the blue rectangle $w < k \le x$; reflection across the anti-diagonal $x + w = 3N$ preserves $W_{\mathrm{step}}$ and pairs cut $k$ with $3N + 1 - k$. \textbf{(b)} Exact cut-flux profile at $N = 4$ ($[4, 8]$), illustrating the sharp boundary Complete-Beta values $\frac{1}{6}$ and exact mirror symmetry.}
+\label{fig:cut_flux_geom}
+\end{figure}
 
 \subsection{Just-Intonation Octave Basis and Proof of Theorem~\ref{thm:main_B}}
 In the classical Archytas--Pratt tree $p = \frac{p}{p-1}(p-1)$, odd prime factors of $p - 1$ induce cascade crosstalk across odd primes. We eliminate this completely via the dyadic octave index $\lfloor \log_2 n \rfloor$:
@@ -409,7 +631,7 @@ Part (i) is Proposition~\ref{prop:catalan_omega2}, and part (ii) is Proposition~
 
 We now prove Theorem~\ref{thm:main_C}, establishing why linear and homomorphic Diophantine strategies cannot cross from pre-limit independence into classical irrationality of $\gamma$.
 
-\subsection{Barrier I: 2D Gauge Null-Kernel and the $\pi(\mathrm{hi}) + 2$ Rank Bottleneck}
+\subsection{Barrier I: 2D Gauge Null-Kernel and the \texorpdfstring{$\pi(\mathrm{hi}) + 2$}{pi(hi) + 2} Rank Bottleneck}
 \begin{proposition}[Gauge Null-Kernel and Image-Rank Factorization]
 \label{prop:gauge_barrier}
 Let $\mathrm{lo} \le \mathrm{hi}$.
@@ -422,9 +644,9 @@ Let $\mathrm{lo} \le \mathrm{hi}$.
 \begin{proof}
 Clearly $W_{\mathrm{gauge}}(x, x) = 0$. For $\mathrm{lo} < n \le \mathrm{hi}$, cancelling $x - w$ in \eqref{eq:cut_flux} gives
 \[
-E_n(W_{\mathrm{gauge}}) \;=\; -2 \sum_{w=\mathrm{lo}}^{n-1}\sum_{x=n}^{\mathrm{hi}} \big(a(x)b(w) - a(w)b(x)\big) \;=\; -2(A_2 B_1 - A_1 B_2),
+E_n(W_{\mathrm{gauge}}) \;=\; -2 \sum_{w=\mathrm{lo}}^{n-1}\sum_{x=n}^{\mathrm{hi}} \big(a(x)b(w) - a(w)b(x)\big) \;=\; -2(\alpha_2 \beta_1 - \alpha_1 \beta_2),
 \]
-where $A_1 + A_2 = 0$ and $B_1 + B_2 = 0$; substituting $A_2 = -A_1, B_2 = -B_1$ yields $E_n \equiv 0$, whence $\nu_p \equiv 0$. Upper-triangular evaluation of $G_{i,j}$ is direct, and $\nu_p(W) = 0$ for all $p > \mathrm{hi}$ since $v_p(n) = 0$ for $n \le \mathrm{hi}$.
+where $\alpha_1 + \alpha_2 = 0$ and $\beta_1 + \beta_2 = 0$; substituting $\alpha_2 = -\alpha_1, \beta_2 = -\beta_1$ yields $E_n \equiv 0$, whence $\nu_p \equiv 0$. Upper-triangular evaluation of $G_{i,j}$ is direct, and $\nu_p(W) = 0$ for all $p > \mathrm{hi}$ since $v_p(n) = 0$ for $n \le \mathrm{hi}$.
 \end{proof}
 
 \begin{remark}[Minkowski Height Explosion of Log-Free Linear Combinations]
@@ -434,34 +656,123 @@ On any polynomial window $[N, \lambda N]$, forcing $\nu_p = 0$ for all $p \le \l
 \subsection{Barrier II: Four-Zone Amortization vs.\ Diffraction and Lattice Roughness}
 \begin{proposition}[Intrinsic Spin-Torus Zone-II Freezing]
 \label{prop:zone_ii}
-At budget $B \in \N$, assign each prime $p \in \PP$ its intrinsic odd spin-torus order $m_p(B) = 2\lfloor B/p \rfloor + 1$ in $\mathcal{T}_{\mathrm{nat}}(B) = \prod_{p \le B} \Z_{m_p(B)}$, with step carry $\Delta W_p(B) = \lfloor (B+1)/p \rfloor - \lfloor B/p \rfloor \in \{0, 1\}$.
+At budget $B \in \N$, assign each prime $p \in \PP$ its intrinsic odd spin-torus order $m_p(B) = 2\lfloor B/p \rfloor + 1$ in $\mathcal{T}_{\mathrm{nat}}(B) = \prod_{p \le B} \Z_{m_p(B)}$, with step carry $\Delta q_p(B) = \lfloor (B+1)/p \rfloor - \lfloor B/p \rfloor \in \{0, 1\}$.
 \begin{enumerate}[label=(\roman*)]
-    \item Unborn primes ($B < p$, Zone IV) have $m_p(B) = 1$; at creation $B + 1 = p$ (Zone III), $\Delta W_p(B) = 1$ and $m_p(B+1) = 3$;
-    \item Every prime in \textbf{Zone II} ($p \le B < 2p$, comprising $\pi(B) - \pi(B/2) \sim \frac{1}{2}\pi(B)$ active primes) is locked to the minimal spin ring $\Z_3$ ($m_p(B) = 3$), and throughout $p \le B < B + 1 < 2p$ satisfies identically frozen carries $\Delta W_p(B) = 0$.
+    \item Unborn primes ($B < p$, Zone IV) have $m_p(B) = 1$; at creation $B + 1 = p$ (Zone III), $\Delta q_p(B) = 1$ and $m_p(B+1) = 3$;
+    \item Every prime in \textbf{Zone II} ($p \le B < 2p$, comprising $\pi(B) - \pi(B/2) \sim \frac{1}{2}\pi(B)$ active primes) is locked to the minimal spin ring $\Z_3$ ($m_p(B) = 3$), and throughout $p \le B < B + 1 < 2p$ satisfies identically frozen carries $\Delta q_p(B) = 0$.
 \end{enumerate}
 \end{proposition}
 
 \begin{proof}
-By Euclidean division, $\Delta W_p(B) = 1$ if $p \mid (B+1)$ and $0$ otherwise. When $p \le B$ and $B + 1 < 2p$, no multiple $kp$ can equal $B + 1$, so $\lfloor B/p \rfloor = \lfloor (B+1)/p \rfloor = 1$ and $m_p = 3$.
+By Euclidean division, $\Delta q_p(B) = 1$ if $p \mid (B+1)$ and $0$ otherwise. When $p \le B$ and $B + 1 < 2p$, no multiple $kp$ can equal $B + 1$, so $\lfloor B/p \rfloor = \lfloor (B+1)/p \rfloor = 1$ and $m_p = 3$.
 \end{proof}
 
 Along natural step evolution $B \to B+1$, Prime Number Theorem amortization ($\frac{1}{\ln B} \cdot \ln B = 1$) keeps total holographic state complexity strictly at $\Theta(N)$ bits (with $\ln|\mathcal{T}_{\mathrm{nat}}(N)| = \Theta(N/\ln N) = o(N)$). By contrast: (a) imposing $\Theta(N)$ vanishing moments on a static window $[N, 2N]$ forces central integer wavepacket coefficients of size $2^{\Theta(N)}$ by Borwein--Erd\'elyi--K\'os \cite{BEK1999}, which the prime-step discontinuity $\lfloor x/p \rfloor$ cuts into transient incomplete Beta sums before unwinding at $N = p$; and (b) discarding fractional remainders $\{B/x\}$ in Dirichlet's hyperbola count $g(B) = D(B)/B = \ln B + (2\gamma - 1) + \Delta(B)/B$ compresses the denominator of $2g(B) - g(B^2)$ to $B^2$, but triggers Hardy's divisor bound $\Delta(B) = \Omega_\pm((B\ln B)^{1/4})$ \cite{Hardy1916}, causing $Q_B |\mathrm{err}| \sim B^2 \cdot B^{-3/4} = B^{5/4} \to +\infty$.
 
-\subsection{Barrier III: $\Ga$ Stokes Gauge Automorphism of the Bessel System}
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Latex, scale=0.98]
+% ============================================================
+% TOP PANEL (a): Barrier I (Full-width horizontal flow)
+% ============================================================
+\node[font=\small\bfseries] at (6.5, 8.35)
+    {(a) Barrier I: Quadratic Gauge Null-Kernel vs.\ Sublinear Image Bottleneck};
+
+% Left box: Total symmetric kernel space
+\draw[thick, fill=blue!5, rounded corners=2pt] (0.2, 5.1) rectangle (4.6, 7.85);
+\node[align=center, font=\scriptsize] at (2.4, 7.35)
+    {\textbf{Symmetric Kernels on $[\mathrm{lo}, \mathrm{hi}]^2$}\\$\dim = \Theta(N^2)$};
+
+% Sub-block inside left box: Gauge Null-Kernel
+\fill[red!10, pattern=north west lines, pattern color=red!35] (0.35, 5.25) rectangle (4.45, 6.75);
+\draw[red!70!black, thick] (0.35, 5.25) rectangle (4.45, 6.75);
+\node[align=center, font=\scriptsize, fill=white, fill opacity=0.92, text opacity=1, inner sep=2.5pt]
+    at (2.4, 6.0)
+    {\textbf{Gauge Null-Kernel $W_{\mathrm{gauge}}$}\\$\dim \ge \binom{\mathrm{hi}-\mathrm{lo}}{2} = \Theta(N^2)$};
+
+% Top arrow: Observable projection
+\draw[->, line width=1.8pt, blue!75!black] (4.65, 7.35) -- (8.35, 7.35);
+\node[above, font=\scriptsize, blue!75!black] at (6.5, 7.42)
+    {Observable map $(A, P, \{\nu_p\}_{p \le \mathrm{hi}})$};
+
+% Right-top box: Observable image
+\draw[thick, fill=teal!10, rounded corners=2pt] (8.45, 6.75) rectangle (12.8, 7.85);
+\node[align=center, font=\scriptsize] at (10.625, 7.3)
+    {\textbf{Observable Image $\Q^2 \times \Q^{\pi(\mathrm{hi})}$}\\$\dim \le \pi(\mathrm{hi}) + 2 = O(N / \ln N)$};
+
+% Bottom arrow: Gauge kernel collapses to 0
+\draw[->, thick, red!75!black] (4.5, 6.0) -- (8.35, 6.0);
+\node[above, font=\scriptsize, red!75!black] at (6.5, 6.05) {annihilates all observables};
+\node[right, font=\scriptsize, red!75!black] at (8.45, 6.0)
+    {$\mathbf{0} \;\; (A = 0,\; P = 0,\; E_n \equiv 0,\; \nu_p \equiv 0)$};
+
+% Subtle horizontal divider
+\draw[dashed, gray!45] (0.2, 4.55) -- (12.8, 4.55);
+
+% ============================================================
+% BOTTOM PANEL (b): Barrier II (Full-width four-zone prime axis)
+% ============================================================
+\node[font=\small\bfseries] at (6.5, 4.05)
+    {(b) Barrier II: Four-Zone Prime Odometer at Integer Budget $B$};
+
+% Four colored zone blocks (y = 1.65 .. 2.95)
+\fill[blue!10] (0.3, 1.65) rectangle (4.1, 2.95);
+\fill[teal!15] (4.1, 1.65) rectangle (8.7, 2.95);
+\fill[red!22]  (8.7, 1.65) rectangle (9.7, 2.95);
+\fill[gray!10] (9.7, 1.65) rectangle (12.8, 2.95);
+
+\draw[thick] (0.3, 1.65) rectangle (12.8, 2.95);
+\draw[thick] (4.1, 1.65) -- (4.1, 2.95);
+\draw[thick] (8.7, 1.65) -- (8.7, 2.95);
+\draw[thick] (9.7, 1.65) -- (9.7, 2.95);
+
+% Zone text labels (spacious, centered)
+\node[align=center, font=\scriptsize] at (2.2, 2.3)
+    {\textbf{Zone I}\\$q_p \ge 2,\; m_p \ge 5$\\active carries};
+
+\node[align=center, font=\scriptsize, teal!65!black] at (6.4, 2.3)
+    {\textbf{Zone II} ($\sim\frac{1}{2}\pi(B)$ primes)\\locked to $\Z_3$ ($q_p = 1$)\\frozen carries: $\Delta q_p \equiv 0$};
+
+\node[font=\scriptsize\bfseries, red!75!black] at (9.2, 2.3) {III};
+\node[above, font=\scriptsize, red!75!black] at (9.2, 3.25)
+    {\textbf{Zone III} ($p = B+1$): $\Z_1 \to \Z_3$};
+\draw[->, thick, red!75!black] (9.2, 3.22) -- (9.2, 2.98);
+
+\node[align=center, font=\scriptsize, gray!75!black] at (11.25, 2.3)
+    {\textbf{Zone IV}\\unborn ($\Z_1$)\\$q_p = 0$};
+
+% Prime axis below blocks
+\draw[->] (0.2, 1.25) -- (13.1, 1.25) node[right, font=\scriptsize] {$p$};
+\foreach \x/\lbl in {0.3/{2}, 4.1/{B/2}, 8.7/{B}, 9.7/{B+1}} {
+    \draw (\x, 1.17) -- (\x, 1.33);
+    \node[below, font=\scriptsize] at (\x, 1.15) {$\lbl$};
+}
+
+% Underbrace for natural amortization
+\draw[decorate, decoration={brace, amplitude=5pt, mirror}, thick, teal!70!black]
+    (0.3, 0.55) -- (9.7, 0.55)
+    node[midway, below=6pt, align=center, font=\scriptsize, teal!70!black]
+    {Natural step evolution $B \mapsto B+1$: $\Theta(N)$ bits total ($\ln|\mathcal{T}_{\mathrm{nat}}(N)| = \Theta(N/\ln N) = o(N)$)};
+\end{tikzpicture}
+\caption{Visualizing Barriers I and II. \textbf{(a)} Inside the $\Theta(N^2)$-dimensional kernel space, a quadratic-dimensional gauge null-kernel collapses identically to $\mathbf{0}$, while all remaining observables squeeze through a $(\pi(\mathrm{hi})+2)$-dimensional bottleneck. \textbf{(b)} At integer budget $B$, half of all active primes sit in Zone~II, locked to $\Z_3$ with identically frozen carries $\Delta q_p = 0$.}
+\label{fig:barriers_1_2}
+\end{figure}
+
+\subsection{Barrier III: \texorpdfstring{$\Ga$}{Ga} Stokes Gauge Automorphism of the Bessel System}
 In cumulative factorial schemes \cite{Mahler1968, BrentMcMillan1980}, set $a_n = \frac{1}{(n!)^2}$ and $b_n(\gamma_0) = \frac{H_n - \gamma_0}{(n!)^2}$, corresponding to $I_0(2x) = \sum_{n \ge 0} a_n x^{2n}$ and $K_0(2x) = -I_0(2x)\ln x + \sum_{n \ge 0} b_n(\gamma) x^{2n}$ under $\theta_x = x\frac{d}{dx}$ ($\theta_x(x^{2n}) = 2n x^{2n}$). Let $I_{0,B}(z) = \sum_{n=0}^B a_n z^n$ and $K_{0,B}(\gamma_0, L_x, z) = \sum_{n=0}^B b_n(\gamma_0 + L_x) z^n$.
 
-\begin{proposition}[$\Ga$ Stokes Automorphism and Companion-Elimination Blindness]
+\begin{proposition}[\texorpdfstring{$\Ga$}{Ga} Stokes Automorphism and Companion-Elimination Blindness]
 \label{prop:bessel_stokes}
 For all $\gamma_0, c, L_x, z \in \Q$:
 \begin{enumerate}[label=(\roman*)]
-    \item $(a_n, b_n(\gamma_0))$ satisfies $(n+1)^2 a_{n+1} = a_n$, $(n+1)^2 b_{n+1} - b_n = (n+1)a_{n+1}$, and the all-order Cauchy-series Wronskian identity $\frac{1}{2}(-a \star a + a \star \theta_x b - b \star \theta_x a)_m = -\frac{1}{2}\delta_{m, 0}$ ($x W_{2x}(I_0, K_0) = -\frac{1}{2}$);
-    \item The additive $\Ga$ shear $\tau_c : (\gamma_0, b) \mapsto (\gamma_0 + c,\, b - c a)$ preserves the companion Bessel ODE, the $B = 0$ initial coupling $K_{0,0} + (\gamma_0 + L_x)I_{0,0} = 0$, the 2nd-order step-$B$ partial-sum recurrence, and the nonlinear Wronskian at every order $m$;
-    \item Consequently, the local Casorati determinant $I_{0,B}K_{0,B+1} - I_{0,B+1}K_{0,B}$, every $\tau_c$-invariant series functional $F(b - c a) = F(b)$, and every log-eliminating partial-sum functional $G(K_{0,\bullet}(\gamma_0, L_1, z)) = G(K_{0,\bullet}(\gamma_0, L_2, z))$ is \textbf{identically constant in $\gamma_0$}.
+    \item $(a_n, b_n(\gamma_0))$ satisfies $(n+1)^2 a_{n+1} = a_n$, $(n+1)^2 b_{n+1} - b_n = (n+1)a_{n+1}$, and the all-order Cauchy-series Wronskian identity $\frac{1}{2}(-a \star a + a \star \theta_x b - b \star \theta_x a)_m = -\frac{1}{2}\delta_{m, 0}$ ($x \mathcal{W}_{2x}(I_0, K_0) = -\frac{1}{2}$);
+    \item The additive $\Ga$ shear $\varphi_c : (\gamma_0, b) \mapsto (\gamma_0 + c,\, b - c a)$ preserves the companion Bessel ODE, the $B = 0$ initial coupling $K_{0,0} + (\gamma_0 + L_x)I_{0,0} = 0$, the 2nd-order step-$B$ partial-sum recurrence, and the nonlinear Wronskian at every order $m$;
+    \item Consequently, the local Casorati determinant $I_{0,B}K_{0,B+1} - I_{0,B+1}K_{0,B}$, every $\varphi_c$-invariant series functional $F(b - c a) = F(b)$, and every log-eliminating partial-sum functional $G(K_{0,\bullet}(\gamma_0, L_1, z)) = G(K_{0,\bullet}(\gamma_0, L_2, z))$ is \textbf{identically constant in $\gamma_0$}.
 \end{enumerate}
 \end{proposition}
 
 \begin{proof}
-Applying Leibniz's rule $\theta_x(u \star v) = (\theta_x u) \star v + u \star (\theta_x v)$ and the ODEs $\theta_x^2 a = S_4 a$, $\theta_x^2 b - 2\theta_x a = S_4 b$ (where $(S_4 u)_{k+1} = 4 u_k$) gives $\theta_x W_{\mathrm{ser}} = 0$, forcing $2m (W_{\mathrm{ser}})_m = 0$ for all $m \ge 1$ while $(W_{\mathrm{ser}})_0 = -\frac{1}{2}a_0^2 = -\frac{1}{2}$. Invariance under $b \mapsto b - c a$ follows from $(n+1)^2 a_{n+1} - a_n = 0$ and symmetry of $a \star \theta_x a$. Since $b_n(\gamma_0) = b_n(0) - \gamma_0 a_n$ and $K_{0,B}(\gamma_0, L_x, z) = K_{0,B}(0, \gamma_0 + L_x, z)$, any functional invariant under $c I_0$-shears or independent of $L_x$ evaluates identically at $\gamma_1$ and $\gamma_2$.
+Applying Leibniz's rule $\theta_x(u \star v) = (\theta_x u) \star v + u \star (\theta_x v)$ and the ODEs $\theta_x^2 a = \Lambda_4 a$, $\theta_x^2 b - 2\theta_x a = \Lambda_4 b$ (where $(\Lambda_4 u)_{k+1} = 4 u_k$) gives $\theta_x \mathcal{W}_{\mathrm{ser}} = 0$, forcing $2m (\mathcal{W}_{\mathrm{ser}})_m = 0$ for all $m \ge 1$ while $(\mathcal{W}_{\mathrm{ser}})_0 = -\frac{1}{2}a_0^2 = -\frac{1}{2}$. Invariance under $b \mapsto b - c a$ follows from $(n+1)^2 a_{n+1} - a_n = 0$ and symmetry of $a \star \theta_x a$. Since $b_n(\gamma_0) = b_n(0) - \gamma_0 a_n$ and $K_{0,B}(\gamma_0, L_x, z) = K_{0,B}(0, \gamma_0 + L_x, z)$, any functional invariant under $c I_0$-shears or independent of $L_x$ evaluates identically at $\gamma_1$ and $\gamma_2$.
 \end{proof}
 
 \subsection{Barrier IV: The Cross-True Touchstone and Homomorphism Boundary}
@@ -481,9 +792,85 @@ Let $N \ge 2$ and $g_{\mathrm{cross}} = g(W_{\mathrm{cross}}) = ((0, p_{\mathrm{
 Part (i) follows from $A(W_{\mathrm{cross}}) = 0$ and $P(W_{\mathrm{cross}}) \ge \frac{4}{N+1} > 0$ (Proposition~\ref{prop:catalan_omega2}). In (ii), $((a, p), \Upsilon) = ((a, p), 0) + ((0, 0), \Upsilon)$ gives orthogonal splitting, and $g_{\mathrm{cand}}(u, v) + k g_{\mathrm{cross}} = ((v, u + k p_{\mathrm{cross}}), k \Upsilon_{\mathrm{cross}}) \in \ker \Phi$ with $p_{\mathrm{cross}} = L_N P(W_{\mathrm{cross}}) > 0$. In (iii), $\Phi_{\mathrm{mult}} \equiv 0$ and $\Phi(g_{\mathrm{cross}}) = 0$ imply $\psi(p_{\mathrm{cross}}) = 0$ for $\psi(q) = \Phi((0, q), 0) : \Q \to \Q$. For any $q \in \Q$, writing $r = q / p_{\mathrm{cross}} = a / d$ ($d \ge 1$) gives $d \psi(q) = \psi(d q) = \psi(a p_{\mathrm{cross}}) = a \psi(p_{\mathrm{cross}}) = 0$ in torsion-free $\Q$, so $\psi \equiv 0$ and $\Phi(g_{\mathrm{cand}}(u_1, v) - g_{\mathrm{cand}}(u_2, v)) = \psi(u_1 - u_2) = 0$.
 \end{proof}
 
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[>=Latex, scale=0.95]
+% ============================================================
+% PANEL (a): Killing the Multiplicative Slot Exposes p_cross > 0
+% ============================================================
+\node[font=\footnotesize\bfseries] at (3.1, 4.85)
+    {(a) Dropping $\Gmult$ forces $p_{\mathrm{cross}} \in \ker\Phi$};
+
+% Clean axes
+\draw[->, thick] (0.6, 1.0) -- (6.0, 1.0) node[right, font=\scriptsize] {$P \in \Q$};
+\draw[->, thick] (0.6, 1.0) -- (0.6, 3.95) node[above, font=\scriptsize] {$\Gmult = \PrimeVec$};
+\node[below left, font=\scriptsize, gray!80!black] at (0.6, 0.98) {$0$};
+
+% True state g_cross in the 1st quadrant (balanced off-axis)
+\fill[red!75!black] (3.7, 2.70) circle (2.4pt);
+\node[above, align=center, font=\scriptsize, red!75!black] at (3.7, 2.80)
+    {True state $g_{\mathrm{cross}}$ ($A=0$)\\$p_{\mathrm{cross}} > 0$ balanced by $\Upsilon_{\mathrm{cross}} \neq 0$};
+
+% Vertical projection arrow (killing G_mult)
+\draw[->, very thick, dashed, teal!75!black] (3.7, 2.60) -- (3.7, 1.12);
+\node[right, align=left, font=\scriptsize, teal!75!black] at (3.82, 1.88)
+    {$\Phi|_{\Gmult} \equiv 0$\\(drop $\Gmult$)};
+
+% Projected point on horizontal Q-axis
+\draw[line width=2.4pt, red!40] (0.6, 1.0) -- (3.7, 1.0);
+\fill[teal!75!black] (3.7, 1.0) circle (2.4pt);
+\node[below, font=\scriptsize, teal!75!black] at (3.7, 0.90) {$p_{\mathrm{cross}} > 0$};
+
+% Bottom summary for panel (a)
+\node[font=\scriptsize, red!75!black] at (3.1, 0.25)
+    {$\Phi(g_{\mathrm{cross}}) = 0 \;\Longrightarrow\; \Phi((0, p_{\mathrm{cross}}), 0) = 0$};
+
+% ============================================================
+% VERTICAL DIVIDER
+% ============================================================
+\draw[dashed, gray!45] (6.7, 0.0) -- (6.7, 5.0);
+
+% ============================================================
+% PANEL (b): Homomorphic Collapse of All Rational Candidates
+% ============================================================
+\node[font=\footnotesize\bfseries] at (10.45, 4.85)
+    {(b) All candidates collapse under $\Phi$};
+
+% Top line: Candidate slice A = v, u in Q
+\draw[thick, blue!75!black] (7.4, 3.05) -- (13.5, 3.05);
+\node[above, font=\scriptsize, blue!80!black] at (10.45, 3.65)
+    {Candidate slice $((v, u), 0)$ for distinct $u \in \Q$};
+
+\fill[blue!80!black] (8.4, 3.05) circle (2.3pt) node[above=2pt, font=\scriptsize] {$u_1 / v$};
+\fill[blue!80!black] (10.45, 3.05) circle (2.3pt) node[above=2pt, font=\scriptsize] {$u_2 / v$};
+\fill[blue!80!black] (12.5, 3.05) circle (2.3pt) node[above=2pt, font=\scriptsize] {$u_3 / v$};
+
+% Bottom line: Target group Q
+\draw[thick, gray!70] (7.4, 1.0) -- (13.5, 1.0) node[right, font=\scriptsize, black] {$\Q$};
+
+% Converging arrows under Phi
+\draw[->, thick, teal!75!black] (8.4, 2.95) -- (10.32, 1.10);
+\draw[->, thick, teal!75!black] (10.45, 2.95) -- (10.45, 1.12);
+\draw[->, thick, teal!75!black] (12.5, 2.95) -- (10.58, 1.10);
+
+\node[fill=white, inner sep=2pt, font=\scriptsize\bfseries, teal!75!black] at (10.45, 2.05) {$\Phi$};
+
+% Single collapsed output point
+\fill[red!75!black] (10.45, 1.0) circle (2.6pt);
+\node[below, font=\scriptsize, red!75!black] at (10.45, 0.88)
+    {$\Phi((v, 0), 0)$ (single output)};
+
+% Bottom summary for panel (b)
+\node[font=\scriptsize, gray!80!black] at (10.45, 0.25)
+    {$\Q$ torsion-free $\;\Longrightarrow\; \Phi((0, q), 0) = 0\;\forall q \in \Q$};
+\end{tikzpicture}
+\caption{Why orthogonal group homomorphisms fail across $(\Ga, +) \leftrightarrow (\Gm, \times)$ (Proposition~\ref{prop:hom_boundary}). \textbf{(a)} In the true state $g_{\mathrm{cross}}$ ($A = 0$), the non-zero additive value $p_{\mathrm{cross}} > 0$ is balanced by the multiplicative slot $\Upsilon_{\mathrm{cross}}$; once $\Phi$ annihilates $\Gmult$, $p_{\mathrm{cross}}$ projects onto the horizontal axis inside $\ker\Phi$. \textbf{(b)} Because $\Phi$ is additive into torsion-free $\Q$, killing one non-zero rational $p_{\mathrm{cross}}$ kills the entire $\Q$-axis, collapsing all distinct candidates $u_1/v, u_2/v, u_3/v$ to the same value.}
+\label{fig:hom_boundary}
+\end{figure}
+
 Combining Propositions~\ref{prop:gauge_barrier}--\ref{prop:hom_boundary} completes the proof of Theorem~\ref{thm:main_C}, isolating the unique open pathway beyond linear/homomorphic methods:
 
-\begin{problem}[Ring-Distributive Coupling Across $(\Ga, +) \leftrightarrow (\Gm, \times)$]
+\begin{problem}[Ring-Distributive Coupling Across \texorpdfstring{$(\Ga, +) \leftrightarrow (\Gm, \times)$}{(Ga, +) <-> (Gm, x)}]
 Establish a quantitative non-degeneracy lower bound that couples the additive rational slot and the multiplicative Just-Intonation slot $\Boct$ via the \textbf{ring distributivity} (polynomial nonlinearity) of $\Q$ directly at the unit-step difference recurrence layer, prior to $4^N$ wavepacket summation.
 \end{problem}
 
@@ -506,36 +893,35 @@ Table~\ref{tab:lean_map} records the correspondence between the theorems of this
 \label{tab:lean_map}
 \footnotesize
 \renewcommand{\arraystretch}{1.22}
-\begin{tabular}{@{}lll@{}}
+\begin{tabular}{@{} p{2.8cm} p{4.5cm} p{8.2cm} @{}}
 \toprule
 \textbf{Paper Result} & \textbf{Lean~4 Module} & \textbf{Primary Verified Declarations} \\
 \midrule
-Prop.~\ref{prop:cocycle_rigidity} ($\gamma(x,w)$, $\frac{1}{12}$ bounds) & \texttt{Valuation/HarmonicCocycle} & \texttt{harmonicCocycle\_assoc}, \texttt{dEulerGamma\_lt\_succ}, \\
- & & \texttt{harmonicCocycle\_rational\_bounds}, \texttt{equipartition\_curv2\_min} \\
-Prop.~\ref{prop:cocycle_dim} ($N - \pi(N)$ lattice) & \texttt{Valuation/CocycleLattice} & \texttt{nonPrimeCountUpto\_eq\_sub}, \texttt{ratLogKernelToCoords\_bijective}, \\
- & & \texttt{ratCocycleSpan\_iff\_inRatLogKernel}, \texttt{trapH\_sum\_eq\_cocycle\_sum} \\
-Lem.~\ref{lem:discrete_stokes} (Discrete Stokes) & \texttt{Expr/QRatFunc}, \texttt{LaurentOrbit} & \texttt{delta\_eq\_zero\_iff}, \texttt{orbitalResidue\_delta\_eq\_zero} \\
-Prop.~\ref{prop:orbital_matrix} (Orbital matrix) & \texttt{Expr/WavefrontFingerprints} & \texttt{orbital\_cocyclePrime\_prime\_one}, \texttt{wavefrontBasis\_cohom\_indep} \\
-\textbf{Thm.~\ref{thm:main_A}} (Pre-limit indep.) & \texttt{Expr/DiffElimination}, & \texttt{alg\_indep\_of\_cohom\_indep\_ratFunc}, \\
- & \texttt{Expr/VerifiedTelescoper} & \texttt{wavefront\_joint\_alg\_indep\_ratFunc}, \texttt{solveHolographicDecomp} \\
-Lem.~\ref{lem:dual_reg_base} (Dual-reg.\ machine) & \texttt{Horizon/DualRegisterMachine} & \texttt{homogeneity\_conservation}, \texttt{cayleyShift\_summation\_by\_parts}, \\
- & & \texttt{primeExp\_den\_dvd\_lcmUpto} \\
-Prop.~\ref{prop:catalan_omega2} ($2\Cat$, $\Omega_2 > 0$) & \texttt{Horizon/CatalanSpinorWavefront} & \texttt{gammaCharge\_stepStateW}, \texttt{spinorFluxOmega2\_ge}, \\
- & & \texttt{spinorFluxOmega2\_pos} \\
-Prop.~\ref{prop:just_octave} ($\Boct$ \& folding) & \texttt{Valuation/JustIntonationOctave} & \texttt{toJustOctaveVec\_bijective}, \texttt{toJustOctaveVec\_odd\_apply}, \\
- & & \texttt{cayleyStep\_octave\_fold}, \texttt{octave\_prod\_cayleyStep} \\
-\textbf{Thm.~\ref{thm:main_B}(iii)} (Moment lock, & \texttt{Horizon/BernoulliCayleyLock}, & \texttt{cayley\_bernoulli\_moment\_lock\_anticomm}, \\
-\phantom{\textbf{Thm.~\ref{thm:main_B}(iii)}} palindrome, chiral) & \texttt{CatalanSpinorWavefront}, & \texttt{cutFlux\_stepStateW\_palindrome}, \texttt{evenCutFluxG2\_stepStateW}, \\
- & \texttt{ChiralDenominator} & \texttt{chiral\_octave\_denom\_lock} \\
-\textbf{Thm.~\ref{thm:main_B}(iii)} (Dynamic poles & \texttt{Horizon/PrimePoleUnwinding} & \texttt{prime\_power\_birth\_pole\_certificate}, \\
-\phantom{\textbf{Thm.~\ref{thm:main_B}(iii)}} \& Beta unwinding) & & \texttt{exit\_two\_beat\_complete\_beta\_unwinding}, \\
- & & \texttt{commStateWPlus\_exit\_stealth}, \texttt{octaveDelta2\_eq\_top\_sub\_carries} \\
-Prop.~\ref{prop:gauge_barrier}, \ref{prop:zone_ii} (No-Go I, II) & \texttt{Horizon/GaugeRankBarrier} & \texttt{cutFlux\_gaugeNullKernel\_eq\_zero}, \texttt{zoneII\_carry\_freezing}, \\
- & & \texttt{gaugeBasisElem\_linear\_independent}, \texttt{evalObservableVec\_complete\_iff} \\
-Prop.~\ref{prop:bessel_stokes} (No-Go III: Bessel) & \texttt{Horizon/BesselStokesBarrier} & \texttt{wronskianSeries\_bessel}, \texttt{stokesShear\_preserves\_bessel\_system}, \\
- & & \texttt{log\_elimination\_forces\_gamma\_invariance} \\
-Prop.~\ref{prop:hom_boundary} (\textbf{Thm.~\ref{thm:main_C}(iv)}) & \texttt{Horizon/HomomorphismBoundary} & \texttt{mergedAdditiveObs\_crossTrueKernel\_ge}, \texttt{hom\_dualRegister\_split}, \\
- & & \texttt{mult\_blind\_rat\_hom\_collapses\_all\_candidates} \\
+Prop.~\ref{prop:cocycle_rigidity} \newline ($\gamma(x,w)$, \newline $\frac{1}{12}$ bounds) & \texttt{Valuation/} \newline \texttt{HarmonicCocycle} & \texttt{harmonicCocycle\_assoc}, \newline \texttt{dEulerGamma\_lt\_succ}, \newline \texttt{harmonicCocycle\_rational\_bounds}, \newline \texttt{equipartition\_curv2\_min} \\
+\addlinespace
+Prop.~\ref{prop:cocycle_dim} \newline ($N - \pi(N)$ lattice) & \texttt{Valuation/} \newline \texttt{CocycleLattice} & \texttt{nonPrimeCountUpto\_eq\_sub}, \newline \texttt{ratLogKernelToCoords\_bijective}, \newline \texttt{ratCocycleSpan\_iff\_inRatLogKernel}, \newline \texttt{trapH\_sum\_eq\_cocycle\_sum} \\
+\addlinespace
+Lem.~\ref{lem:discrete_stokes} \newline (Discrete Stokes) & \texttt{Expr/QRatFunc}, \newline \texttt{LaurentOrbit} & \texttt{delta\_eq\_zero\_iff}, \newline \texttt{orbitalResidue\_delta\_eq\_zero} \\
+\addlinespace
+Prop.~\ref{prop:orbital_matrix} \newline (Orbital matrix) & \texttt{Expr/} \newline \texttt{WavefrontFingerprints} & \texttt{orbital\_cocyclePrime\_prime\_one}, \newline \texttt{wavefrontBasis\_cohom\_indep} \\
+\addlinespace
+\textbf{Thm.~\ref{thm:main_A}} \newline (Pre-limit indep.) & \texttt{Expr/DiffElimination}, \newline \texttt{Expr/VerifiedTelescoper} & \texttt{alg\_indep\_of\_cohom\_indep\_ratFunc}, \newline \texttt{wavefront\_joint\_alg\_indep\_ratFunc}, \newline \texttt{solveHolographicDecomp} \\
+\addlinespace
+Lem.~\ref{lem:dual_reg_base} \newline (Dual-reg.\ \newline machine) & \texttt{Horizon/} \newline \texttt{DualRegisterMachine} & \texttt{homogeneity\_conservation}, \newline \texttt{cayleyShift\_summation\_by\_parts}, \newline \texttt{primeExp\_den\_dvd\_lcmUpto} \\
+\addlinespace
+Prop.~\ref{prop:catalan_omega2} \newline ($2\Cat$, $\Omega_2 > 0$) & \texttt{Horizon/} \newline \texttt{CatalanSpinorWavefront} & \texttt{gammaCharge\_stepStateW}, \newline \texttt{spinorFluxOmega2\_ge}, \newline \texttt{spinorFluxOmega2\_pos} \\
+\addlinespace
+Prop.~\ref{prop:just_octave} \newline ($\Boct$ \& folding) & \texttt{Valuation/} \newline \texttt{JustIntonationOctave} & \texttt{toJustOctaveVec\_bijective}, \newline \texttt{toJustOctaveVec\_odd\_apply}, \newline \texttt{cayleyStep\_octave\_fold}, \newline \texttt{octave\_prod\_cayleyStep} \\
+\addlinespace
+\textbf{Thm.~\ref{thm:main_B}(iii)} \newline (Moment lock, \newline palindrome, \newline chiral) & \texttt{Horizon/} \newline \texttt{BernoulliCayleyLock}, \newline \texttt{CatalanSpinorWavefront}, \newline \texttt{ChiralDenominator} & \texttt{cayley\_bernoulli\_moment\_lock\_anticomm}, \newline \texttt{cutFlux\_stepStateW\_palindrome}, \newline \texttt{evenCutFluxG2\_stepStateW}, \newline \texttt{chiral\_octave\_denom\_lock} \\
+\addlinespace
+\textbf{Thm.~\ref{thm:main_B}(iii)} \newline (Dynamic poles \newline \& Beta \newline unwinding) & \texttt{Horizon/} \newline \texttt{PrimePoleUnwinding} & \texttt{prime\_power\_birth\_pole\_certificate}, \newline \texttt{exit\_two\_beat\_complete\_beta\_unwinding}, \newline \texttt{commStateWPlus\_exit\_stealth}, \newline \texttt{octaveDelta2\_eq\_top\_sub\_carries} \\
+\addlinespace
+Prop.~\ref{prop:gauge_barrier}, \ref{prop:zone_ii} \newline (No-Go I, II) & \texttt{Horizon/} \newline \texttt{GaugeRankBarrier} & \texttt{cutFlux\_gaugeNullKernel\_eq\_zero}, \newline \texttt{zoneII\_carry\_freezing}, \newline \texttt{gaugeBasisElem\_linear\_independent}, \newline \texttt{evalObservableVec\_complete\_iff} \\
+\addlinespace
+Prop.~\ref{prop:bessel_stokes} \newline (No-Go III: Bessel) & \texttt{Horizon/} \newline \texttt{BesselStokesBarrier} & \texttt{wronskianSeries\_bessel}, \newline \texttt{stokesShear\_preserves\_bessel\_system}, \newline \texttt{log\_elimination\_forces\_gamma\_invariance} \\
+\addlinespace
+Prop.~\ref{prop:hom_boundary} \newline (\textbf{Thm.~\ref{thm:main_C}(iv)}) & \texttt{Horizon/} \newline \texttt{HomomorphismBoundary} & \texttt{mergedAdditiveObs\_crossTrueKernel\_ge}, \newline \texttt{hom\_dualRegister\_split}, \newline \texttt{mult\_blind\_rat\_hom\_collapses\_all\_candidates} \\
 \bottomrule
 \end{tabular}
 \end{table}
