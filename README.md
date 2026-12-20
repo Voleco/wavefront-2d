@@ -3,7 +3,7 @@
 
 > **《离散乘性连续统与凯莱-克利福德环面构造纲领》**
 >
-> 本项目致力于通过纯离散、外代数与拓扑紧化的方式，在**数学本体论上不依赖选择公理（Axiom of Choice, AC）、不预设实数连续统与形式虚数单位 \(i\)** 的前提下，从素数生成网自底向上“生长”出连续统、复代数结构、构造性超越数判据、预极限表达式差分上同调引擎、椭圆曲线 BSD 超越不变量与无重整化精确量子力学。这既是对黎曼（1854）离散流形纲领的现代实现，也为渐近谱理论（如 Strassen 谱）与精确物理计算提供了一套 **100% 算法可计算（`#eval` 与原生二进制可执行）** 的底层算术引擎。
+> 本项目致力于通过纯离散、外代数与拓扑紧化的方式，在**数学本体论上不依赖选择公理（Axiom of Choice, AC）、不预设实数连续统与形式虚数单位 \(i\)** 的前提下，从素数生成网自底向上“生长”出连续统、复代数结构、构造性超越数判据、预极限表达式差分上同调引擎、欧拉常数纯八度刚性与算术屏障理论、椭圆曲线 BSD 超越不变量与无重整化精确量子力学。这既是对黎曼（1854）离散流形纲领的现代实现，也为渐近谱理论（如 Strassen 谱）与精确物理计算提供了一套 **100% 算法可计算（`#eval` 与原生二进制可执行）** 的底层算术引擎。
 
 ---
 
@@ -13,15 +13,16 @@
 
 1. **共享算力预算与原生双曲性 (`Core/`)**：在全体素数 \(\mathbb{P}\) 生成的双分支自由阿贝尔群上施加共享凯莱字长预算 \(L(x) + L(w) \le B\)。无需预设非阿贝尔曲率，双曲坐标叶状结构（径向等积双曲线 \(xw\) 与角向等比射线 \(x/w\)）及图论干涉天花板 \(C(x,w) \le \min(L(x), L(w))\) 从资源竞争中自然涌现，严格锁定完美相消仅能发生于预算平分扇区 \(\sigma = 1/2\)。
 2. **离散凯莱-克利福德环面与无 \(i\) 自旋 (`Torus/`)**：引入奇数阶模周期 \(\mathbb{Z}_{2B+1}\)（无二阶挠元，使开平方化为精确整数次幂 \(x^{B+1}\)，彻底消除无理数与黎曼叶歧义）与原生辛对合 \(J(x,w)=(w, x^{-1})\)（\(J^2 = \ominus \mathrm{Id}\)），消除捏缩奇点并内生导出费米子 \(4\pi\) 莫比乌斯自旋双重遍历同调。
-3. **素数基底有理对数、常数三元组与预极限域闭合 (`Valuation/`)**：
+3. **素数基底有理对数、常数三元组、纯律八度基与预极限域闭合 (`Valuation/`)**：
    - 利用素数显式构造性 \(\mathbb{Z}\)-基底（无需 Hamel 基与选择公理）、有理凯莱旋子 \(R_1(\tau)\) 及双曲鞋带行列式面积，定义**构造性常数三元组 \((\tilde{e}_B, \tilde{\pi}_B, \tilde{\gamma}_B)\)** 与有理离散对数 \(\operatorname{DLog}_B : (\mathbb{Q}_{>0}, \times) \to (\mathbb{Q}, +)\)；
-   - **2D 调和 2-上循环 (`HarmonicCocycle`)**：不依赖先验 \(\ln\)，直接以梯形调和势 \(\tilde{H}_n = H_n - \frac{1}{2n}\) 在乘性半群上的同态缺陷定义 \(\gamma(x, w) = \tilde{H}_x + \tilde{H}_w - \tilde{H}_{xw}\) 及对角线有理欧拉常数 \(\tilde{\gamma}_B = \gamma(B, B)\)；通过高斯首尾配对与离散阿基米德抛物线求和零微积分证出精确 `1/12` 伯努利加细界、严格单调性、全局纯有理准同态界 \(\frac{1}{2} \le \gamma(x,w) < \frac{37}{64} < \frac{7}{12}\) 及 \(\sigma = 1/2\) 二阶曲率唯一极小性；
+   - **2D 调和 2-上循环与 \(N-\pi(N)\) 格维数 (`HarmonicCocycle` / `CocycleLattice`)**：不依赖先验 \(\ln\)，直接以梯形调和势 \(\tilde{H}_n = H_n - \frac{1}{2n}\) 在乘性半群上的同态缺陷定义 \(\gamma(x, w) = \tilde{H}_x + \tilde{H}_w - \tilde{H}_{xw}\) 及对角线有理欧拉常数 \(\tilde{\gamma}_B = \gamma(B, B)\)；零微积分证出精确 `1/12` 伯努利加细界、全局纯有理准同态界 \(\frac{1}{2} \le \gamma(x,w) < \frac{37}{64}\)、\(\sigma = 1/2\) 二阶曲率唯一极小性，以及有限双曲视界 \(xw \le N\) 上零对数核的 \(N - \pi(N)\) 维普适生成元定理；
+   - **纯律八度幺模基与跨八度凯莱折叠 (`JustIntonationOctave`)**：建立行列式为 \(+1\) 的纯律八度基 \(\mathcal{B}_{\mathrm{oct}} = \{2\} \cup \{p/2^{\lfloor\log_2 p\rfloor}\}_{p \ge 3}\)，实现 100% 奇素数零串扰的无损同构与跨八度凯莱折叠律 \(\mathcal{C}_{2j}\cdot\mathcal{C}_{2j+1} = \mathcal{C}_j\)、\(\prod_{k=2^m}^{2^{m+1}-1}\mathcal{C}_k = 2\)；
    - 借助切比雪夫素数定理与孤立 \(q\)-进极点证明 \(\operatorname{DLog}_B\) 在任意有限预算 \(B \ge 1\) 下**严格满射到 \(\mathbb{Q}\)**，在取极限之前即获得精确商域同构 \(\mathcal{F}_B \cong \mathbb{Q}[X]/(X^2+1)\) 与**精确离散欧拉恒等式**。
-4. **视界外代数通量、超越数判据与预极限消奇点 (`Horizon/`)**：
-   - **二维乘性戴德金完备化**：纯通过有理序比较枚举有限波前多胞体 \(V_B^{\mathrm{fin}}\)，构造单调嵌套的双曲扇形盒并证明极限锁定定理；
-   - **预极限奇点消除与奇 Zeta 维数阶梯**：通过有理高斯-欧拉算子 \(\Gamma_B(s)\) 在赋值前多项式约分消除 \(0 \times \infty\) 反射奇点；通过中心阶乘裂项势 \(T_r(n)\) 导出 \(\zeta(3), \zeta(5)\) 的 \(O(4^{-B})\) 严格嵌套有理上下界（内生涌现截断 \(\zeta(2)\) 权重）；
-   - **视界三分律与外代数通量 \(\Omega_M\)**：以跨视界高阶外代数楔积 \(\Omega_M \in \bigwedge^{M+1}\mathbb{Z}^{M+1} \cong \mathbb{Z}\) 将数的代数复杂度几何化——机器验证有理数在 \(M=1\) 坍缩、二次代数数（佩尔-凯莱波前 \(\sqrt{m^2+1}\)）在 \(M=1\) 持续喷发通量而在 \(M=2\) 精确秩坍缩，由整数离散间隙导出构造性超越数通用判据（引理 A），并构建 \(\ln 2\) 的分母压缩波前；
-   - **无除法 Hermite-Euler 波前 (`ExpWavefront`)**：基于纯整数多项式与无除法 Hasse 导数，构造精确 Hermite 矩阵，利用模对角线准则证明任意阶 \(M \ge 1\) 下外代数通量的持续喷发。
+4. **视界外代数通量、纯八度刚性、超越数判据与欧拉常数算术屏障 (`Horizon/`)**：
+   - **二维乘性戴德金完备化、奇点消除与奇 Zeta 维数阶梯**：纯通过有理序比较构造嵌套双曲扇形盒；通过有理高斯-欧拉算子 \(\Gamma_B(s)\) 形式多项式约分消除 \(0 \times \infty\) 反射奇点；通过中心阶乘裂项势 \(T_r(n)\) 导出 \(\zeta(3), \zeta(5)\) 的 \(O(4^{-B})\) 严格有理上下界；
+   - **视界三分律与无除法 Hermite-Euler 波前 (`ExteriorFlux` / `HorizonTrichotomy` / `Log2Wavefront` / `ExpWavefront`)**：以跨视界外代数楔积 \(\Omega_M \in \bigwedge^{M+1}\mathbb{Z}^{M+1}\) 刻画有理数、代数数与超越数的视界三分律，构建 \(\ln 2\) 分母压缩波前及 \(e\) 的任意阶持续通量波前；
+   - **二维克利福德-卡特兰双寄存器状态机与纯八度刚性 (`DualRegisterMachine` / `CatalanSpinorWavefront` / `PrimePoleUnwinding` / `BernoulliFaulhaber` / `BernoulliCayleyLock` / `ChiralDenominator`)**：将二维张量分解为对易部 \(W_+\) 与反对易旋量通道 \(W_-\)，经单步异步算子 \(\mathcal{T}_- = \mathcal{T}_x - \mathcal{T}_w\) 导出卡特兰总荷 \(A_N = 2\operatorname{Cat}(N-1)\)、切口通量精确回文律 \(E_k = E_{3N+1-k}\)、创生拍 \(2N-1 = p^k\) 的孤立极点非零证书、出口两拍 \(N=p-1, p\) 的完备 Beta 自动退绕（\(\nu_p = 1/\binom{N}{2}\)，整圈归零）与 \(W_+\) 双槽隐身；并证毕 \(O(m^2)\) 伯努利-凯莱 \(2d_0+1\) 阶曲率矩锁死定理及纯八度手性配对全槽分母压缩（\(Q_{\mathrm{global}} \mid 2L_{2^m}\)）；
+   - **欧拉常数线性/同态逼近的三大形式化算术屏障 (`GaugeRankBarrier` / `BesselStokesBarrier` / `HomomorphismBoundary`)**：机器证毕 (i) 二维差商规范零核 \(W_{\mathrm{gauge}}\) 的 \(\binom{hi-lo}{2}\) 维线性独立族、\(\pi(hi)+2\) 像空间秩瓶颈与四温区 Zone-II 自旋 \(\mathbb{Z}_3\) 进位冻结；(ii) \((n!)^{-2}\) 贝塞尔系统的全阶非线性朗斯基恒等式、\(\mathbb{G}_a\) 斯托克斯自同构与消对数自消定理；(iii) 本原交叉真态 \(W_{\mathrm{cross}}^{\mathrm{prim}}\) 对单槽合并判据的证伪及乘积群 \((\mathbb{Z}\times\mathbb{Q})\times\text{PrimeVec}\) 上阿贝尔群同态不可分定理（揭示跨越 \(\mathbb{G}_a \leftrightarrow \mathbb{G}_m\) 鸿沟的环分配律边界）。
 5. **有理克利福德几何代数与精确幺正动力学 (`Clifford/`)**：
    - **射影圆周群律与离散三角学**：构建覆盖南极点的齐次射影旋子与预算复合有理三角函数 \((\cos_B, \sin_B)\)，在任意有理参数下零漂移满足 \(\cos_B^2 + \sin_B^2 \equiv 1\)；
    - **克利福德几何积与无 \(i\) 泡利旋量**：在纯 \(\mathbb{Q}\) 上建立平面克利福德代数 \(\mathrm{Cl}_{2,0}(\mathbb{Q})\) 与三维泡利代数 \(\mathrm{Cl}_{3,0}(\mathbb{Q})\)（由三维体积伪标量 \(I_3 = \sigma_1\sigma_2\sigma_3\) 内生导出 \(I_3^2 = -1\)），实现完全无需平方根的 \(\mathrm{Spin}(2)/\mathrm{Spin}(3)\) 双重覆盖三明治旋转；
@@ -67,7 +68,7 @@
 
 ## 🏗️ 仓库结构与完成状态 (Repository Layout & Status)
 
-目前核心八层内生构造性库、经典实数贯通桥、三大椭圆曲线独立重型纯内核证书以及原生精确量子演化实验室均已实现 **`0 error, 0 warning` 全量编译通过**：
+目前核心八层内生构造性库（含欧拉常数纯八度刚性与三大算术屏障模块）、经典实数贯通桥、三大椭圆曲线独立重型纯内核证书以及原生精确量子演化实验室均已实现 **`0 error, 0 warning` 全量编译通过（7213 jobs）**：
 
 ```text
 wavefront-2d/
@@ -88,17 +89,19 @@ wavefront-2d/
 │   │   ├── MobiusSpin.lean           -- 视界跨越 +B → -B 符号翻转与费米子 2π/4π 自旋同调
 │   │   └── SymplecticJ.lean          -- 无 i 辛对合 J(x,w)=(w,x⁻¹)、J² = ⊖Id 及预算均分不变性
 │   │
-│   ├── Valuation/                    -- [第3层] 外代数测度、常数三元组与预极限域 ✅
+│   ├── Valuation/                    -- [第3层] 外代数测度、常数三元组、纯律八度基与预极限域 ✅
 │   │   ├── Shoelace.lean             -- ℚ² 二阶楔积行列式、鞋带面积算子与有理凯莱旋子 R₁(τ)
 │   │   ├── TwinConstants.lean        -- 有理自然底数与圆周率 (e_B, π_B) 的几何/级数等价性与正定基准
 │   │   ├── HarmonicLog.lean          -- 构造性整数素因子分解 (ofPosNat, dEVec) 与双曲鞋带对数 wtLog
 │   │   ├── HarmonicCocycle.lean      -- 梯形调和势 H̃_n、2D 调和 2-上循环 γ(x,w)、有理欧拉常数 γ̃_B 与 1/12 精确界
+│   │   ├── JustIntonationOctave.lean -- 纯律八度幺模基 ℬ_oct (det=1, 零串扰)、跨八度凯莱折叠与整八度连乘积 = 2
+│   │   ├── CocycleLattice.lean       -- 双曲视界 xw ≤ N 零对数核、N - π(N) 普适维数定理与上循环无损还原
 │   │   ├── LogCalibration.lean       -- 对称配对 1/(8B²) 精化界、wtLog(e_B) > 0、归一化 dLog 与哈尔测度
 │   │   ├── ChebyshevPole.lean        -- 基于切比雪夫定理的孤立 q^M 极点构造
 │   │   ├── DiscreteLog.lean          -- 裴蜀子群满射判据与预极限严格满射主定理 (dLog_B(ℚ_{>0}) = ℚ)
 │   │   └── PreLimitField.lean        -- 无 i 平面域 RatComplex、分辨率商域 F_B 与精确离散欧拉恒等式
 │   │
-│   ├── Horizon/                      -- [第4层] 视界外代数通量、超越数判据与预极限消奇点 ✅
+│   ├── Horizon/                      -- [第4层] 视界外代数通量、纯八度刚性、超越数判据与算术屏障 ✅
 │   │   ├── Dedekind2D.lean           -- 有限波前多胞体 V_B^{fin} 枚举、纯序比较 Oracle2D 与双曲扇形盒
 │   │   ├── DiscreteGamma.lean        -- 有理高斯-欧拉算子 Γ_B(s) 与 0×∞ 反射奇点多项式消除
 │   │   ├── TelescopingKernel.lean    -- 中心阶乘核 P_r(n)、有理裂项势 T_r(n) 与对角线二项式恒等式
@@ -106,7 +109,16 @@ wavefront-2d/
 │   │   ├── ExteriorFlux.lean         -- 自包含拉普拉斯外积 Ω_M、无 AC 超平面秩坍缩与离散间隙排斥
 │   │   ├── HorizonTrichotomy.lean    -- 视界三分律构造验证：有理数 M=1 坍缩 vs 佩尔代数数 M=2 坍缩
 │   │   ├── Log2Wavefront.lean        -- ln 2 跨壳层分母压缩波前与有理外代数通量构造
-│   │   └── ExpWavefront.lean         -- 无除法 Hasse 导数、Hermite 整数波前与任意阶持续外代数通量证明
+│   │   ├── ExpWavefront.lean         -- 无除法 Hasse 导数、Hermite 整数波前与任意阶持续外代数通量证明
+│   │   ├── DualRegisterMachine.lean  -- 二维张量克利福德分解、单步反对易算子 𝒯₋、双寄存器状态机与齐次度守恒
+│   │   ├── CatalanSpinorWavefront.lean -- 交错二项式旋量波包、2·Cat(N-1) 涌现、切口回文律与交叉真态核
+│   │   ├── PrimePoleUnwinding.lean   -- 离散完备 Beta 退绕、2N-1=p^k 创生极点证书、W_+ 隐身与 ℬ_oct 汇合
+│   │   ├── BernoulliFaulhaber.lean   -- O(m²) 伯努利数/多项式、Faulhaber 幂和与无除法二元差商 Φ_r(x,w)
+│   │   ├── BernoulliCayleyLock.lean  -- 伯努利-凯莱主缺陷恒等式、𝒯₋ 矩阶 +1 提升与 2d₀+1 波包矩锁死
+│   │   ├── ChiralDenominator.lean    -- lcmUpto 素数幂天花板、带宽锁与纯八度手性全槽分母压缩 (∣ 2·L_{2^m})
+│   │   ├── GaugeRankBarrier.lean     -- [No-Go I & II] 二维规范零核、C(hi-lo,2) 独立基、π(hi)+2 秩瓶颈与 Zone-II 冻结
+│   │   ├── BesselStokesBarrier.lean  -- [No-Go III] (n!)⁻² 贝塞尔全阶朗斯基恒等式、𝔾_a 斯托克斯自同构与消对数自消
+│   │   └── HomomorphismBoundary.lean -- [No-Go IV] 本原交叉真态证伪单槽判据与 (𝔾_a,+)↔(𝔾_m,×) 群同态不可分边界
 │   │
 │   ├── Clifford/                     -- [第5层] 有理克利福德代数与精确幺正运动学 ✅
 │   │   ├── CayleyRotor.lean          -- 射影/仿射凯莱旋子群律、离散三角函数 (cos_B, sin_B) 与零漂移恒等式
@@ -215,7 +227,23 @@ wavefront-2d/
 | **`DiffElimination.lean`** | `monomsEq`, `monomsLe`, `subMonoms`, `sigmaPoly`, `countNonzero` | `monomEval_add_eq_subMonoms` (多元二项式定理)、`evalMv_sigmaPoly`、`sigmaPoly_top`/`sigmaPoly_sub_top`、`alg_indep_of_cohom_indep_ratFunc` (**离散 Kolchin–Ostrowski 消元**) |
 | **`VerifiedTelescoper.lean`** | `singularProjection`, `telescopingResidual`, `antidiffOnCosets`, `solveHolographicDecomp` | `wavefront_joint_alg_indep_ratFunc`/`_poly` (**联合代数独立主定理**)、`cocyclePrime_transcendental`、`even_zeta_prelimit_nondegenerate` (\(5\zeta_B(4) - 2\zeta_B(2)^2 \not\equiv 0\))、`holographic_decomp_unique`、`not_exact_delta_of_obstruction` |
 
-### D. 视界外代数通量与经典超越数贯通 (`Horizon/` & `Bridge/`)
+### D. 纯八度刚性、克利福德-卡特兰波前与欧拉常数算术屏障 (`Valuation/` & `Horizon/`)
+
+| 模块文件 | 核心构造 / 算子 | 代表性形式化定理 |
+| :--- | :--- | :--- |
+| **`JustIntonationOctave.lean`** | `octaveFloor`, `justGen`, `toJustOctaveVec`, `cayleyStep` | `toJustOctaveVec_bijective` (\(\det=1\))、`toJustOctaveVec_odd_apply` (奇素数零串扰)、`cayleyStep_octave_fold` (\(\mathcal{C}_{2j}\mathcal{C}_{2j+1}=\mathcal{C}_j\))、`octave_prod_cayleyStep` (\(= 2\)) |
+| **`CocycleLattice.lean`** | 零对数核、非素数指标集、素因子剥离基 | 双曲视界 \(xw \le N\) 零对数核的 \(N - \pi(N)\) 维普适生成元定理与 `harmonicCocycle` 无损还原 |
+| **`DualRegisterMachine.lean`** | `commKernel`, `anticommKernel`, `stepAntisym`, `cutFlux`, `cayleyShiftS`, `primeExp` | `homogeneity_conservation` (\(\sum E_k = A\))、`cayleyShift_summation_by_parts`、半视界乘性分母锁定 |
+| **`CatalanSpinorWavefront.lean`** | `commStateWPlus`, `stepStateW`, `crossTrueKernel` | `2·Cat(N-1)` 卡特兰涌现、切口回文律 `cutFlux_stepStateW_palindrome` (\(E_k = E_{3N+1-k}\))、`gammaCharge_crossTrueKernel_eq_zero` |
+| **`PrimePoleUnwinding.lean`** | `pochhammerQ`, `betaAltSum`, `justOctaveExp`, `octaveDelta2` | `complete_beta_partial_frac`、`exit_two_beat_complete_beta_unwinding` (\(\nu_p = 1/\binom{N}{2}\))、`commStateWPlus_exit_stealth`、`prime_power_birth_pole_certificate`、`octaveDelta2_eq_top_sub_carries` |
+| **`BernoulliFaulhaber.lean`** | `bernoulliList`, `bernoulliNum`, `bernoulliPolyEval`, `bernoulliDiffQuot` | `bernoulliPolyEval_add_one_sub`、`intervalSum_pow_eq_bernoulli` (Faulhaber 幂和)、`bernoulliDiffQuot_diag` (\(\Phi_r(x,x)=B_r(x+1)\))、`doubleSum_bernoulliDiffQuot_eq_zero` |
+| **`BernoulliCayleyLock.lean`** | `VanishesBivarMoments`, `Vanishes1DMoments` | `cayley_bernoulli_master_defect`、`cayley_bernoulli_moment_lock`、`cayley_bernoulli_lock_one_eq_half_charge` (\(\sum S_{k+1} = \frac{1}{2}A\))、`stepAntisym_moment_lift`、`cayley_bernoulli_moment_lock_anticomm` (\(2d_0+1\) 锁死) |
+| **`ChiralDenominator.lean`** | `HasMaxSpread`, `IsChiralPaired`, `globalDenom` | `prime_pow_le_of_dvd_lcmUpto`、`addSlot_chiral_den_dvd`、`chiral_octave_denom_lock` (\(Q_{\mathrm{global}} \mid 2L_{2^m}\))、`chiral_octave_odd_prime_pow_exclusion` |
+| **`GaugeRankBarrier.lean`** | `gaugeNullKernel`, `gaugeBasisElem`, `evalObservableVec`, `intrinsicTorusOrder` | `cutFlux_gaugeNullKernel_eq_zero`、`gaugeBasisElem_linear_independent` (\(\binom{hi-lo}{2}\) 维零核)、`evalObservableVec_complete_iff` (\(\pi(hi)+2\) 秩瓶颈)、`zoneII_carry_freezing` |
+| **`BesselStokesBarrier.lean`** | `besselCoeffI`, `besselCoeffK`, `wronskianSeries`, `besselCasorati` | `wronskianSeries_bessel` (全阶朗斯基 \(-1/2, 0, \dots\))、`stokesShear_preserves_bessel_system` (\(\mathbb{G}_a\) 自同构)、`besselCasorati_independent_of_gamma`、`log_elimination_forces_gamma_invariance` |
+| **`HomomorphismBoundary.lean`** | `primitiveCrossKernel`, `DualRegisterGroup`, `liftDualRegisterState` | `mergedAdditiveObs_crossTrueKernel_ge`、`hom_dualRegister_split`、`no_homomorphism_separates_candidate_from_cross`、`mult_blind_rat_hom_collapses_all_candidates` |
+
+### E. 视界外代数通量与经典超越数贯通 (`Horizon/` & `Bridge/`)
 
 | 模块文件 | 核心构造 / 算子 | 代表性形式化定理 |
 | :--- | :--- | :--- |
@@ -226,14 +254,14 @@ wavefront-2d/
 
 ## 🗺️ 下一阶段开发路线图 (Upcoming Roadmap)
 
-在已完成八层内生核心底座（含 `Valuation/HarmonicCocycle` 常数三元组、`Expr/` 六层可计算表达式代数与经验证 Hermite–Karr 符号裂项引擎、`Elliptic/` 跨秩 \(0, 1, 2\) 解析区间闭环与纯内核证书）与经典贯通桥（含 `Log2Irrational` 及 `ExpTranscendental`）的基础上，后续研发聚焦于三大方向：
+在已完成八层内生核心底座（含 `Valuation/HarmonicCocycle` 常数三元组、`JustIntonationOctave` & `CocycleLattice`、`Expr/` 六层可计算表达式代数与经验证 Hermite–Karr 符号裂项引擎、`Horizon/` 纯八度克利福德-卡特兰刚性与三大算术屏障、`Elliptic/` 跨秩 \(0, 1, 2\) 解析区间闭环与纯内核证书）与经典贯通桥（含 `Log2Irrational` 及 `ExpTranscendental`）的基础上，后续研发聚焦于三大方向：
 
 - 🚧 **方向 A：多体格点规范场论与原生 CLI 实验室扩展 (`Physics/` & `QuantumDemos/`)**
   - 将 `DiracSpinor`（\(2\pi/4\pi\) 马赫-曾德尔干涉与有理颤动）和 `FiniteLoopRG`（无减除渐近自由重整化流）接入原生 C + GMP 可执行套件 `QuantumDemos/`（`Demo2` & `Demo3`）；
   - 基于奇数阶环 \(\mathbb{Z}_{2B+1}\) 与有理鞋带 Plaquette 作用量，探索无费米子倍增灾难的 \(1+1\) 维格点 Schwinger 规范场模型。
-- 🚧 **方向 B：欧拉常数上循环格、经典实数桥与标量极限分母压缩 (`Valuation/` & `Horizon/` & `Bridge/`)**
-  - 补全 `Valuation/CocycleLattice.lean`（形式调和零核格的 \(N - \pi(N)\) 维普适生成元与素因子剥离消元算法）；
-  - 在 `Log2Wavefront` + `Log2Irrational` 基础上推进高阶 Hermite–Padé 跨壳层波前叠加与分母 \(p\)-进压缩，探索欧拉常数 \(\gamma\) 与高阶奇 Zeta 值 \(\zeta(2k+1)\) 在 `RealTranscendenceBridge` 下的标量无理性/超越性闭环。
+- ✅ **方向 B（阶段封板）：欧拉常数上循环格、纯八度刚性与算术屏障 (`Valuation/` & `Horizon/`)**
+  - ✅ 已完成 `CocycleLattice`（\(N - \pi(N)\) 维数定理）、纯八度克利福德-卡特兰刚性全家桶与三大算术 No-Go 屏障的 100% 纯可计算形式化；
+  - 🔭 **远期公开前沿**：基于 `HomomorphismBoundary` 揭示的 \((\mathbb{G}_a, +) \leftrightarrow (\mathbb{G}_m, \times)\) 群同态边界，探索动用有理数域**环分配律**的非线性耦合判据，以及高阶奇 Zeta 值 \(\zeta(2k+1)\) 的跨壳层分母压缩波前。
 - 🚧 **方向 C：椭圆曲线经典实数桥接与高阶层析扩展 (`Bridge/` & `Elliptic/`)**
   - 在隔离边界 `Bridge/` 中补全 `RealPeriod` / `PreLimitLSeries` / `WavefrontHeight` 的区间包含性（Soundness）定理，将端到端有理区间与经典实数 \(L^{(r)}(E, 1), \Omega_E, R_E\) 严格对接；
   - 将 `Sym2Tomography` 推广至更高秩曲线（\(r \ge 3\)）及更多奇素数纤维 \(\ell\)，并利用 `twoPrimeOuterRun_add` 切片机制补充盲反演完整纯内核证书。
@@ -295,12 +323,16 @@ open ConstructiveContinuum
 #eval (Expr.orbitalResidue 0 1 Expr.trapHStepRF,
        Expr.orbitalResidue (-1 / 3) 1 (Expr.cocycleStepRF 3))
 
--- 3. [Clifford & Physics] 无根号三维泡利旋量旋转，以及马赫-曾德尔 2π 相消 / 4π 复原干涉仪
+-- 3. [Octave & Barriers] 纯律微音程 I_5、O(m²) 伯努利数表与贝塞尔朗斯基全阶常数性
+#eval (Valuation.justGen Primes.p5, Horizon.bernoulliList 6)
+#eval [0, 1, 2, 3].map (Horizon.wronskianSeries Horizon.besselCoeffI (Horizon.besselCoeffK (577 / 1000)))
+
+-- 4. [Clifford & Physics] 无根号三维泡利旋量旋转，以及马赫-曾德尔 2π 相消 / 4π 复原干涉仪
 #eval Clifford.Cl3.rodriguesCayley (1/2, 1/3, 1/6) (1, 0, 0)
 #eval (Physics.mzInterferometer 1 (Physics.spin2 1 0) 0,
        Physics.mzInterferometer 2 (Physics.spin2 1 0) 0)
 
--- 4. [Elliptic] 秩 2 基准椭圆曲线 389.a1 的无根号 AGM 实周期有理上下界盒
+-- 5. [Elliptic] 秩 2 基准椭圆曲线 389.a1 的无根号 AGM 实周期有理上下界盒
 #eval Elliptic.realPeriodBoxFast Elliptic.curve389a1 6
 EOF
 ```
