@@ -5,10 +5,24 @@ Authors: Jingwei Chen
 -/
 module
 
-import ConstructiveContinuum.Core.PrimeVec
-import ConstructiveContinuum.Core.WordMetric
-meta import ConstructiveContinuum.Core.PrimeVec
-meta import ConstructiveContinuum.Core.WordMetric
+public import ConstructiveContinuum.Core.PrimeVec
+public import ConstructiveContinuum.Core.WordMetric
+public import ConstructiveContinuum.Valuation.JustIntonationOctave
+public import ConstructiveContinuum.Horizon.PrimePoleUnwinding
+public import ConstructiveContinuum.Horizon.BernoulliCayleyLock
+public import ConstructiveContinuum.Horizon.ChiralDenominator
+public import ConstructiveContinuum.Horizon.GaugeRankBarrier
+public import ConstructiveContinuum.Horizon.BesselStokesBarrier
+public import ConstructiveContinuum.Horizon.HomomorphismBoundary
+public meta import ConstructiveContinuum.Core.PrimeVec
+public meta import ConstructiveContinuum.Core.WordMetric
+public meta import ConstructiveContinuum.Valuation.JustIntonationOctave
+public meta import ConstructiveContinuum.Horizon.PrimePoleUnwinding
+public meta import ConstructiveContinuum.Horizon.BernoulliCayleyLock
+public meta import ConstructiveContinuum.Horizon.ChiralDenominator
+public meta import ConstructiveContinuum.Horizon.GaugeRankBarrier
+public meta import ConstructiveContinuum.Horizon.BesselStokesBarrier
+public meta import ConstructiveContinuum.Horizon.HomomorphismBoundary
 
 /-!
 # Constructive Computability & Axiom Gatekeeper
@@ -17,23 +31,25 @@ File path: `ConstructiveContinuum/Compute/AxiomAudit.lean`
 
 Enforces two strict compile-time guarantees across the core library:
 1. **100% Algorithmic Constructivity (Data Layer)**: Every core definition (`PrimeVec`, `State`,
-   `toRat`, `wordLen`, `cancelFactor`) compiles in a standard computable `def` without
+   Just-Intonation octave operators, dual-register Clifford--Catalan states, Bernoulli--Faulhaber
+   calculus, and arithmetic barrier operators) compiles in a standard computable `def` without
    `noncomputable` — guaranteeing zero `Classical.choice` in any mathematical construction,
    zero `Real`/`Complex` black boxes, and native C executability.
-2. **Kernel Soundness (Proof Layer)**: Every theorem relies strictly on Lean's three standard
-   kernel axioms (`[propext, Classical.choice, Quot.sound]`, where `Classical.choice` enters
-   solely via `Prop`-erased `omega`/`Finset` decidability), with zero `sorryAx`, zero custom
-   axioms, and zero `native_decide` (`Lean.ofReduceBool`).
+2. **Kernel Soundness (Proof Layer)**: Every theorem relies strictly on Lean's standard kernel
+   axioms (`propext`, `Quot.sound`, and `Prop`-erased `Classical.choice` from Mathlib/omega),
+   with zero `sorryAx`, zero custom axioms, and zero `native_decide` (`Lean.ofReduceBool`).
 -/
+
+@[expose] public section
 
 namespace ConstructiveContinuum.Audit
 
-open ConstructiveContinuum PrimeVec
+open ConstructiveContinuum PrimeVec Valuation Horizon
 
 set_option linter.hashCommand false
 set_option linter.style.longLine false
 
-/-! ### Gate 1: Strict Computability Witness (Fails to compile if Choice enters Data/`Type`) -/
+/-! ### Gate 1A: Core Layer Computability Witness -/
 
 /-- Non-meta computable witness: fails immediately if any core operation is `noncomputable`. -/
 def computableCoreWitness : ℚ × ℕ × ℕ :=
@@ -53,7 +69,32 @@ meta def evalCoreWitness : ℚ × ℕ × ℕ :=
 #guard_msgs in
 #eval evalCoreWitness
 
-/-! ### Gate 2: Kernel Axiom Audit (No `sorryAx`, no custom axioms, no `ofReduceBool`) -/
+/-! ### Gate 1B: Pure-Octave, Bernoulli, and Arithmetic Barrier Computability Witness -/
+
+/-- Non-meta computable witness across the octave, Clifford--Catalan, Bernoulli, and barrier
+modules: fails immediately if any definition leaks `noncomputable` or `Real`. -/
+def computableOctaveBarrierWitness : ℚ × ℤ × ℚ × ℚ × ℚ × ℚ :=
+  (justGen Primes.p5,
+   gammaCharge (stepStateW 4) 4 8,
+   octaveDelta2 (stepStateW 4) 2,
+   bernoulliDiffQuot 4 5 5,
+   wronskianSeries besselCoeffI (besselCoeffK (577 / 1000)) 0,
+   besselCasorati (13 / 24) (7 / 10) 2 4)
+
+/-- Meta wrapper exposing `computableOctaveBarrierWitness` to `#eval`. -/
+meta def evalOctaveBarrierWitness : ℚ × ℤ × ℚ × ℚ × ℚ × ℚ :=
+  (justGen Primes.p5,
+   gammaCharge (stepStateW 4) 4 8,
+   octaveDelta2 (stepStateW 4) 2,
+   bernoulliDiffQuot 4 5 5,
+   wronskianSeries besselCoeffI (besselCoeffK (577 / 1000)) 0,
+   besselCasorati (13 / 24) (7 / 10) 2 4)
+
+/-- info: (5 / 4, 10, 1 / 6, 26999 / 30, -1 / 2, 1033 / 81000) -/
+#guard_msgs in
+#eval evalOctaveBarrierWitness
+
+/-! ### Gate 2A: Core Kernel Axiom Audit -/
 
 /--
 info: 'ConstructiveContinuum.PrimeVec.wordLen_lt_one_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -86,5 +127,18 @@ info: 'ConstructiveContinuum.PrimeVec.wordLen_sub_eq' depends on axioms: [propex
 -/
 #guard_msgs in
 #print axioms wordLen_sub_eq
+
+/-! ### Gate 2B: Octave Rigidity & Arithmetic Barrier Axiom Audit (Zero `sorryAx` / `ofReduceBool`) -/
+
+#print axioms Valuation.toJustOctaveVec_bijective
+#print axioms Valuation.octave_prod_cayleyStep
+#print axioms Horizon.exit_two_beat_complete_beta_unwinding
+#print axioms Horizon.prime_power_birth_pole_certificate
+#print axioms Horizon.cayley_bernoulli_moment_lock_anticomm
+#print axioms Horizon.chiral_octave_denom_lock
+#print axioms Horizon.gaugeBasisElem_linear_independent
+#print axioms Horizon.wronskianSeries_bessel
+#print axioms Horizon.log_elimination_forces_gamma_invariance
+#print axioms Horizon.mult_blind_rat_hom_collapses_all_candidates
 
 end ConstructiveContinuum.Audit
