@@ -54,6 +54,7 @@ public import ConstructiveContinuum.Horizon.CatalanSpinorWavefront
 public import ConstructiveContinuum.Horizon.PrimePoleUnwinding
 public import ConstructiveContinuum.Horizon.BernoulliFaulhaber
 public import ConstructiveContinuum.Horizon.BernoulliCayleyLock
+public import ConstructiveContinuum.Horizon.ChiralDenominator
 
 -- Layer Clifford
 public import ConstructiveContinuum.Clifford.CayleyRotor
