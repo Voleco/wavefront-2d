@@ -1,18 +1,21 @@
 
 # The Constructive Continuum (离散乘性连续统)
 
+
+# The Constructive Continuum (离散乘性连续统)
+
 > **《离散乘性连续统与凯莱-克利福德环面构造纲领》**
 >
-> 本项目致力于通过纯离散、外代数与拓扑紧化的方式，在**数学本体论上不依赖选择公理（Axiom of Choice, AC）、不预设实数连续统与形式虚数单位 \(i\)** 的前提下，从素数生成网自底向上“生长”出连续统、复代数结构、构造性超越数判据、预极限表达式差分上同调引擎、欧拉常数纯八度刚性与算术屏障理论、椭圆曲线 BSD 超越不变量与无重整化精确量子力学。这既是对黎曼（1854）离散流形纲领的现代实现，也为渐近谱理论（如 Strassen 谱）与精确物理计算提供了一套 **100% 算法可计算（`#eval` 与原生二进制可执行）** 的底层算术引擎。
+> 本项目致力于在**数学本体论上不依赖选择公理（Axiom of Choice, AC）、不预设实数连续统与形式虚数单位 \(i\)** 的前提下，从素数自由阿贝尔群自底向上构建一套 **100% 算法可计算（`#eval` 与原生二进制可执行）的纯 \(\mathbb{Z}/\mathbb{Q}\) 底层算术母体（Constructive Arithmetic Substrate / Motive）**。通过保留有限预算下的离散刚性，并经由统一的实现映射桥（`Bridge/`）向外部经典世界导出结构，使连续统、复代数、构造性超越数判据、预极限差分上同调、欧拉常数算术屏障、椭圆曲线 BSD 不变量与无重整化精确量子力学，自然显现为**同一个离散算术母体在不同领域下的多维实现（Realizations）**。
 
 ---
 
 ## 🌟 核心理论架构 (Core Architecture)
 
-传统解析数论、算术几何与量子场论将平滑复平面 \(\mathbb{C}\) 视为先验背景舞台，这种“先取连续极限、再做代数运算”的自顶向下范式不可避免地陷入 \(0 \times \infty\) 奇点与紫外发散（平滑陷阱）。本项目反转运算次序，建立**“先保离散精确代数结构，最后取同步极限（Structure Before Limit）”**的九层全栈架构：
+传统解析数论、算术几何与量子场论将平滑复平面 \(\mathbb{C}\) 视为先验背景舞台，这种“先取连续极限、再做代数运算”的自顶向下范式不可避免地陷入 \(0 \times \infty\) 奇点、紫外发散与跨领域理论割裂（平滑陷阱）。本项目遵循黎曼（1854）离散流形纲领，反转运算次序，建立**“先保离散精确代数结构，最后经实现映射取同步极限（Structure Before Limit）”**的九层全栈架构——所有硬核推导均在无损的纯 \(\mathbb{Z}/\mathbb{Q}\) 母体内完成，经典领域的分析、几何与物理定理则作为其实现投影自然涌现：
 
 1. **共享算力预算与原生双曲性 (`Core/`)**：在全体素数 \(\mathbb{P}\) 生成的双分支自由阿贝尔群上施加共享凯莱字长预算 \(L(x) + L(w) \le B\)。无需预设非阿贝尔曲率，双曲坐标叶状结构（径向等积双曲线 \(xw\) 与角向等比射线 \(x/w\)）及图论干涉天花板 \(C(x,w) \le \min(L(x), L(w))\) 从资源竞争中自然涌现，严格锁定完美相消仅能发生于预算平分扇区 \(\sigma = 1/2\)。
-2. **离散凯莱-克利福德环面与无 \(i\) 自旋 (`Torus/`)**：引入奇数阶模周期 \(\mathbb{Z}_{2B+1}\)（无二阶挠元，使开平方化为精确整数次幂 \(x^{B+1}\)，彻底消除无理数与黎曼叶歧义）与原生辛对合 \(J(x,w)=(w, x^{-1})\)（\(J^2 = \ominus \mathrm{Id}\)），消除捏缩奇点并内生导出费米子 \(4\pi\) 莫比乌斯自旋双重遍历同调。
+2. **离散凯莱-克利福德环面与无 \(i\) 自旋 (`Torus/`)**：引入奇数阶模周期 \(\mathbb{Z}_{2B+1}\)（无二阶挠元，使开平方化为精确整数次幂 \(x^{B+1}\)，彻底消除无理数与黎曼叶歧义）与原生辛对合 \(J(x,w)=(w, x^{-1})\)（\(J^2 = \ominus \mathrm{Id}\)），消除紧化奇点并内生导出费米子 \(4\pi\) 莫比乌斯自旋双重遍历同调。
 3. **素数基底有理对数、常数三元组、纯律八度基与预极限域闭合 (`Valuation/`)**：
    - 利用素数显式构造性 \(\mathbb{Z}\)-基底（无需 Hamel 基与选择公理）、有理凯莱旋子 \(R_1(\tau)\) 及双曲鞋带行列式面积，定义**构造性常数三元组 \((\tilde{e}_B, \tilde{\pi}_B, \tilde{\gamma}_B)\)** 与有理离散对数 \(\operatorname{DLog}_B : (\mathbb{Q}_{>0}, \times) \to (\mathbb{Q}, +)\)；
    - **2D 调和 2-上循环与 \(N-\pi(N)\) 格维数 (`HarmonicCocycle` / `CocycleLattice`)**：不依赖先验 \(\ln\)，直接以梯形调和势 \(\tilde{H}_n = H_n - \frac{1}{2n}\) 在乘性半群上的同态缺陷定义 \(\gamma(x, w) = \tilde{H}_x + \tilde{H}_w - \tilde{H}_{xw}\) 及对角线有理欧拉常数 \(\tilde{\gamma}_B = \gamma(B, B)\)；零微积分证出精确 `1/12` 伯努利加细界、全局纯有理准同态界 \(\frac{1}{2} \le \gamma(x,w) < \frac{37}{64}\)、\(\sigma = 1/2\) 二阶曲率唯一极小性，以及有限双曲视界 \(xw \le N\) 上零对数核的 \(N - \pi(N)\) 维普适生成元定理；
@@ -43,11 +46,9 @@
    - **可计算多项式与有理函数域 (`QPoly` / `QRatFunc`)**：基于规范尾零裁剪列表、递归柯西根界与无燃料欧几里得除法构建 \(\mathbb{Q}[B]\)，再以 Bézout `xgcd`（零 UFD 依赖）构造规范约分域 \(\mathbb{Q}(B)\)、证明渐近序列恒等定理与差分核常数性（\(\Delta f = 0 \iff f = \text{const } c\)）；
    - **轨道洛朗主部、离散斯托克斯定理与 \(3\times 3\) 对角指纹 (`LaurentOrbit` / `WavefrontFingerprints`)**：建立可计算形式幂级数 \(\mathbb{Q}[[T]]\) 单位求逆 `invSeries`、任意有理点洛朗主部提取 `laurentCoeff` 与有限窗口轨道泛函 `orbitalResidue`，证毕**离散斯托克斯定理** \(\operatorname{Orb}_{c+\mathbb{Z}, k}(\Delta R) \equiv 0\)，并在 \(\{\Delta\tilde{H}_B, \Delta_B\gamma(B,p), \Delta\zeta_B(k)\}\) 上精确实现上三角对角化与模 \(\Delta\mathbb{Q}(B)\) 线性独立；
    - **双强归纳差分消元、联合代数独立主定理与自认证裂项器 (`DiffElimination` / `VerifiedTelescoper`)**：以 `(D, countNonzero)` 双强归纳证毕离散 Kolchin–Ostrowski 消元定理，导出**无穷波前表达式族 \(\{\tilde{H}_B\} \cup \{\gamma(B,p)\}_{p \in \mathbb{P}} \cup \{\zeta_B(k)\}_{k \ge 2}\) 在 \(\mathbb{Q}(B)\) 上的严格联合代数独立性**、素数上循环 \(\gamma(B,p)\) 的表达式超越性以及偶 Zeta 预极限非简并性（\(5\zeta_B(4) - 2\zeta_B(2)^2 \not\equiv 0\)）；并交付 `#eval` 可执行的自认证 Hermite–Karr 全息分解与有理原函数求解器 `solveHolographicDecomp`。
-9. **外部经典连续统贯通桥与原生精确量子实验室 (`Bridge/` & `QuantumDemos/`)**：
-   - 在物理隔离的 `Bridge/` 模块中，无条件证明 \(\operatorname{DLog}_B \to \operatorname{Real.log}\)、\(\tilde{e}_B \to e\)、**\(\tilde{\gamma}_B \to \gamma\)（欧拉常数）**；通过纯有理 2-上循环与 1/12、1/120 伯努利裂项，严格从上下两侧夹逼经典 \(\gamma\)（`RealEulerGammaBridge.lean`）；有理裂项上下界严格卡死经典 \(\zeta(3), \zeta(5)\)、持续外代数通量导出 `Irrational` 与 `Transcendental ℚ α`，并完成 \(\ln 2\) 无理性的全链条贯通证明（`Log2Irrational.lean`）；
-   - **自然底数 \(e\) 的经典超越性贯通 (`ExpTranscendental`)**：结合持续通量与拉格朗日余项，无条件机器证明经典 `Real.exp 1` 的无理性与超越性（`Transcendental ℚ`），完成视界三分律的第三极；
+9. **跨领域实现映射桥与原生精确量子实验室 (`Bridge/` & `QuantumDemos/`)**：
+   - `Bridge/` 并非单纯的“隔离区”，而是将内核纯 \(\mathbb{Z}/\mathbb{Q}\) 算术母体的内部刚性性质批量导出为外部经典数学定理的**实现映射总线（Realization Maps）**：已无条件贯通 \(\operatorname{DLog}_B \to \operatorname{Real.log}\)、\(\tilde{e}_B \to e\)、\(\tilde{\gamma}_B \to \gamma\)（`RealEulerGammaBridge.lean`）、奇 Zeta 级数 \(\zeta(3), \zeta(5)\) 夹逼，以及**“内部持续外代数通量 \(\implies\) 外部经典 `Irrational` / `Transcendental ℚ`”**的通用传递范式（已批量导出 \(\ln 2\) 无理性与 \(e\) 的经典超越性）；
    - 在可执行实验室 `QuantumDemos/` 中，将无 \(i\) 算子凯莱变换编译为原生 C + GMP 二进制程序，展示百万步零浮点幺正漂移的量子演化。
-
 ---
 
 ## ⚖️ 公理基石说明：计算纯净性现状与「纯 ZF（无 AC）」演进路线
@@ -254,18 +255,17 @@ wavefront-2d/
 
 ## 🗺️ 下一阶段开发路线图 (Upcoming Roadmap)
 
-在已完成八层内生核心底座（含 `Valuation/HarmonicCocycle` 常数三元组、`JustIntonationOctave` & `CocycleLattice`、`Expr/` 六层可计算表达式代数与经验证 Hermite–Karr 符号裂项引擎、`Horizon/` 纯八度克利福德-卡特兰刚性与三大算术屏障、`Elliptic/` 跨秩 \(0, 1, 2\) 解析区间闭环与纯内核证书）与经典贯通桥（含 `Log2Irrational` 及 `ExpTranscendental`）的基础上，后续研发聚焦于三大方向：
+回顾已封板的八层纯可计算底座，本项目已经锻造出一把极其锋利的**「左手武器（度量与刚性端 / 盾）」**：以共享预算凯莱字长 \(L(x) + L(w) \le B\)、纯律八度幺模基 \(\mathcal{B}_{\mathrm{oct}}\) 与可计算差分上同调为核心，在有限预算下提供了比渐近谱（如 Strassen 谱）更精细、且 100% 可 `#eval` 的构造性算力代价尺子。
 
-- 🚧 **方向 A：多体格点规范场论与原生 CLI 实验室扩展 (`Physics/` & `QuantumDemos/`)**
-  - 将 `DiracSpinor`（\(2\pi/4\pi\) 马赫-曾德尔干涉与有理颤动）和 `FiniteLoopRG`（无减除渐近自由重整化流）接入原生 C + GMP 可执行套件 `QuantumDemos/`（`Demo2` & `Demo3`）；
-  - 基于奇数阶环 \(\mathbb{Z}_{2B+1}\) 与有理鞋带 Plaquette 作用量，探索无费米子倍增灾难的 \(1+1\) 维格点 Schwinger 规范场模型。
-- ✅ **方向 B（阶段封板）：欧拉常数上循环格、纯八度刚性与算术屏障 (`Valuation/` & `Horizon/`)**
-  - ✅ 已完成 `CocycleLattice`（\(N - \pi(N)\) 维数定理）、纯八度克利福德-卡特兰刚性全家桶与三大算术 No-Go 屏障的 100% 纯可计算形式化；
-  - 🔭 **远期公开前沿**：基于 `HomomorphismBoundary` 揭示的 \((\mathbb{G}_a, +) \leftrightarrow (\mathbb{G}_m, \times)\) 群同态边界，探索动用有理数域**环分配律**的非线性耦合判据，以及高阶奇 Zeta 值 \(\zeta(2k+1)\) 的跨壳层分母压缩波前。
-- 🚧 **方向 C：椭圆曲线经典实数桥接与高阶层析扩展 (`Bridge/` & `Elliptic/`)**
-  - 在隔离边界 `Bridge/` 中补全 `RealPeriod` / `PreLimitLSeries` / `WavefrontHeight` 的区间包含性（Soundness）定理，将端到端有理区间与经典实数 \(L^{(r)}(E, 1), \Omega_E, R_E\) 严格对接；
-  - 将 `Sym2Tomography` 推广至更高秩曲线（\(r \ge 3\)）及更多奇素数纤维 \(\ell\)，并利用 `twoPrimeOuterRun_add` 切片机制补充盲反演完整纯内核证书。
+与此同时，`Horizon/HomomorphismBoundary.lean` 的形式化 No-Go 屏障也揭示了当前体系的唯一核心短板：运行在静态写死矩形网格（\([N, 2N]^2\)，拓扑可缩且 \(\beta_1 = 0\)）上的算子本质上退化为线性/群同态，无法跨越 \((\mathbb{G}_a, +) \leftrightarrow (\mathbb{G}_m, \times)\) 的鸿沟。我们亟需锻造与之匹配的**「右手武器（非线性耦合端 / 矛）」**——一台原生的、动用**环分配律（Ring Distributivity）**的非线性耦合引擎。
 
+下一阶段，我们将**集中全部核心算力 All-in 右手武器**，走出一条**不依赖高阶张量数组、100% 纯 \(\mathbb{Z}/\mathbb{Q}\) 可计算**的差异化路线：
+
+- 🔥 **核心主攻（All-in）：自由拓扑二维二分图、剪枝立方复形与环分配律非线性引擎 (`Core/` & `Horizon/`)**
+  - **理论基石（二维自由二分图 \(\equiv\) 任意高阶张量）**：依托列维图/因子图对偶（Robeva–Seigal）、Valiant 二分 Holant 框架（\(\operatorname{Bi-Holant}\)）与交互双代数（Interacting Bialgebras）定理，以二维严格二分图 \(G = (V_A \sqcup V_B, E)\) 的**自由局域度数 \(k_i\)** 完整吸收高阶张量的“阶数”，以局部乘法与全局求和（\(\sum\prod\)）内生实现环分配律非线性耦合；
+  - **1. 纯 \(\mathbb{Z}/\mathbb{Q}\) 二分 Holant 与因子秩引擎**：在内核构建 `BipartiteNet` 与精确收缩算子 `holantEval`，形式化验证**列维等价性**（任意 \(d\) 阶张量秩 \(\equiv\) 二分星图键维）、**\(K_{2,2}\) 双代数交叉重连不变性**，并建立原生的**二分因子秩（Bipartite / Cut-Rank）**定价工具；
+  - **2. 剪枝立方复形的组合拓扑与离散曲率**：将素数自由阿贝尔群 \(\mathbb{Z}^d\) 视为平坦 \(\mathrm{CAT}(0)\) 立方复形（按字长奇偶性天然二分），研究算术约束（如丢番图方程、椭圆曲线、欧拉常数边界）对其边与面进行**自由剪枝（Pruning）**后涌现的形状不变量——精确计算连通支 \(\beta_0\)、加乘交替闭环维数 \(\beta_1\)、纯整数 **Forman–Ricci 曲率** \(F(e) = 4 - k_a - k_b\) 与归一化图拉普拉斯离散曲率；
+  - **3. 破壁实战试刀**：利用 \(\beta_1 \ge 1\) 闭环上的二分 Holant 收缩，正面突破 `HomomorphismBoundary` 的群同态正交分裂屏障（重测欧拉常数交叉真态 \(W_{\mathrm{cross}}\) 与 \(a + b = c\) 型加乘耦合约束）。
 ---
 
 ## 🚀 快速开始 (Quick Start)
