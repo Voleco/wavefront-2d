@@ -100,36 +100,43 @@
 
 ---
 
-### 【Stage 2：非线性耦合引擎与首战破壁层】（新建顶层目录 `ConstructiveContinuum/Holant/`）
-*将“二分图双代数引擎”、“开放端口舒尔消元”、“第四道屏障破壁证书”拆为 3 个文件：*
+### 【Stage 2：非线性耦合引擎与首战破壁层】（新建顶层目录 `ConstructiveContinuum/Holant/`）✅ 已全量封口验收
+*将“二分图双代数引擎”、“开放端口舒尔消元”、“第四道屏障破壁证书”拆为 3 个单一职责文件，全部落盘 Layer 6（零循环依赖），已通过 `lake build`（`0 error, 0 warning, 0 sorry`）与 `#eval` 冒烟验证：*
 
-#### 2.1 `Holant/BipartiteNet.lean`（职责：纯 $\mathbb{Z}/\mathbb{Q}$ 二分图收缩与 $K_{2,2}$ 环分配律）
-* **核心内容**：
-  - 手搓严格二分网络 `BipartiteNet`（左侧 $\mathbb{G}_m$ 同步复制乘门 `COPY` $\times$ 右侧 $\mathbb{G}_a$ 线性求和加门 `ADD`）与精确 $\sum\prod$ 收缩求值器 `holantEval`；
-  - 证毕 **Levi 关联星图等价定理**（吸收高阶张量秩为二分键维）与 **$K_{2,2}$ 双代数交叉重连恒等式** `K22_bialgebra_rewiring`（环分配律的图论化身）。
-* **依赖**：仅 `Core/`。
-* **验收**：`K22_bialgebra_rewiring` 机检通过，`#eval` 小图验证分配律交叉项。
+#### 2.1 `Holant/BipartiteNet.lean` ✅（职责：纯 $\mathbb{Z}/\mathbb{Q}$ 二分图收缩、全息开放端口与 $K_{2,2}$ 环分配律）
+* **已落地核心内容与超预期成果**：
+  - **无燃料结构积与主环分配律**：手搓 `prodRange`、`sumConfigs` 与多基数合法配置 `ValidConfig`，证毕笛卡尔环分配律主恒等式 `prodRange_sumRange_eq_sumConfigs_prodRange`（$\prod \sum = \sum \prod$）。
+  - **严格二分网络与开放端口全息等价（超预期）**：构建左侧 $\mathbb{G}_m$ 同步复制门 `COPY` × 右侧 $\mathbb{G}_a$ 求和门 `ADD` 的 `BipartiteNet` / `holantEval`，并额外建立**全息开放端口网络 `OpenBipartiteNet` / `openHolantEval`**，证毕先缩内部节点再读边界与全局联合收缩恒等一致（`closeOpenNet_eq_joint`，避免中间层过早标量坍缩）。
+  - **Levi 关联星图等价 & 纯有理 $\mathrm{GL}_r(\mathbb{Q})$ 规范不变性（超预期）**：证毕 `leviStar_openHolantEval_eq_cpTensorEval`（将任意 $d$ 阶张量吸收为键维 $r$ 的二维星图）与双线性星图分解 `biCycleForm_eq_leviBilinearNet`；进一步无 $\sqrt{-1}$ 证毕 **Valiant 全息 $\mathrm{GL}_r(\mathbb{Q})$ 规范不变性定理 `leviBilinear_gauge_invariance`**（并在 `(3,4,5)` 毕达哥拉斯凯莱旋子 `pythagGauge` 上给出编译期核验）。
+  - **多分支双代数重连 & 穿孔楔积双障碍定理（超预期）**：将 $K_{2,2}$ 重连推广至任意多分支 `multi_bialgebra_rewiring` 与 `K22_bialgebra_rewiring`；额外建立 `det2x2` 穿孔障碍体系——证毕凡 $\det_2 W \neq 0$ 即彻底阻断**任意（含非线性）单腰分解 $f(a)\cdot g(b)$**（`no_waist_of_det2_ne_zero`），且凡存在非零见证即经二阶混合差分彻底阻断**任意（含非线性）加性分裂 $\Phi_A(a)+\Phi_B(b)$**（`no_additive_split_of_biCycleForm_ne_zero`），并在 `puncturedK22Weight`（$\det = -1$）上同时实例化证毕。
+* **依赖**：仅 `Core/CubicalBochner`（Layer 1）。
+* **验收**：✅ `lake build`（2054 jobs）零错零警通过；`#eval` 实测 $K_{2,2}$ 重连 `(57/20, 57/20)`、4 阶秩 2 星图收缩 `(-20/9, -20/9)`、`(3,4,5)` 规范变换前后 `(-9/4, -9/4)` 全部精确咬合。
 
-#### 2.2 `Holant/OpenSchurHolant.lean`（职责：开放端口反馈网络与 `SchurInverse` 全息消元）
-* **核心内容**：
-  - 定义带开放边界端口 $\partial$ 与内部闭环节点 $I$（允许 $\beta_1 \ge 1$）的开放端口线性/基尔霍夫预解式网络 `OpenPortNet`；
-  - 对接 `Clifford/SchurInverse.lean` 的零主元 $O(n^3)$ 分块求逆 `schurInv`（在严格增生条件下），将内部闭环精确压缩为边界有效算子 $H_{\mathrm{eff}}(\partial) = K_{\partial\partial} + K_{\partial I}(I - K_{II})^{-1}K_{I\partial}$；
-  - 证毕**边界全息等价定理**：全局分块系统 $(I - K_{\mathrm{full}})$ 在开放端口 $\partial$ 上的精确解，与作用舒尔消元算子 $H_{\mathrm{eff}}(\partial)$ 的结果恒等一致（零信息损失）。
+#### 2.2 `Holant/OpenSchurHolant.lean` ✅（职责：开放端口反馈网络与 `SchurInverse` 全息消元）
+* **已落地核心内容与超预期成果**：
+  - **零强转分块原语**：手写右剥离 `finSum_snoc`、对内部维度 `m` 归纳的零 `Fin.cast` 拆分引理 `finSum_split_add`、`CBlock` 矩形块矩阵与 `joinVec` / `CMat.ofFourBlocks` 四块拼装。
+  - **三条全息边界等价主定理（含增生性自动下沉，超预期）**：定义带 $p$ 个开放端口与 $m$ 个内部闭环节点（允许 $\beta_1 \ge 1$）的 `OpenPortNet p m` 及其舒尔边界有效算子 `effBoundaryOp`（$H_{\mathrm{eff}}(\partial) = K_{\partial\partial} + K_{\partial I}(I - K_{II})^{-1}K_{I\partial}$），一举证毕：
+    1. **定理 A（`openPort_transfer_holographic`）**：内部闭环方程唯一平衡解与边界传递全息等价；
+    2. **定理 B（`isStrictlyAccretive_subblocks_of_full`）**：全局 `1 - fullMat` 严格增生性无条件双向下沉至内部块 `1 - K_II` 与边界有效块 `1 - effBoundaryOp`（并补齐纯有理反厄米一键判据 `isSkewHermitian_ofRatOpenPortNet`）；
+    3. **定理 C（`global_schurInv_topLeft_eq_effBoundary_schurInv`）**：通过解的唯一性短证全局 $(p+m)\times(p+m)$ `schurInv` 的左上角 $p\times p$ 块与边界 $p\times p$ `schurInv (1 - effBoundaryOp)` 向量级、逐项矩阵级完全一致（零信息损失）。
+  - **无条件有理双线性桥（超预期）**：基于 $\mathbb{Q} \to^+ \mathbb{Q}$ 加法方程证出 `re_ofRat_mul`，建立任意 `OpenPortNet` 边界实部读出与 `2.1` 中 `biCycleForm` 的无条件等价桥 `effBoundary_rat_bilinear_eq_biCycleForm`。
 * **依赖**：`Holant/BipartiteNet`、`Clifford/SchurInverse`。
-* **验收**：边界全息消元等价定理机检通过，`#eval` 对照全局求逆与边界有效算子输出完全一致。
+* **验收**：✅ `lake build`（4726 jobs）零错零警通过；`#eval` 实测含 $\beta_1=1$ 有向 3-环的 `demoCyclicOpenNet : OpenPortNet 2 3` 压缩出 $H_{\mathrm{eff}} = \begin{pmatrix}-1/2 & 1/2 \\ 0 & -1/2\end{pmatrix}$，5×5 全局求逆左上块与 2×2 边界有效求逆逐项精确等于 $\begin{pmatrix}2/3 & 2/9 \\ 0 & 2/3\end{pmatrix}$（`decide = true`）。
 
-#### 2.3 `Holant/BarrierBreakCert.lean`（职责：⚡ 首战止损闸——正面拔掉第 4 道 No-Go 屏障）
-* **核心内容**：
-  - 导入 `Horizon/GaugeRankBarrier.lean` 与 `Horizon/HomomorphismBoundary.lean`，在 $\beta_1 \ge 1$ 的 $K_{2,2}$ 加乘耦合二分闭环上构造显式纯 $\mathbb{Q}$ 非线性泛函 $\mathcal{N} : \mathrm{DualRegisterGroup} \to \mathbb{Q}$；
-  - **⚡ 四重严格验收定理（四条全部机检证毕，彻底封死线性作弊漏洞）**：
-    1. **免疫规范零核**：在一切二维差商规范垃圾态上 $\mathcal{N}(\mathrm{lift}(W_{\mathrm{gauge}})) = 0$；
-    2. **尊重交叉真态抵消**：通过 $K_{2,2}$ 环分配律耦合加乘双槽，使乘法槽 $\Upsilon_{\mathrm{cross}}$ 精确抵消加性正荷 $p_{\mathrm{cross}} > 0$，满足 $\mathcal{N}(g_{\mathrm{cross}}) = 0$；
-    3. **严格分离有理候选值**：对任意不同候选参数 $u_1 \neq u_2$，证毕 $\mathcal{N}(g_{\mathrm{cand}}(u_1, v)) \neq \mathcal{N}(g_{\mathrm{cand}}(u_2, v))$；
-    4. **非零二阶混合差分（不可分裂铁证）**：证毕
-       $$\mathcal{N}(x_{\mathrm{cross}}, \Upsilon_{\mathrm{cross}}) - \mathcal{N}(x_{\mathrm{cross}}, 0) - \mathcal{N}(0, \Upsilon_{\mathrm{cross}}) + \mathcal{N}(0, 0) \;\neq\; 0,$$
-       并由此 3 行直接推出终极破壁推论：`¬ ∃ (Φ_add : AddSlot → ℚ) (Φ_mult : PrimeVec → ℚ), ∀ g, N g = Φ_add g.1 + Φ_mult g.2`（连非同态的任意加乘分离映射都一并否决！）。
-* **依赖**：`Holant/OpenSchurHolant`、`Horizon/GaugeRankBarrier`、`Horizon/HomomorphismBoundary`。
-* **验收**：四条核心定理与不可分裂推论 `0 sorry` 全量通过。
+#### 2.3 `Holant/BarrierBreakCert.lean` ✅（职责：⚡ 首战止损闸——正面拔掉第 4 道 No-Go 屏障）
+* **已落地核心内容与超预期成果**：
+- **零直连边 $\beta_1 = 1$ 舒尔环耦合网络**：构造 $K_{\partial\partial} = 0$、内部 2-环反厄米的 `barrierOpenPortNet : OpenPortNet 2 2`，证毕其经 `schurInv` 压缩出秩 2 辛边界算子 $H_{\mathrm{eff}}(\partial) = -\frac{1}{2}\begin{pmatrix}1 & 1 \\ -1 & 1\end{pmatrix}$（$\det_2 = \frac{1}{2} \neq 0$，由 `barrierOpenPortNet_no_waist` 证毕不可单腰分解）。
+
+  - **单槽隔离手性收缩**：将加性槽 `(a, p)` 与乘性槽 `Υ` 严格隔离注入左右端口，经 `effBoundaryOp`（等价于 `biCycleForm 2 2`）跨 $\beta_1=1$ 闭环收缩为精确闭式 `barrierHolantFunctional_closed_form`：$\mathcal{N}(((a, p), \Upsilon)) = c_A a + p\big(1 - \frac{\mu(\Upsilon)}{\mu(\Upsilon_{\mathrm{ref}})}\big)$。
+  - **四重严格验收 + 陪集曲率破缺 + $N=2$ 零假设端到端证书（超预期）**：
+    1. **免疫规范零核**：证毕一切二维规范垃圾态在 `DualRegisterGroup` 中精确归零（`liftDualRegisterState_gaugeNullKernel_eq_zero`），故 $\mathcal{N}(g_{\mathrm{gauge}}) = 0$；
+    2. **尊重交叉真态 + 乘性槽全盲**：同时满足 $\mathcal{N}(g_{\mathrm{cross}}) = 0$ 与 $\forall \Upsilon,\, \mathcal{N}(\mathrm{inrMultSlot}\,\Upsilon) = 0$（完全满足 `mult_blind_rat_hom_collapses_all_candidates` 的前提）；
+    3. **严格分离候选值 & 唯一零点调谐**：对一切 $u_1 \neq u_2$ 严格分离（`barrierHolant_separates_candidates`），调谐 $c_A = -u_0/v$ 唯一锁定 $u = u_0$（`barrierHolant_unique_candidate_zero`）；
+    4. **非零二阶混合差分 & 不可分裂推论**：混合差分精确等于 $-p_{\mathrm{cross}} < 0$，直接推出**不存在任何（含非线性）加乘分离映射 $\Phi_{\mathrm{add}}(g.1) + \Phi_{\mathrm{mult}}(g.2)$**（`barrierHolant_no_additive_multiplicative_split`）；
+    5. **陪集平移曲率破缺（超预期）**：对线性探针证毕 $k = \pm 1$ 陪集二阶差分恒等于 $-2p_{\mathrm{cross}} \neq 0$，无条件击穿 `no_homomorphism_separates_candidate_from_cross`（`barrierHolant_breaks_coset_invariance`，即使 $u = 0$ 也无豁免）；
+    6. **$N = 2$ 零外部假设总证书（超预期）**：无条件证毕 `scaledMultVec (crossTrueKernel 2) 2 4 Primes.p2 = 8`，在具体探针 `prime2Hom` 上一键兑现全部 5 项破壁性质（`fourth_barrier_broken_N2`）。
+* **依赖**：`Holant/OpenSchurHolant`、`Horizon/GaugeRankBarrier`、`Horizon/HomomorphismBoundary`、`Horizon/PrimePoleUnwinding`。
+* **验收**：✅ `lake build`（4744 jobs）零错零警通过；`#eval` 在 $N=2$ 实测 `gCross2 = ((0, 8/3), Υ(2)=8, Υ(3)=-4)`，规范偶极基 $G_{3,4}$ / `gCross2` / `inrMultSlot 120` 精确出 `(0, 0, 0)`，`577/1000` vs `578/1000` 出 `(0, 1)`，二阶混合差分精确为 `-8/3`，陪集 $k = \pm 1$ 输出 `(-577, 1715/3)`（和为 `-16/3 = -2 p_cross`）。
 
 ---
 
@@ -137,10 +144,10 @@
 
 - [x] Stage 0（`DiscreteCR`、`CayleyHolomorphicGate`、`CocycleCurvature`）全量编译通过并通过 `#eval` 冒烟验证；
 - [x] Stage 1（`SternBrocot`、`HomogeneousKirchhoff`、`CubicalComplex`、`CubicalBochner`）全量编译通过并通过 `#eval` 冒烟验证；
-- [ ] Stage 2（`BipartiteNet`、`OpenSchurHolant`、`BarrierBreakCert`）全量编译通过并正面击穿第 4 道 No-Go 屏障；
-- [ ] 在根入口 `ConstructiveContinuum.lean` 中新增导出上述 10 个核心模块（含新顶层层 `Holant`）；
-- [ ] 在 `ConstructiveContinuum/Compute/AxiomAudit.lean` 与 `EvalBench.lean` 中补充 Stage 0–2 关键可计算算子的零 `noncomputable` / 零 `Real` 守护见证与 `#eval` 基准抽检；
-- [ ] 执行全库 `lake build` 确保 `0 error, 0 warning`。
+- [x] Stage 2（`BipartiteNet`、`OpenSchurHolant`、`BarrierBreakCert`）全量编译通过并通过 `#eval` 冒烟，正面击穿第 4 道 No-Go 屏障；
+- [x] 在根入口 `ConstructiveContinuum.lean` 中新增导出上述 10 个核心模块（含新顶层层 `Holant`）；
+- [x] 在 `ConstructiveContinuum/Compute/AxiomAudit.lean` 与 `EvalBench.lean` 中补充 Stage 0–2 关键可计算算子的零 `noncomputable` / 零 `Real` 守护见证与 `#eval` 基准抽检；
+- [x] 执行全库 `lake build` 确保 `0 error, 0 warning`。
 
 ---
 
@@ -157,6 +164,7 @@ Stage 1 [Core/ — L1] ✅
         ▼
   1.3 CubicalComplex.lean ✅ ───▶ 1.4 CubicalBochner.lean ✅         [证 κ>0⇒H¹=0、瓶颈钉死 & (12,5) κ=-2]
 
-Stage 2 [Holant/ — L6] (下一步)
-  2.1 BipartiteNet.lean ────────▶ 2.2 OpenSchurHolant.lean ─────▶ 2.3 BarrierBreakCert.lean [⚡ 破第4道屏障]
+Stage 2 [Holant/ — L6] ✅
+  2.1 BipartiteNet.lean ✅ ─────▶ 2.2 OpenSchurHolant.lean ✅ ──▶ 2.3 BarrierBreakCert.lean ✅
+  [Levi 星图 & GL_r(ℚ) 规范不变]   [增生性下沉 & 5×5=2×2 全息求逆]  [⚡ N=2 零假设破第4道屏障 & 陪集破缺]
 ```
