@@ -45,6 +45,7 @@ public import ConstructiveContinuum.Expr.VerifiedTelescoper
 
 -- Layer Holant
 public import ConstructiveContinuum.Holant.BipartiteNet
+public import ConstructiveContinuum.Holant.OpenSchurHolant
 
 -- Layer 4
 public import ConstructiveContinuum.Horizon.Dedekind2D
