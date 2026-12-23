@@ -12,6 +12,8 @@ public import ConstructiveContinuum.Horizon.PrimePoleUnwinding
 public import ConstructiveContinuum.Horizon.BernoulliFaulhaber
 public import ConstructiveContinuum.Horizon.BesselStokesBarrier
 public import ConstructiveContinuum.Horizon.HomomorphismBoundary
+public import ConstructiveContinuum.Holant.BarrierBreakCert
+public meta import ConstructiveContinuum.Holant.BarrierBreakCert
 public meta import ConstructiveContinuum.Core.PrimeVec
 public meta import ConstructiveContinuum.Core.WordMetric
 public meta import ConstructiveContinuum.Valuation.JustIntonationOctave
@@ -39,7 +41,7 @@ Interactive computation tests (`#eval`) covering:
 
 namespace ConstructiveContinuum.Compute
 
-open ConstructiveContinuum PrimeVec Valuation Horizon
+open ConstructiveContinuum PrimeVec Valuation Horizon Clifford Holant
 
 set_option linter.hashCommand false
 
@@ -103,5 +105,31 @@ meta def octaveBench (m : ℕ) : ℕ × ℤ × ℚ × ℚ :=
 -- 检查所有核心定理仅依赖 Lean 标准公理（无 sorryAx / 无 ofReduceBool）：
 #print axioms Valuation.dPiGeom_eq_dPi
 #print axioms Valuation.normSq_cayleyRotor
+
+/-! ### 4. Stage 2 Bipartite Holant, Open-Port Schur & Barrier-Breaking Regressions -/
+
+/-- info: (57 / 20, 57 / 20, -1) -/
+#guard_msgs in
+#eval (holantEval (K22WaistNet (3 / 2) (5 / 3) (7 / 5) (-1 / 2)),
+       holantEval (K22CycleNet (3 / 2) (5 / 3) (7 / 5) (-1 / 2)),
+       det2x2 puncturedK22Weight)
+
+/-- info: (2 / 3, 2 / 9) -/
+#guard_msgs in
+#eval (cmatReTable (schurInv (1 - demoCyclicOpenNet.effBoundaryOp)) 0 0,
+       cmatReTable (schurInv (1 - demoCyclicOpenNet.effBoundaryOp)) 0 1)
+
+meta def barrierBreakBench : ℚ × ℚ × ℚ × ℚ :=
+  let gCross2 := liftDualRegisterState (crossTrueKernel 2) 2 4
+  let N_577 := concreteBarrierN2 (-577 / 1000)
+  (N_577 gCross2,
+   N_577 (candidateGroupElem 577 1000),
+   N_577 (candidateGroupElem 578 1000),
+   N_577 (gCross2.1, gCross2.2) - N_577 (gCross2.1, 0) -
+     N_577 ((0, 0), gCross2.2) + N_577 ((0, 0), 0))
+
+/-- info: (0, 0, 1, -8 / 3) -/
+#guard_msgs in
+#eval barrierBreakBench
 
 end ConstructiveContinuum.Compute
