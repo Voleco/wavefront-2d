@@ -22,7 +22,7 @@
 
 #### 0.1 `Valuation/DiscreteCR.lean` ✅（职责：泛型面元算子、无逆元对角拉普拉斯与 Green–鞋带 SOS）
 * **已落地核心内容与超预期成果**：
-  - 参数化定义域 `α` 与正向步进算子 `s : α → α`，对任意映射 $F : \alpha \times \alpha \to \mathbb{Q}^2$（令 $J_{\mathbb{Q}^2}(u,v) = (-v, u)$）定义面元 $\square_s(x, w)$ 上的局域算子 `radDiff`、 `angDiff`、`dbar`（$\overline{\partial}_s$）与共轭算子 `dpar`（$\partial_s$）：
+  - 参数化定义域 `α` 与正向步进算子 `s : α → α`，对任意映射 $F : \alpha \times \alpha \to \mathbb{Q}^2$（令 $J_{\mathbb{Q}^2}(u,v) = (-v, u)$）定义面元 $\square_s(x, w)$ 上的局域算子 `radDiff`、`angDiff`、`dbar`（$\overline{\partial}_s$）与共轭算子 `dpar`（$\partial_s$）：
     $$\Delta_{\mathrm{rad}} F = F(sx, sw) - F(x, w), \qquad \Delta_{\mathrm{ang}} F = F(sx, w) - F(x, sw),$$
     $$\overline{\partial}_s F(x, w) \;\coloneqq\; \Delta_{\mathrm{ang}} F(x, w) - J_{\mathbb{Q}^2}\big(\Delta_{\mathrm{rad}} F(x, w)\big), \qquad \partial_s F(x, w) \;\coloneqq\; \Delta_{\mathrm{ang}} F(x, w) + J_{\mathbb{Q}^2}\big(\Delta_{\mathrm{rad}} F(x, w)\big).$$
   - **无逆元同奇偶对角四邻域拉普拉斯 & 精确算子分解发现**：将中心前移一步定在 `(sx, sw)`（零逆元、零整除前提，规避轴向棋盘反例）：
@@ -58,44 +58,45 @@
 
 ---
 
-### 【Stage 1：双时钟与剪枝立方体拓扑层】（落盘 `ConstructiveContinuum/Core/`）
-*将“Stern–Brocot 双时钟”、“齐次基尔霍夫守恒”、“剪枝立方复形同调”、“Bochner 曲率 SOS”拆为 4 个独立文件：*
+### 【Stage 1：双时钟与剪枝立方体拓扑层】（落盘 `ConstructiveContinuum/Core/`）✅ 已全量封口验收
+*将“Stern–Brocot 双时钟”、“齐次基尔霍夫守恒”、“剪枝立方复形同调”、“Bochner 曲率 SOS”拆为 4 个单一职责文件，全部落盘 Layer 1（零上层依赖），已通过 `lake build`（`0 error, 0 warning, 0 sorry`）与 `#eval` 冒烟验证：*
 
-#### 1.1 `Core/SternBrocot.lean`（职责：加法树编码、全空间极分解与双时钟阿基米德间隙）
-* **核心内容**：
-  - 手搓 `SBStep`（`L | R`）、二进制路径词 `SBWord = List SBStep`、幺模矩阵求值 ($\det = 1$) 与正有理数互转；定义加法树深时钟 $d_{\mathrm{SB}}$；
-  - **全空间无损极分解**：利用逐素数极小指数 $d_p = \min(\alpha_p, \beta_p) \in \mathbb{Z}$，建立全体 `PrimeVec × PrimeVec`（$\mathbb{Q}_{>0}^2$）与 `PrimeVec × SBWord` 的精确往返双射 $(x, w) \leftrightarrow (d, w_{\mathrm{SB}})$；连接本原互素条件与 `WordMetric` 零抵消 $C(x, w^{-1}) = 0$；
-  - **对称性对齐**（不跨层导入 L2 `SymplecticJ`）：证毕词逐位翻转 `L ↔ R` 精确对应双分支交换 $(x, w) \mapsto (w, x)$（比值取倒数 $u \mapsto u^{-1}$，在赤道 $xw = 1$ 上与辛对合一致）；
-  - **双时钟阿基米德间隙刚性定理**：纯初等代数证毕对一切 $u \in \mathbb{Q}_{>0} \setminus \{1\}$，若 $d_{\mathrm{SB}}(u) \le B$，则恒有紧致下界 $|u - 1| \ge \frac{1}{B + 1}$。
+#### 1.1 `Core/SternBrocot.lean` ✅（职责：加法树编码、全空间极分解与双时钟阿基米德间隙）
+* **已落地核心内容与超预期成果**：
+  - **底层算术下沉统一**：将 `PrimeVec.toRat` 同态/单射、无选择构造性分解 `ofPosNat` / `toNat` 与分量极小 `infVec`（`gcd`）下沉至 Layer 1（`Valuation/HarmonicLog.lean` 透明复用，零重复代码），证毕与 `WordMetric` 的精确桥梁 `cancelFactor_neg_eq_wordLen_infVec`（$C(x, w^{-1}) = L(\inf(x, w))$）与本原互素等价 `coprime_iff_cancelFactor_neg_eq_zero`。
+  - **Stern–Brocot 编码与 $\mathrm{SL}_2(\mathbb{N})$ 幺模矩阵**：手搓 `SBStep` / `SBWord` / `SBMat`（无减法幺模谓词 `IsUnimodular` 与 `det_wordMat_eq_one`）、自顶向下路径 `sbPath`，证毕 `evalPair` / `pairToWord` 互素双射与**单步素数正交熄灭定理 `orthog_infVec_mediant`**（$a + b$ 与 $a, b$ 素数支撑严格不交）。
+  - **全空间无损极分解与精确对称性对齐**：建立往返双射 `statePolarEquiv : PrimeVec.State ≃ PrimeVec × SBWord` 与 `primeVecWordEquiv : PrimeVec ≃ SBWord`；证毕 `L ↔ R` 逐位翻转精确对应分支交换 `swapBranches`（`u ↦ u⁻¹`），并修正强化了对称性几何关系——`swapBranches` 与辛对合满足**复共轭反交换律 `swapBranches_symp_anticomm`**，并在赤道 $xw = 1$ 上精确等于 $J^2 = \ominus\mathrm{Id}$ 的逐分量反演（`swapBranches_eq_neg_on_equator`）。
+  - **双时钟阿基米德间隙刚性与严格紧致性（超预期）**：证毕对一切 $u \neq 0$ 若 $d_{\mathrm{SB}}(u) \le B$ 则 $|u - 1| \ge \frac{1}{B+1}$（`archimedean_gap_of_sbClock_le`），导出联合双时钟恒等隔离定理 `eq_zero_of_jointClock_le_of_archimedean_lt`（彻底排除大素数与丢番图伪核）；并额外证出**严格紧致性定理 `archimedean_gap_tight`**（极值词 `L R^(B-1)` 对应 $B/(B+1)$ 精确达到 $1/(B+1)$ 下界）。
 * **依赖**：仅 `Core/PrimeVec`、`Core/WordMetric`。
-* **验收**：极分解 `round-trip` 双射与间隙下界定理机检通过；`#eval` 实测丢番图伪核的 $(L_\times, d_{\mathrm{SB}})$ 分离。
+* **验收**：✅ 全库回归 `lake build`（7225 jobs）零错零警通过；`#eval` 实测 $(6/5, 3/2)$ 极分解往返、大素数伪核 `103/101`（$L_\times = 2, d_{\mathrm{SB}} = 52$）、丢番图伪核 `243/256`（$L_\times = 13, d_{\mathrm{SB}} = 25$）及 `(17, 7)` 路径共享预算 `[0, 1, 1, 2, 2, 4, 2]`。
 
-#### 1.2 `Core/HomogeneousKirchhoff.lean`（职责：无截断齐次三项基尔霍夫局域守恒门）
-* **核心内容**：
-  - 在二维本原锥与 `SternBrocot` 子树上定义无复指数、无无穷和的齐次三项分流律 $\Psi(x, w) = \Psi(x + w, w) + \Psi(x, x + w)$；
-  - 证毕任意有限剪枝前沿（Frontier Cut）上的精确总荷守恒定理（根节点值恒等于前沿叶子节点的精确有限和，零截断尾项误差），并给出偶对称 / 奇反对称通道分解。
+#### 1.2 `Core/HomogeneousKirchhoff.lean` ✅（职责：无截断齐次三项基尔霍夫局域守恒门与离散高斯散度律）
+* **已落地核心内容与超预期成果**：
+  - **齐次剪切与自适应剪枝树 `CutTree`**：定义 `shearR` / `shearL` 并与 `SternBrocot.evalPair` 对齐；建立有限二元剪枝停机计划 `CutTree`（涵盖一致壳层 `uniform` 与共享预算自适应前沿 `bySharedBudget`），证毕欧拉叶枝计数 `|frontier| = |internal| + 1` 与本原前沿无重性 `nodup_frontierNodes_of_primitive`。
+  - **一般交换幺半群守恒 & 离散高斯–散度恒等式（超预期）**：在任意 `AddCommMonoid` 上证毕零尾项误差的有限前沿精确总荷守恒（`frontier_sum_eq_root_on` / `frontier_sum_eq_root` / `frontier_sum_eq_root_prim` / `frontierWords_sum_eq_root`）；进一步在任意 `AddCommGroup` 上证毕**离散高斯–散度律 `kirchhoff_gauss_law`**（对任意带破缺源的非守恒流 $\Psi$，恒有 $\Psi(p) = \sum_{\mathrm{frontier}} \Psi + \sum_{\mathrm{internal}} \mathrm{kirchhoffDefect}\,\Psi$）。
+  - **偶/奇通道解耦与闭式有理见证**：证毕 `isKirchhoff_iff_even_and_odd` 精确解耦定理与**对称切口奇通道无条件湮灭定理 `frontier_sum_eq_zero_of_odd_of_mirror`**（无需守恒假设），并构造出偶通道见证 `hypDensity`（$1/(xw)$，任意有限前沿精确和为 `1`）与手性奇通道见证 `chiralKirchhoff`（右/左子树前沿总荷恒为 $\pm 1$）。
 * **依赖**：`Core/SternBrocot`。
-* **验收**：有限前沿精确通量守恒定理 `0 sorry` 通过。
+* **验收**：✅ 全量 `0 sorry`、`0 warning` 通过；`#eval` 实测 $B=2, \text{fuel}=6$ 生成 22 叶镜像对称前沿（精准截停 `(12, 5)` 等合数势垒）、混合流在对称切口/右子树给出精确值 `3` 与 `13/2`，破缺流 $1/(x+w)$ 高斯散度两端精确咬合 `-33964285 / 23279256`。
 
-#### 1.3 `Core/CubicalComplex.lean`（职责：有限二维剪枝立方复形数据结构与精确矩阵秩同调）
-* **核心内容**：
-  - 手搓纯可计算的有限二维立方子复形 `CubicalComplex2D`（规范顶点表 $V$、定向边表 $E$、存活二维正方形面表 $\square$）；
-  - **几何合法性谓词 `CubicalComplex2D.IsValid`**：除标准边界闭合与无重边/重面外，显式内置立方复形角点唯一性公理——**任意两条共顶点的边至多同属于 1 个存活正方形**（对 $\mathbb{Z}^{2d}$ 的任意子复形天然恒成立，为 `1.4` 端点计数铺平道路）；
-  - 构造纯 $\mathbb{Q}$ 链/上链算子 $\partial_1, \partial_2, d_0, d_1$，证毕拓扑基本恒等式 $\partial_1 \circ \partial_2 = 0$ 与 $d_1 \circ d_0 = 0$；
-  - **精确有理高斯消元求秩 `ratMatrixRank`**（严禁使用平面欧拉示性数偷懒，防止高维空心立方体算出负 $\beta_1$）：严格按定义可计算给出 $\beta_0 = |V| - \operatorname{rank}_{\mathbb{Q}}(\partial_1)$ 与 $\beta_1 = \big(|E| - \operatorname{rank}_{\mathbb{Q}}(\partial_1)\big) - \operatorname{rank}_{\mathbb{Q}}(\partial_2)$。
-* **依赖**：`Core/PrimeVec`、`Core/SternBrocot`（同在 `Core/` 层，用于构造加乘双结构剪枝图）。
-* **验收**：在共享预算 $B=2$ 的 $(17, 7)$ 绕过 $(12, 5)$ 合数势垒算例及空心立方体测试集上，`#eval` 精确跑出正确的 $(\beta_0, \beta_1)$。
+#### 1.3 `Core/CubicalComplex.lean` ✅（职责：有限二维剪枝立方复形、精确整数/有理秩同调与双结构自动构图）
+* **已落地核心内容与超预期成果**：
+  - **无符号地狱的同向双路径正方形与 `IsValid` 桥接**：以同起点同终点双路径 `SquareCell (bot, right, left, top)` 表示 2-胞腔；采用**干净命题结构 `IsValid`（内置角点唯一性公理 `corner_unique`）+ 纯结构布尔检查器 `checkValid` + 一键桥接 `isValid_of_checkValid`**，自动导出四角点互异 `square_corners_distinct` 与四边互异 `square_edges_distinct`。
+  - **链/上链算子与精确 $\ell_2$ 伴随性**：基于零 `Quotient` 结构的 `CubicalPrim.sumRange` 构造 `d0, d1, d0Adj, boundary2` 与 $\ell_2$ 内积，证毕 $d_1 \circ d_0 = 0$（`d1_d0_eq_zero`）、$\partial_1 \circ \partial_2 = 0$（`boundary1_boundary2_eq_zero`）及精确伴随恒等式 `inner_d0_eq_inner_d0Adj` / `inner_d1_eq_inner_boundary2`。
+  - **双轨纯结构高斯消元与全维 $(\beta_0, \beta_1, \beta_2)$（超预期）**：同时实现通用 `ℚ` 消元 `ratMatrixRank`（证毕 `ratMatrixRank_le_length`）与**无除法纯整数行阶梯消元 `intMatrixRank`**（纯结构递归、零 `Nat.gcd`、100% 内核 `rfl` 可归约），精确计算 $\beta_0, \beta_1$ 并额外计算 **$\beta_2$**（在空心三维立方体 $\partial[0,1]^3 \cong S^2$ 上精确算出 `(1, 0, 1)`，彻底封堵欧拉公式偷懒漏洞）。
+  - **共享预算双结构自动构图器（超预期）**：实现通用构造器 `dualGraphComplex`（及内核友好版 `dualGraphComplexOfVerts`），自动过滤预算 $\le B$ 顶点、去重合并加性剪切边与素数乘边、并自动填充存活对易正方形。
+* **依赖**：`Core/HomogeneousKirchhoff`（同在 `Core/` 层）。
+* **验收**：✅ 5 组基准（实心正方形 `(1,0,0)`、穿孔正方形 `(1,1)`、空心三维立方体 `(1,0,1)`、`(8,3)` 势垒 5-环 `(1,1)`、`(12,5)` 势垒 2-方 1-桥复形 `(1,1,0)`）全部通过编译期 `decide` / `rfl` 核验；`#eval` 确认 `barrier12_5ComplexB2` 的 `edgeSquareCount = [1, 2, 1, 1, 1, 1, 0, 1]`（精准定位唯一未屏蔽加性剪切桥 `e₆`）。
 
-#### 1.4 `Core/CubicalBochner.lean`（职责：二维立方整数曲率与完整纯 $\mathbb{Q}$ Bochner SOS）
-* **核心内容**：
-  - 定义每条边的纯整数二维立方 Forman–Ricci 曲率 $\kappa_F^{(2)}(e) = 4 - k_a - k_b + 2s(e) \in \mathbb{Z}$（其中 $k_a, k_b$ 为端点度数，$s(e)$ 为包含 $e$ 的存活正方形个数）；
-  - **完整两项式非负 Bochner 二次型**（含未屏蔽共顶点邻边对；依托 `IsValid` 的“共顶点边对至多共 1 个正方形”条件，确保端点 $a$ 处未屏蔽邻边数严格为 $k_a - 1 - s(e)$，配方法无死角）：
-    $$\langle B_1 \omega, \omega \rangle \;\coloneqq\; \sum_{Q \in \square} \Big((\omega_{e_1} - \omega_{e_3})^2 + (\omega_{e_2} - \omega_{e_4})^2\Big) \;+\; \sum_{\{e, e'\} \in \mathrm{Unshielded}} \big(\omega_e + \sigma(v,e)\sigma(v,e')\,\omega_{e'}\big)^2 \;\ge\; 0;$$
-  - 证毕离散 Hodge–Bochner 精确平方和恒等式：
-    $$\|d_0^\top \omega\|^2 + \|d_1 \omega\|^2 \;=\; \langle B_1 \omega, \omega \rangle + \sum_{e \in E} \kappa_F^{(2)}(e)\,\omega_e^2;$$
-  - 一剑封喉导出同调消失刚性定理 `harmonic1_eq_zero_of_forman_pos`（若处处 $\kappa_F^{(2)}(e) > 0$，则一切调和 1-上链 $\omega \equiv 0$，即 $H^1 = 0$）。
+#### 1.4 `Core/CubicalBochner.lean` ✅（职责：二维立方整数曲率、完整纯 $\mathbb{Q}$ Bochner SOS 与刺穿瓶颈钉死定理）
+* **已落地核心内容与超预期成果**：
+  - **纯整数 Forman–Ricci 曲率与两项式非负 Bochner 二次型**：定义 $\kappa_F^{(2)}(e) = 4 - k_{\mathrm{src}} - k_{\mathrm{dst}} + 2s(e) \in \mathbb{Z}$；基于结构化 `anyUpTo` 定义无 $1/2$ 分母的纯平方和二次型 `bochnerForm = parallelSquareEnergy + unshieldedCornerEnergy` 并证毕 `bochnerForm_nonneg`。
+  - **纯 $\mathbb{Q}$ 离散 Hodge–Bochner 精确 SOS 恒等式 `cubical_bochner_sos`**：通过四元指示器 Fubini 交换、正方形边界顶点-边分类 `square_vertex_edge_classify` 与端点未屏蔽邻边计数引理 `sum_unshielded_neighbors_eq`，零实数证毕：
+    $$\|d_0^\top \omega\|_0^2 + \|d_1 \omega\|_2^2 \;=\; \langle B_1 \omega, \omega \rangle + \sum_{e < |E|} \kappa_F^{(2)}(e)\,\omega_e^2.$$
+  - **双重曲率–上同调刚性定理（超预期）**：
+    1. **正曲率同调消失定理 `harmonic1_eq_zero_of_forman_pos`**：若处处 $\kappa_F^{(2)}(e) > 0$，则一切调和 1-上链 $\omega \equiv 0$（$H^1 = 0$，零实特征值）；
+    2. **无条件算术刺穿瓶颈钉死定理 `exists_nonpos_curv_of_harmonic1_ne_zero`**（超预期）：无需任何全局曲率假设，任何非零调和 1-上链的支撑集内必存在至少一条边满足 $\kappa_F^{(2)}(e) \le 0$！
 * **依赖**：`Core/CubicalComplex`。
-* **验收**：零 `Real` 证毕正曲率同调消失定理；`#eval` 验证无限平坦格内点 $\kappa_F^{(2)} = 0$、实心超方体 $\kappa_F^{(2)} = +2$、刺穿环瓶颈 $\kappa_F^{(2)} \le 0$。
+* **验收**：✅ 5 组编译期曲率校准全部通过（实心正方形与空心三维立方体处处 `+2`、$3\times 3$ 平坦格严格内边 `0`、穿孔正方形处处 `0`、`barrier12_5ComplexB2` 曲率谱 `[1, 2, 1, 1, 0, 0, -2, 1]`——唯一未屏蔽的加性剪切桥 `(2,5)→(7,5)` 精确呈现严格负曲率 **`-2`**）；`#eval` 在非平凡有理上链 $\omega(e)=(e+1)/3$ 上核验 SOS 左右两端精确咬合 **`(203 / 3, 203 / 3)`**。
 
 ---
 
@@ -135,6 +136,8 @@
 ## 三、 收尾集成与纯净性审计（Final Integration）
 
 - [x] Stage 0（`DiscreteCR`、`CayleyHolomorphicGate`、`CocycleCurvature`）全量编译通过并通过 `#eval` 冒烟验证；
+- [x] Stage 1（`SternBrocot`、`HomogeneousKirchhoff`、`CubicalComplex`、`CubicalBochner`）全量编译通过并通过 `#eval` 冒烟验证；
+- [ ] Stage 2（`BipartiteNet`、`OpenSchurHolant`、`BarrierBreakCert`）全量编译通过并正面击穿第 4 道 No-Go 屏障；
 - [ ] 在根入口 `ConstructiveContinuum.lean` 中新增导出上述 10 个核心模块（含新顶层层 `Holant`）；
 - [ ] 在 `ConstructiveContinuum/Compute/AxiomAudit.lean` 与 `EvalBench.lean` 中补充 Stage 0–2 关键可计算算子的零 `noncomputable` / 零 `Real` 守护见证与 `#eval` 基准抽检；
 - [ ] 执行全库 `lake build` 确保 `0 error, 0 warning`。
@@ -148,12 +151,12 @@ Stage 0 [Valuation/ — L3] ✅
   0.1 DiscreteCR.lean ✅ ────┬──▶ 0.2 CayleyHolomorphicGate.lean ✅  [#eval 验正定偏离 & σ=1/2 锁]
                              └──▶ 0.3 CocycleCurvature.lean ✅       [#eval 验 bdLog=0 & γ 严格正反常]
 
-Stage 1 [Core/ — L1] (下一步)
-  1.1 SternBrocot.lean ─────────▶ 1.2 HomogeneousKirchhoff.lean   [证极分解双射 & |u-1|≥1/(B+1)]
+Stage 1 [Core/ — L1] ✅
+  1.1 SternBrocot.lean ✅ ──────▶ 1.2 HomogeneousKirchhoff.lean ✅   [证极分解、紧致界 & 离散高斯律]
         │
         ▼
-  1.3 CubicalComplex.lean ──────▶ 1.4 CubicalBochner.lean         [证 κ>0⇒H¹=0 & #eval (17,7) β₁=1]
+  1.3 CubicalComplex.lean ✅ ───▶ 1.4 CubicalBochner.lean ✅         [证 κ>0⇒H¹=0、瓶颈钉死 & (12,5) κ=-2]
 
-Stage 2 [Holant/ — L6]
+Stage 2 [Holant/ — L6] (下一步)
   2.1 BipartiteNet.lean ────────▶ 2.2 OpenSchurHolant.lean ─────▶ 2.3 BarrierBreakCert.lean [⚡ 破第4道屏障]
 ```
