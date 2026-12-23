@@ -12,6 +12,7 @@ public import ConstructiveContinuum.Core.SharedBudget
 public import ConstructiveContinuum.Core.SternBrocot
 public import ConstructiveContinuum.Core.HomogeneousKirchhoff
 public import ConstructiveContinuum.Core.CubicalComplex
+public import ConstructiveContinuum.Core.CubicalBochner
 
 -- Layer 2
 public import ConstructiveContinuum.Torus.SymplecticJ
