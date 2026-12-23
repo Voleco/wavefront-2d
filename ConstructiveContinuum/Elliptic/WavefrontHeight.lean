@@ -818,7 +818,7 @@ theorem regulator_curve37a1_one_one :
   have hbase2 : (WeierstrassModel.Point.affine 2 (-3)).xHeightBaseNat = 2 := by decide
   have hdE1 : Valuation.dEVec 1 = Valuation.ofPosNat 2 := by
     unfold Valuation.dEVec
-    simp [Valuation.ofPosNat_one, one_nsmul]
+    simp [one_nsmul]
   have hdlog2 : Valuation.dLog 1 (Valuation.ofPosNat 2) = 1 := by
     rw [← hdE1]
     exact Valuation.dLog_dEVec Nat.one_pos

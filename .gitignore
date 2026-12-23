@@ -56,3 +56,7 @@ temp/
 
 # 探索性的python脚本
 scripts/explore/
+
+
+# 生成的视频
+visuals/media

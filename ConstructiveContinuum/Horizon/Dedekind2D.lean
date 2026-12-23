@@ -384,8 +384,8 @@ theorem exists_primeVec_toRat_eq {q : ℚ} (hq : 0 < q) :
     exact mul_pos hq hden_q
   have hnum_int : 0 < q.num := by exact_mod_cast hnum_q
   have hnum_nat : 0 < q.num.natAbs := by omega
-  refine ⟨ofPosRatParts q.num.natAbs q.den, ?_⟩
-  rw [toRat_ofPosRatParts hnum_nat hden_pos]
+  refine ⟨PrimeVec.ofPosRatParts q.num.natAbs q.den, ?_⟩
+  rw [PrimeVec.toRat_ofPosRatParts hnum_nat hden_pos]
   have hcast : ((q.num.natAbs : ℕ) : ℚ) = (q.num : ℚ) := by
     have hz : (q.num.natAbs : ℤ) = q.num := by omega
     rw [← Int.cast_natCast, hz]

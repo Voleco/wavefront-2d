@@ -9,6 +9,10 @@ module
 public import ConstructiveContinuum.Core.PrimeVec
 public import ConstructiveContinuum.Core.WordMetric
 public import ConstructiveContinuum.Core.SharedBudget
+public import ConstructiveContinuum.Core.SternBrocot
+public import ConstructiveContinuum.Core.HomogeneousKirchhoff
+public import ConstructiveContinuum.Core.CubicalComplex
+public import ConstructiveContinuum.Core.CubicalBochner
 
 -- Layer 2
 public import ConstructiveContinuum.Torus.SymplecticJ
@@ -26,7 +30,9 @@ public import ConstructiveContinuum.Valuation.PreLimitField
 public import ConstructiveContinuum.Valuation.HarmonicCocycle
 public import ConstructiveContinuum.Valuation.JustIntonationOctave
 public import ConstructiveContinuum.Valuation.CocycleLattice
-
+public import ConstructiveContinuum.Valuation.DiscreteCR
+public import ConstructiveContinuum.Valuation.CayleyHolomorphicGate
+public import ConstructiveContinuum.Valuation.CocycleCurvature
 
 
 -- Layer Expr
@@ -36,6 +42,11 @@ public import ConstructiveContinuum.Expr.LaurentOrbit
 public import ConstructiveContinuum.Expr.WavefrontFingerprints
 public import ConstructiveContinuum.Expr.DiffElimination
 public import ConstructiveContinuum.Expr.VerifiedTelescoper
+
+-- Layer Holant
+public import ConstructiveContinuum.Holant.BipartiteNet
+public import ConstructiveContinuum.Holant.OpenSchurHolant
+public import ConstructiveContinuum.Holant.BarrierBreakCert
 
 -- Layer 4
 public import ConstructiveContinuum.Horizon.Dedekind2D
