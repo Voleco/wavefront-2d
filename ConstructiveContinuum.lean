@@ -43,6 +43,9 @@ public import ConstructiveContinuum.Expr.WavefrontFingerprints
 public import ConstructiveContinuum.Expr.DiffElimination
 public import ConstructiveContinuum.Expr.VerifiedTelescoper
 
+-- Layer Holant
+public import ConstructiveContinuum.Holant.BipartiteNet
+
 -- Layer 4
 public import ConstructiveContinuum.Horizon.Dedekind2D
 public import ConstructiveContinuum.Horizon.TelescopingKernel
