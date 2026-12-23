@@ -26,7 +26,9 @@ public import ConstructiveContinuum.Valuation.PreLimitField
 public import ConstructiveContinuum.Valuation.HarmonicCocycle
 public import ConstructiveContinuum.Valuation.JustIntonationOctave
 public import ConstructiveContinuum.Valuation.CocycleLattice
-
+public import ConstructiveContinuum.Valuation.DiscreteCR
+public import ConstructiveContinuum.Valuation.CayleyHolomorphicGate
+public import ConstructiveContinuum.Valuation.CocycleCurvature
 
 
 -- Layer Expr

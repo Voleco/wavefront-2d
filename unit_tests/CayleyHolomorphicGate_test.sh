@@ -1,4 +1,4 @@
-
+lake build ConstructiveContinuum.Valuation.CayleyHolomorphicGate
 #  #eval 冒烟检验：临界线 σ=1/2 模方恒为 1，偏离临界线严格正负偏离，网格波 ∂̄ = (0, 0)
 lake env lean --stdin << 'EOF'
 import ConstructiveContinuum.Valuation.CayleyHolomorphicGate

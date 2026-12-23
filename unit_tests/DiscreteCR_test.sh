@@ -1,3 +1,4 @@
+lake build ConstructiveContinuum.Valuation.DiscreteCR
 lake env lean --stdin << 'EOF'
 import ConstructiveContinuum.Valuation.DiscreteCR
 
