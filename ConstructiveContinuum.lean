@@ -10,6 +10,7 @@ public import ConstructiveContinuum.Core.PrimeVec
 public import ConstructiveContinuum.Core.WordMetric
 public import ConstructiveContinuum.Core.SharedBudget
 public import ConstructiveContinuum.Core.SternBrocot
+public import ConstructiveContinuum.Core.HomogeneousKirchhoff
 
 -- Layer 2
 public import ConstructiveContinuum.Torus.SymplecticJ

@@ -1,3 +1,4 @@
+lake build ConstructiveContinuum.Valuation.CocycleCurvature
 # #eval 冒烟验证：B=2,3 上 bdLog 零缺陷 vs trapHPotential 残差与 cocycleCurvature 逐点精确相等
 lake env lean --stdin << 'EOF'
 import ConstructiveContinuum.Valuation.CocycleCurvature
