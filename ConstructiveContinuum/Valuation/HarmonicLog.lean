@@ -5,7 +5,7 @@ Authors: Jingwei Chen
 -/
 module
 
-public import ConstructiveContinuum.Core.WordMetric
+public import ConstructiveContinuum.Core.SternBrocot
 public import ConstructiveContinuum.Valuation.TwinConstants
 public import Mathlib.Algebra.GroupWithZero.Basic
 import Mathlib.Algebra.BigOperators.Ring.Finset
@@ -20,10 +20,9 @@ File path: `ConstructiveContinuum/Valuation/HarmonicLog.lean`
 
 This file establishes the arithmetic and geometric base of Section 5.1 of the manuscript:
 1. **Constructive Interval Sums (`intervalSum`)**: Choice-free finite summation and splitting.
-2. **Multiplicative Evaluation (`PrimeVec.toRat`)**: Homomorphism `(PrimeVec, +) → ℚ_{>0}`.
-3. **Constructive Factorization (`ofPosNat`, `dEVec`)**: `minFac`-driven integer factorization
-   and `(dEVec B).toRat = dE B`.
-4. **Hyperbolic Shoelace Logarithm (`wtLog`)**: Equivalence between hyperbolic Shoelace area
+2. **Multiplicative Evaluation (`PrimeVec.toRat`) & Factorization (`ofPosNat`)**: Re-exported
+   from `Core/SternBrocot.lean`, extended here with `dEVec` (`(dEVec B).toRat = dE B`).
+3. **Hyperbolic Shoelace Logarithm (`wtLog`)**: Equivalence between hyperbolic Shoelace area
    and the trapezoidal harmonic sum (Equation 10), extended `ℤ`-linearly to `PrimeVec`.
 -/
 
@@ -170,359 +169,45 @@ theorem intervalSum_mul_block {a c : ℕ} (hac : a ≤ c) (p : ℕ) (f : ℕ →
     rw [← Nat.add_assoc, ← intervalSum_add_adjacent h1 h2,
         intervalSum_succ_right (by omega), ih (by omega)]
 
-end Valuation
+/-! ### 2. Re-exported Factorization Aliases & `dEVec` -/
 
-/-! ### 2. Multiplicative Evaluation Homomorphism on `PrimeVec` -/
+/-- Transparent alias to `PrimeVec.ofPosNat` in `Core/SternBrocot.lean`. -/
+abbrev ofPosNat : ℕ → PrimeVec := PrimeVec.ofPosNat
 
-namespace PrimeVec
-
-/-- Choice-free `prod_subset` on `Finset Primes`. -/
-theorem prod_primes_subset {M : Type*} [CommMonoid M] {s₁ s₂ : Finset Primes}
-    (h : s₁ ⊆ s₂) (f : Primes → M) (hf : ∀ p ∈ s₂, p ∉ s₁ → f p = 1) :
-    s₁.prod f = s₂.prod f := by
-  have hfilter : s₂.filter (fun p => p ∈ s₁) = s₁ := by
-    ext p
-    simp only [Finset.mem_filter, and_iff_right_iff_imp]
-    exact fun hp => h hp
-  rw [← hfilter]
-  clear h hfilter
-  revert hf
-  refine Finset.induction_on s₂ (by simp) ?_
-  intro a t ha ih hf
-  have hft : ∀ p ∈ t, p ∉ s₁ → f p = 1 := fun p hpt hpnot =>
-    hf p (Finset.mem_insert_of_mem hpt) hpnot
-  rw [Finset.filter_insert, Finset.prod_insert ha]
-  change (if a ∈ s₁ then insert a (t.filter fun p => p ∈ s₁)
-    else t.filter fun p => p ∈ s₁).prod f = f a * t.prod f
-  split
-  · next has₁ =>
-    have ha_not : a ∉ t.filter (fun p => p ∈ s₁) := fun hmem =>
-      ha (Finset.mem_filter.mp hmem).1
-    rw [Finset.prod_insert ha_not]
-    change f a * (t.filter fun p => p ∈ s₁).prod f = f a * t.prod f
-    rw [ih hft]
-  · next has₁ =>
-    rw [hf a (Finset.mem_insert_self a t) has₁, one_mul, ih hft]
-
-theorem toRat_eq_prod_of_subset (v : PrimeVec) (S : Finset Primes) (hS : v.support ⊆ S) :
-    v.toRat = S.prod (fun p => (p.val : ℚ) ^ (v p)) := by
-  apply prod_primes_subset hS
-  intro p _ hpnot
-  rw [not_mem_support.mp hpnot, zpow_zero]
-
-theorem rat_zpow_pos {a : ℚ} (ha : 0 < a) (z : ℤ) : 0 < a ^ z := by
-  cases z with
-  | ofNat n =>
-    change 0 < a ^ n
-    positivity
-  | negSucc n =>
-    rw [zpow_negSucc]
-    exact inv_pos.mpr (pow_pos ha (n + 1))
-
-/-- Every `PrimeVec` evaluates to a strictly positive rational in `ℚ_{>0}`. -/
-theorem toRat_pos (v : PrimeVec) : 0 < v.toRat := by
-  unfold toRat
-  refine Finset.induction_on v.support (by simp) ?_
-  intro a t ha ih
-  rw [Finset.prod_insert ha]
-  have hap : (0 : ℚ) < (a.val : ℚ) := Nat.cast_pos.mpr a.prop.pos
-  exact mul_pos (rat_zpow_pos hap (v a)) ih
-
-theorem toRat_ne_zero (v : PrimeVec) : v.toRat ≠ 0 :=
-  ne_of_gt (toRat_pos v)
-
-/-- Multiplicative homomorphism property: `(v + w).toRat = v.toRat * w.toRat`. -/
-theorem toRat_add (v w : PrimeVec) : (v + w).toRat = v.toRat * w.toRat := by
-  let S := v.support ∪ w.support
-  have hvS : v.support ⊆ S := Finset.subset_union_left
-  have hwS : w.support ⊆ S := Finset.subset_union_right
-  have hvwS : (v + w).support ⊆ S := fun p hp => (Finset.mem_filter.mp hp).1
-  rw [toRat_eq_prod_of_subset (v + w) S hvwS,
-      toRat_eq_prod_of_subset v S hvS,
-      toRat_eq_prod_of_subset w S hwS,
-      ← Finset.prod_mul_distrib]
-  apply Finset.prod_congr rfl
-  intro p _
-  have hp0 : (p.val : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.ne_of_gt p.prop.pos)
-  rw [add_apply]
-  exact zpow_add₀ hp0 (v p) (w p)
-
-theorem toRat_neg (v : PrimeVec) : (-v).toRat = (v.toRat)⁻¹ := by
-  have hmul : v.toRat * (-v).toRat = 1 := by
-    rw [← toRat_add, add_neg_cancel, toRat_zero]
-  have hv0 : v.toRat ≠ 0 := toRat_ne_zero v
-  calc
-    (-v).toRat = 1 * (-v).toRat := (one_mul _).symm
-    _ = ((v.toRat)⁻¹ * v.toRat) * (-v).toRat := by rw [inv_mul_cancel₀ hv0]
-    _ = (v.toRat)⁻¹ * (v.toRat * (-v).toRat) := mul_assoc _ _ _
-    _ = (v.toRat)⁻¹ * 1 := by rw [hmul]
-    _ = (v.toRat)⁻¹ := mul_one _
-
-theorem toRat_sub (v w : PrimeVec) : (v - w).toRat = v.toRat / w.toRat := by
-  rw [sub_eq_add_neg, toRat_add, toRat_neg, div_eq_mul_inv]
-
-theorem toRat_nsmul (n : ℕ) (v : PrimeVec) : (n • v).toRat = v.toRat ^ n := by
-  induction n with
-  | zero =>
-    rw [zero_nsmul, toRat_zero, pow_zero]
-  | succ m ih =>
-    rw [succ_nsmul, toRat_add, ih, pow_succ]
-
-theorem negSucc_zsmul (n : ℕ) (v : PrimeVec) :
-    (Int.negSucc n) • v = -((n + 1) • v) :=
-  SubNegMonoid.zsmul_neg' n v
-
-theorem toRat_zsmul (z : ℤ) (v : PrimeVec) : (z • v).toRat = v.toRat ^ z := by
-  cases z with
-  | ofNat n =>
-    change (n • v).toRat = v.toRat ^ (n : ℤ)
-    rw [toRat_nsmul, zpow_natCast]
-  | negSucc n =>
-    rw [negSucc_zsmul, toRat_neg, toRat_nsmul, zpow_negSucc]
-
-/-- Word length is strictly additive for vectors with non-negative exponents. -/
-theorem wordLen_add_of_nonneg {v w : PrimeVec}
-    (hv : ∀ p, 0 ≤ v p) (hw : ∀ p, 0 ≤ w p) :
-    wordLen (v + w) = wordLen v + wordLen w := by
-  have hcanc : cancelFactor v w = 0 := by
-    unfold cancelFactor
-    apply sum_primes_eq_zero_iff.mpr
-    intro p _
-    have hvp := hv p
-    have hwp := hw p
-    unfold intCancel
-    split <;> omega
-  have heq := wordLen_add_add_two_mul_cancelFactor v w
-  rw [hcanc] at heq
-  omega
-
-/-- Natural-number evaluation of non-negative exponents `∏_{p ∈ S} p^(f p) ∈ ℕ`. -/
-theorem dvd_prod_pow_primes {S : Finset Primes} {f : Primes → ℕ} {q : Primes}
-    (hdvd : q.val ∣ S.prod (fun p => p.val ^ (f p))) :
-    ∃ p ∈ S, p = q ∧ 0 < f p := by
-  revert hdvd
-  refine Finset.induction_on S ?_ ?_
-  · intro h
-    exfalso
-    have hle := Nat.le_of_dvd Nat.one_pos h
-    have hq2 := q.prop.two_le
-    omega
-  · intro a t ha ih hdvd
-    rw [Finset.prod_insert ha] at hdvd
-    rcases q.prop.dvd_mul.mp hdvd with hda | hdt
-    · rcases Nat.eq_zero_or_pos (f a) with h0 | hpos
-      · rw [h0, pow_zero] at hda
-        exfalso
-        have hle := Nat.le_of_dvd Nat.one_pos hda
-        have hq2 := q.prop.two_le
-        omega
-      · have hqa : q.val ∣ a.val := q.prop.dvd_of_dvd_pow hda
-        rcases a.prop.eq_one_or_self_of_dvd q.val hqa with h1 | heq
-        · exfalso
-          have hq2 := q.prop.two_le
-          omega
-        · refine ⟨a, Finset.mem_insert_self a t, ?_, hpos⟩
-          ext
-          exact heq.symm
-    · obtain ⟨p, hpt, hpq, hfp⟩ := ih hdt
-      exact ⟨p, Finset.mem_insert_of_mem hpt, hpq, hfp⟩
-
-/-- Kernel triviality of `toRat` (Uniqueness in Fundamental Theorem of Arithmetic):
-`v.toRat = 1` implies `v = 0`. -/
-theorem eq_zero_of_toRat_eq_one {v : PrimeVec} (h : v.toRat = 1) : v = 0 := by
-  let S := v.support
-  let fPos : Primes → ℕ := fun p => (max (v p) 0).toNat
-  let fNeg : Primes → ℕ := fun p => (max (-(v p)) 0).toNat
-  have hexp : ∀ p : Primes, (p.val : ℚ) ^ (v p) * (p.val : ℚ) ^ (fNeg p) =
-      (p.val : ℚ) ^ (fPos p) := fun p => by
-    have hp0 : (p.val : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.ne_of_gt p.prop.pos)
-    rw [← zpow_natCast (p.val : ℚ) (fNeg p), ← zpow_natCast (p.val : ℚ) (fPos p),
-        ← zpow_add₀ hp0]
-    congr 1
-    dsimp only [fPos, fNeg]
-    omega
-  have hprod_q : (S.prod fun p => (p.val : ℚ) ^ (fNeg p)) =
-      (S.prod fun p => (p.val : ℚ) ^ (fPos p)) := by
-    calc
-      (S.prod fun p => (p.val : ℚ) ^ (fNeg p))
-        = 1 * (S.prod fun p => (p.val : ℚ) ^ (fNeg p)) := (one_mul _).symm
-      _ = v.toRat * (S.prod fun p => (p.val : ℚ) ^ (fNeg p)) := by rw [h]
-      _ = (S.prod fun p => (p.val : ℚ) ^ (v p)) *
-            (S.prod fun p => (p.val : ℚ) ^ (fNeg p)) := by rfl
-      _ = S.prod (fun p => (p.val : ℚ) ^ (v p) * (p.val : ℚ) ^ (fNeg p)) :=
-            Finset.prod_mul_distrib.symm
-      _ = S.prod (fun p => (p.val : ℚ) ^ (fPos p)) := by
-            apply Finset.prod_congr rfl
-            intro p _
-            exact hexp p
-  have hprod_nat : S.prod (fun p => p.val ^ (fNeg p)) =
-      S.prod (fun p => p.val ^ (fPos p)) := by
-    exact_mod_cast hprod_q
-  ext q
-  change v q = 0
-  by_cases hqS : q ∈ S
-  · by_contra hne
-    by_cases hpos : 0 < v q
-    · have hfpos : 0 < fPos q := by dsimp only [fPos]; omega
-      have hdvd_rhs : q.val ∣ S.prod (fun p => p.val ^ (fPos p)) := by
-        have hpow : q.val ∣ q.val ^ (fPos q) := dvd_pow_self q.val (by omega)
-        exact dvd_trans hpow (Finset.dvd_prod_of_mem (fun p => p.val ^ (fPos p)) hqS)
-      rw [← hprod_nat] at hdvd_rhs
-      obtain ⟨p, _, rfl, hfneg⟩ := dvd_prod_pow_primes hdvd_rhs
-      dsimp only [fNeg] at hfneg
-      omega
-    · have hneg : v q < 0 := by omega
-      have hfneg : 0 < fNeg q := by dsimp only [fNeg]; omega
-      have hdvd_lhs : q.val ∣ S.prod (fun p => p.val ^ (fNeg p)) := by
-        have hpow : q.val ∣ q.val ^ (fNeg q) := dvd_pow_self q.val (by omega)
-        exact dvd_trans hpow (Finset.dvd_prod_of_mem (fun p => p.val ^ (fNeg p)) hqS)
-      rw [hprod_nat] at hdvd_lhs
-      obtain ⟨p, _, rfl, hfpos⟩ := dvd_prod_pow_primes hdvd_lhs
-      dsimp only [fPos] at hfpos
-      omega
-  · exact not_mem_support.mp hqS
-
-/-- **Exact Injectivity of `toRat`**: `PrimeVec` embeds injectively into `ℚ_{>0}`. -/
-theorem toRat_injective : Function.Injective toRat := by
-  intro v w hvw
-  have hsub : (v - w).toRat = 1 := by
-    rw [toRat_sub, hvw, div_self (toRat_ne_zero w)]
-  have h0 : v - w = 0 := eq_zero_of_toRat_eq_one hsub
-  ext p
-  have hp : (v - w) p = 0 := by rw [h0]; rfl
-  rw [sub_apply] at hp
-  omega
-
-end PrimeVec
-
-namespace Valuation
-
-/-! ### 3. Constructive Integer Factorization `ofPosNat` and `dEVec` -/
-
-/-- Constructively factor any positive natural number `n` into its exact `PrimeVec` via `minFac`
-(`0` and `1` map to `0 : PrimeVec`). 100% computable and choice-free. -/
-def ofPosNat (n : ℕ) : PrimeVec :=
-  if h : 2 ≤ n then
-    have hp : Nat.Prime n.minFac := Nat.minFac_prime (by omega)
-    have hlt : n / n.minFac < n := Nat.div_lt_self (by omega) hp.one_lt
-    PrimeVec.single ⟨n.minFac, hp⟩ 1 + ofPosNat (n / n.minFac)
-  else
-    0
-termination_by n
-decreasing_by exact hlt
-
-theorem ofPosNat_eq_zero_of_le_one {n : ℕ} (hn : n ≤ 1) : ofPosNat n = 0 := by
-  rw [ofPosNat]
-  split
-  · exfalso
-    omega
-  · rfl
+theorem ofPosNat_eq_zero_of_le_one {n : ℕ} (hn : n ≤ 1) : ofPosNat n = 0 :=
+  PrimeVec.ofPosNat_eq_zero_of_le_one hn
 
 @[simp]
-theorem ofPosNat_one : ofPosNat 1 = 0 :=
-  ofPosNat_eq_zero_of_le_one (Nat.le_refl 1)
+theorem ofPosNat_one : ofPosNat 1 = 0 := PrimeVec.ofPosNat_one
 
 theorem ofPosNat_step {n : ℕ} (hn : 2 ≤ n) :
     ofPosNat n =
       PrimeVec.single ⟨n.minFac, Nat.minFac_prime (by omega)⟩ 1 +
-        ofPosNat (n / n.minFac) := by
-  rw [ofPosNat]
-  split
-  · rfl
-  · exfalso
-    omega
+        ofPosNat (n / n.minFac) :=
+  PrimeVec.ofPosNat_step hn
 
-theorem ofPosNat_prime (p : Primes) : ofPosNat p.val = PrimeVec.single p 1 := by
-  have hp2 : 2 ≤ p.val := p.prop.two_le
-  rw [ofPosNat_step hp2]
-  have hmf : p.val.minFac = p.val := p.prop.minFac_eq
-  have hdiv : p.val / p.val.minFac = 1 := by
-    rw [hmf, Nat.div_self p.prop.pos]
-  have hp_eq : (⟨p.val.minFac, Nat.minFac_prime (by omega)⟩ : Primes) = p := by
-    ext
-    exact hmf
-  rw [hp_eq, hdiv, ofPosNat_one, add_zero]
+theorem ofPosNat_prime (p : Primes) : ofPosNat p.val = PrimeVec.single p 1 :=
+  PrimeVec.ofPosNat_prime p
 
-theorem ofPosNat_nonneg (n : ℕ) (p : Primes) : 0 ≤ ofPosNat n p := by
-  induction n using Nat.strongRecOn with
-  | ind n ih =>
-    by_cases hn : 2 ≤ n
-    · have hp : Nat.Prime n.minFac := Nat.minFac_prime (by omega)
-      have hlt : n / n.minFac < n := Nat.div_lt_self (by omega) hp.one_lt
-      rw [ofPosNat_step hn, PrimeVec.add_apply, PrimeVec.single_apply]
-      have ihm := ih (n / n.minFac) hlt
-      split <;> omega
-    · rw [ofPosNat_eq_zero_of_le_one (by omega), PrimeVec.zero_apply]
+theorem ofPosNat_nonneg (n : ℕ) (p : Primes) : 0 ≤ ofPosNat n p :=
+  PrimeVec.ofPosNat_nonneg n p
 
 theorem wordLen_ofPosNat_step {n : ℕ} (hn : 2 ≤ n) :
-    PrimeVec.wordLen (ofPosNat n) = 1 + PrimeVec.wordLen (ofPosNat (n / n.minFac)) := by
-  rw [ofPosNat_step hn]
-  have hsingle_nonneg : ∀ q : Primes,
-      0 ≤ PrimeVec.single ⟨n.minFac, Nat.minFac_prime (by omega)⟩ 1 q := by
-    intro q
-    rw [PrimeVec.single_apply]
-    split <;> omega
-  rw [PrimeVec.wordLen_add_of_nonneg hsingle_nonneg (ofPosNat_nonneg _),
-      PrimeVec.wordLen_single]
-  rfl
+    PrimeVec.wordLen (ofPosNat n) = 1 + PrimeVec.wordLen (ofPosNat (n / n.minFac)) :=
+  PrimeVec.wordLen_ofPosNat_step hn
 
-/-- Elementary word-length bound: `L(n) < n` for every positive integer `n ≥ 1`. -/
-theorem wordLen_ofPosNat_lt {n : ℕ} (hn : 0 < n) : PrimeVec.wordLen (ofPosNat n) < n := by
-  induction n using Nat.strongRecOn with
-  | ind n ih =>
-    by_cases h2 : 2 ≤ n
-    · have hp : Nat.Prime n.minFac := Nat.minFac_prime (by omega)
-      have hp2 : 2 ≤ n.minFac := hp.two_le
-      have hdvd : n.minFac ∣ n := Nat.minFac_dvd n
-      have hmul : n.minFac * (n / n.minFac) = n := Nat.mul_div_cancel' hdvd
-      have hq_lt : n / n.minFac < n := Nat.div_lt_self hn hp.one_lt
-      have hq_pos : 0 < n / n.minFac := by
-        rcases Nat.eq_zero_or_pos (n / n.minFac) with h0 | hpos
-        · rw [h0, Nat.mul_zero] at hmul
-          omega
-        · exact hpos
-      have ihq := ih (n / n.minFac) hq_lt hq_pos
-      rw [wordLen_ofPosNat_step h2]
-      have h2q : 2 * (n / n.minFac) ≤ n := by
-        calc
-          2 * (n / n.minFac) ≤ n.minFac * (n / n.minFac) := Nat.mul_le_mul_right _ hp2
-          _ = n := hmul
-      omega
-    · have hn1 : n = 1 := by omega
-      subst hn1
-      rw [ofPosNat_one, PrimeVec.wordLen_zero]
-      omega
+theorem wordLen_ofPosNat_lt {n : ℕ} (hn : 0 < n) : PrimeVec.wordLen (ofPosNat n) < n :=
+  PrimeVec.wordLen_ofPosNat_lt hn
 
-/-- Exact evaluation of `ofPosNat n` back to `(n : ℚ)` for `n > 0`. -/
-theorem toRat_ofPosNat {n : ℕ} (hn : 0 < n) : (ofPosNat n).toRat = (n : ℚ) := by
-  induction n using Nat.strongRecOn with
-  | ind n ih =>
-    by_cases h2 : 2 ≤ n
-    · have hp : Nat.Prime n.minFac := Nat.minFac_prime (by omega)
-      have hdvd : n.minFac ∣ n := Nat.minFac_dvd n
-      have hmul : n.minFac * (n / n.minFac) = n := Nat.mul_div_cancel' hdvd
-      have hq_lt : n / n.minFac < n := Nat.div_lt_self hn hp.one_lt
-      have hq_pos : 0 < n / n.minFac := by
-        rcases Nat.eq_zero_or_pos (n / n.minFac) with h0 | hpos
-        · rw [h0, Nat.mul_zero] at hmul
-          omega
-        · exact hpos
-      rw [ofPosNat_step h2, PrimeVec.toRat_add, PrimeVec.toRat_single, zpow_one,
-          ih (n / n.minFac) hq_lt hq_pos]
-      change (n.minFac : ℚ) * ((n / n.minFac : ℕ) : ℚ) = (n : ℚ)
-      exact_mod_cast hmul
-    · have hn1 : n = 1 := by omega
-      subst hn1
-      simp [ofPosNat_one]
+theorem toRat_ofPosNat {n : ℕ} (hn : 0 < n) : (ofPosNat n).toRat = (n : ℚ) :=
+  PrimeVec.toRat_ofPosNat hn
 
-/-- Constructive factorization of positive rational `num / den` (`num, den > 0`) in `PrimeVec`. -/
-def ofPosRatParts (num den : ℕ) : PrimeVec :=
-  ofPosNat num - ofPosNat den
+/-- Transparent alias to `PrimeVec.ofPosRatParts` in `Core/SternBrocot.lean`. -/
+abbrev ofPosRatParts : ℕ → ℕ → PrimeVec := PrimeVec.ofPosRatParts
 
 theorem toRat_ofPosRatParts {num den : ℕ} (hnum : 0 < num) (hden : 0 < den) :
-    (ofPosRatParts num den).toRat = (num : ℚ) / (den : ℚ) := by
-  unfold ofPosRatParts
-  rw [PrimeVec.toRat_sub, toRat_ofPosNat hnum, toRat_ofPosNat hden]
+    (ofPosRatParts num den).toRat = (num : ℚ) / (den : ℚ) :=
+  PrimeVec.toRat_ofPosRatParts hnum hden
 
 /-- Exact `PrimeVec` representation of the Rational Euler Base `dE B = ((B + 1) / B) ^ B`. -/
 def dEVec (B : ℕ) : PrimeVec :=
@@ -542,39 +227,23 @@ theorem toRat_dEVec (B : ℕ) : (dEVec B).toRat = dE B := by
     push_cast
     rfl
 
-/-- Multiplicative additivity of `ofPosNat`: `ofPosNat (m * n) = ofPosNat m + ofPosNat n`. -/
 theorem ofPosNat_mul {m n : ℕ} (hm : 0 < m) (hn : 0 < n) :
-    ofPosNat (m * n) = ofPosNat m + ofPosNat n := by
-  apply PrimeVec.toRat_injective
-  rw [toRat_ofPosNat (Nat.mul_pos hm hn), PrimeVec.toRat_add,
-      toRat_ofPosNat hm, toRat_ofPosNat hn]
-  push_cast
-  rfl
+    ofPosNat (m * n) = ofPosNat m + ofPosNat n :=
+  PrimeVec.ofPosNat_mul hm hn
 
-/-- Power law for `ofPosNat`: `ofPosNat (n ^ k) = k • ofPosNat n` for `n > 0`. -/
 theorem ofPosNat_pow {n : ℕ} (hn : 0 < n) (k : ℕ) :
-    ofPosNat (n ^ k) = k • ofPosNat n := by
-  apply PrimeVec.toRat_injective
-  rw [toRat_ofPosNat (pow_pos hn k), PrimeVec.toRat_nsmul, toRat_ofPosNat hn]
-  push_cast
-  rfl
+    ofPosNat (n ^ k) = k • ofPosNat n :=
+  PrimeVec.ofPosNat_pow hn k
 
-/-- Exact factorization of prime powers: `ofPosNat (p ^ k) = (k : ℤ) • single p 1`. -/
 theorem ofPosNat_prime_pow (p : Primes) (k : ℕ) :
-    ofPosNat (p.val ^ k) = (k : ℤ) • PrimeVec.single p 1 := by
-  rw [ofPosNat_pow p.prop.pos k, ofPosNat_prime]
-  rfl
+    ofPosNat (p.val ^ k) = (k : ℤ) • PrimeVec.single p 1 :=
+  PrimeVec.ofPosNat_prime_pow p k
 
-/-- Scale invariance (well-definedness on unreduced fractions) of `ofPosRatParts`. -/
 theorem ofPosRatParts_mul_left {k a b : ℕ} (hk : 0 < k) (ha : 0 < a) (hb : 0 < b) :
-    ofPosRatParts (k * a) (k * b) = ofPosRatParts a b := by
-  unfold ofPosRatParts
-  rw [ofPosNat_mul hk ha, ofPosNat_mul hk hb]
-  ext p
-  simp only [PrimeVec.sub_apply, PrimeVec.add_apply]
-  omega
+    ofPosRatParts (k * a) (k * b) = ofPosRatParts a b :=
+  PrimeVec.ofPosRatParts_mul_left hk ha hb
 
-/-! ### 4. Hyperbolic Shoelace Area and Unnormalized `wtLog` -/
+/-! ### 3. Hyperbolic Shoelace Area and Unnormalized `wtLog` -/
 
 /-- Sampled rational node `(k / B, B / k)` along the algebraic equator `xw = 1`. -/
 def hypNode (B k : ℕ) : RatPoint :=
