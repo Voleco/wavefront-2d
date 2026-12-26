@@ -5,25 +5,40 @@ from manim import *
 # Pure Rational Cayley Map: Q_{>0}^2 --DLog_B--> Q^2 --R1xR1--> S^1(Q)^2
 # ============================================================
 
-TORUS_CENTER = np.array([3.15, 0.0, -0.25])
-TORUS_SCALE = 0.94
+TORUS_CENTER = np.array([3.15, 0.0, 0.05])
+TORUS_SCALE = 0.92
 SHEET_SCALE = 0.56
 SHEET_HALF = PI * SHEET_SCALE  # ~1.76
 VIEW_MAX = 4.4
+PORTAL_YAW = 75 * DEGREES  # Optimal foreground side-portal viewing angle
 
 
-def stereo_from_q4(x1: float, x2: float, x3: float, x4: float) -> np.ndarray:
+def stereo_from_q4(
+    x1: float, x2: float, x3: float, x4: float, yaw: float = 0.0
+) -> np.ndarray:
     """
     Stereographic projection of the rational Clifford torus
     X1^2 + X2^2 = 1, X3^2 + X4^2 = 1 (in Q^4) into R^3, placed on the right half.
+    Optional Z-axis rotation `yaw` matches Rotate(..., axis=OUT, about_point=TORUS_CENTER).
     """
     denom = np.sqrt(2.0) - x4
-    return TORUS_CENTER + TORUS_SCALE * np.array([x1 / denom, x2 / denom, x3 / denom])
+    local = TORUS_SCALE * np.array([x1 / denom, x2 / denom, x3 / denom])
+    if yaw != 0.0:
+        c, s = np.cos(yaw), np.sin(yaw)
+        local = np.array(
+            [c * local[0] - s * local[1], s * local[0] + c * local[1], local[2]]
+        )
+    return TORUS_CENTER + local
 
 
-def clifford_pt(u: float, v: float) -> np.ndarray:
-    """Point on the 3D Clifford torus at Cayley angles (u, v) = (2*arctan(DLog_B x), 2*arctan(DLog_B w))."""
-    return stereo_from_q4(np.cos(u), np.sin(u), np.cos(v), np.sin(v))
+def clifford_pt(u: float, v: float, yaw: float = 0.0) -> np.ndarray:
+    """Point on the 3D Clifford torus at Cayley angles (u, v)."""
+    return stereo_from_q4(np.cos(u), np.sin(u), np.cos(v), np.sin(v), yaw=yaw)
+
+
+def clifford_pt_portal(u: float, v: float) -> np.ndarray:
+    """Point on the 3D Clifford torus after rotating into the +75 deg portal view."""
+    return clifford_pt(u, v, yaw=PORTAL_YAW)
 
 
 def flat_sheet_pt(u: float, v: float) -> np.ndarray:
@@ -47,6 +62,30 @@ def make_curve(
     return m
 
 
+def make_spinor_arrow(
+    base_pt: np.ndarray,
+    sign: float,
+    color,
+    length: float = 0.64,
+    width: float = 5.5,
+    opacity: float = 1.0,
+) -> VGroup:
+    """
+    Crisp 3D spinor orientation arrow pointing along +Z (sheet +1) or -Z (sheet -1).
+    Chevron sits in the X-Z plane so it faces the camera (theta = -90 deg) squarely.
+    """
+    tip = base_pt + np.array([0.0, 0.0, sign * length])
+    shaft = make_curve([base_pt, tip], color=color, width=width, opacity=opacity)
+    head_w = 0.125 * abs(sign)
+    head_h = 0.165 * sign
+    left_wing = tip + np.array([-head_w, 0.0, -head_h])
+    right_wing = tip + np.array([head_w, 0.0, -head_h])
+    chevron = make_curve(
+        [left_wing, tip, right_wing], color=color, width=width, opacity=opacity
+    )
+    return VGroup(shaft, chevron)
+
+
 def angle_to_positive_coord(th: float) -> float | None:
     """
     Inverse Cayley readout: theta -> tau = tan(theta/2) -> x = exp(tau).
@@ -62,7 +101,7 @@ def angle_to_positive_coord(th: float) -> float | None:
 
 
 # ============================================================
-# Video 3 (v4): Copy (x,w) -> Explicit DLog_B Straighten -> Seam -> Slow Curl -> Sync
+# Video 3 (v6): Permanent Horizon Portal (+75 deg View) + 4pi Discrete Spinor Flip
 # ============================================================
 
 
@@ -76,10 +115,9 @@ class RationalCliffordTorusScene(ThreeDScene):
         # --------------------------------------------------------
         # 1. Fixed 2D HUD Header
         # --------------------------------------------------------
-        title = Text(
-            "2D Rational Quadrant (x, w)  ⟺  3D Clifford Torus",
-            font_size=26,
-            weight=BOLD,
+        title = Tex(
+            r"\textbf{2D Rational Quadrant $(x, w) \;\Longleftrightarrow\;$ 3D Clifford Torus}",
+            font_size=34,
             color=WHITE,
         ).to_edge(UP, buff=0.22)
 
@@ -131,14 +169,12 @@ class RationalCliffordTorusScene(ThreeDScene):
         lw_lbl = MathTex("w", font_size=25, color=GRAY_A).next_to(
             left_axes.y_axis.get_end(), UP, buff=0.06
         )
-        left_hdr = Text(
-            "2D State Space  (x, w) ∈ ℚ²₊",
-            font_size=16,
+        left_hdr = Tex(
+            r"\textbf{2D State Space} $(x, w) \in \mathbb{Q}_{>0}^2$",
+            font_size=24,
             color=TEAL_B,
-            weight=BOLD,
         ).next_to(left_axes, UP, buff=0.28)
 
-        # Teal ray x = w on 2D plane
         ray_2d = Line(
             left_axes.c2p(0.05, 0.05),
             left_axes.c2p(VIEW_MAX - 0.1, VIEW_MAX - 0.1),
@@ -149,7 +185,6 @@ class RationalCliffordTorusScene(ThreeDScene):
             left_axes.c2p(3.55, 4.05)
         )
 
-        # Gold hyperbola xw = 1 on 2D plane
         hyp_2d = left_axes.plot(
             lambda x: 1.0 / x,
             x_range=[1.0 / (VIEW_MAX - 0.1), VIEW_MAX - 0.1],
@@ -160,13 +195,11 @@ class RationalCliffordTorusScene(ThreeDScene):
             left_axes.c2p(3.40, 0.62)
         )
 
-        # Origin (1, 1) on 2D plane
         dot_11_2d = Dot(left_axes.c2p(1.0, 1.0), radius=0.075, color=WHITE)
         lbl_11_2d = MathTex(r"(1,1)", font_size=18, color=WHITE).next_to(
             dot_11_2d, UL, buff=0.06
         )
 
-        # Center bridge arrow + Dynamic Right Header
         bridge_arrow = Arrow(
             [-0.78, -0.32, 0],
             [0.52, -0.32, 0],
@@ -178,25 +211,23 @@ class RationalCliffordTorusScene(ThreeDScene):
             bridge_arrow, UP, buff=0.08
         )
 
-        right_hdr = Text(
-            "Copy of (x, w) Plane",
-            font_size=16,
+        right_hdr = Tex(
+            r"\textbf{Copy of $(x, w)$ Plane}",
+            font_size=24,
             color=TEAL_B,
-            weight=BOLD,
         ).move_to([3.25, left_hdr.get_y(), 0])
 
-        # Infinity escape warning badge on 2D panel (hidden initially)
         inf_badge_bg = RoundedRectangle(
-            width=2.25,
-            height=0.44,
+            width=2.45,
+            height=0.46,
             corner_radius=0.10,
             fill_color="#3D1214",
             fill_opacity=0.90,
             stroke_color=RED_C,
             stroke_width=1.6,
         )
-        inf_badge_txt = Text(
-            "2D: escaped to ∞ !", font_size=14, color=RED_B, weight=BOLD
+        inf_badge_txt = Tex(
+            r"\textbf{2D: escaped to $\infty$!}", font_size=20, color=RED_B
         ).move_to(inf_badge_bg)
         inf_badge = VGroup(inf_badge_bg, inf_badge_txt).move_to(
             left_axes.c2p(2.2, 3.85)
@@ -233,9 +264,9 @@ class RationalCliffordTorusScene(ThreeDScene):
             run_time=1.2,
         )
         set_caption(
-            Text(
-                "Step 1: Make an exact copy of the 2D (x, w) plane (with the curved hyperbola xw = 1)",
-                font_size=15,
+            Tex(
+                r"Step 1: Make an exact copy of the 2D $(x, w)$ plane (with the curved hyperbola $xw = 1$)",
+                font_size=21,
                 color=GRAY_A,
             )
         )
@@ -246,7 +277,6 @@ class RationalCliffordTorusScene(ThreeDScene):
         # --------------------------------------------------------
         thetas = np.linspace(-PI, PI, 88)
 
-        # Background sheet (same resolution across raw -> straightened -> torus)
         raw_surf = Surface(
             lambda u, v: flat_sheet_pt(u, v),
             u_range=[-PI, PI],
@@ -275,13 +305,12 @@ class RationalCliffordTorusScene(ThreeDScene):
             v_range=[-PI, PI],
             resolution=(30, 22),
             fill_color=BLUE_E,
-            fill_opacity=0.20,
+            fill_opacity=0.19,
             stroke_color=BLUE_D,
             stroke_width=0.38,
-            stroke_opacity=0.35,
+            stroke_opacity=0.34,
         )
 
-        # Explicit (x, w) reference grid lines (values 0.5, 1, 2, 3, 4) to show DLog_B warping!
         grid_vals = [0.5, 1.0, 2.0, 3.0, 4.0]
         raw_grid = VGroup()
         log_grid = VGroup()
@@ -289,7 +318,6 @@ class RationalCliffordTorusScene(ThreeDScene):
             u_log = 2.0 * np.arctan(np.log(val))
             op = 0.55 if val == 1.0 else 0.30
             wd = 1.6 if val == 1.0 else 1.0
-            # Vertical line x = val
             raw_grid.add(
                 make_curve(
                     [raw_xw_sheet_pt(val, 0.0), raw_xw_sheet_pt(val, VIEW_MAX)],
@@ -306,7 +334,6 @@ class RationalCliffordTorusScene(ThreeDScene):
                     opacity=op,
                 )
             )
-            # Horizontal line w = val
             raw_grid.add(
                 make_curve(
                     [raw_xw_sheet_pt(0.0, val), raw_xw_sheet_pt(VIEW_MAX, val)],
@@ -324,7 +351,6 @@ class RationalCliffordTorusScene(ThreeDScene):
                 )
             )
 
-        # Raw curves on the copied (x, w) plane
         xs_ray = np.linspace(0.05, VIEW_MAX - 0.05, 88)
         raw_teal = make_curve(
             [raw_xw_sheet_pt(x, x) for x in xs_ray], TEAL_A, width=4.0
@@ -334,22 +360,18 @@ class RationalCliffordTorusScene(ThreeDScene):
         raw_gold = make_curve(
             [raw_xw_sheet_pt(np.exp(s), np.exp(-s)) for s in s_hyp], GOLD_C, width=4.4
         )
-
         raw_dot_11 = Dot3D(raw_xw_sheet_pt(1.0, 1.0), radius=0.085, color=WHITE)
 
-        # Straightened log-Cayley curves on [-pi, pi]^2
         flat_teal = make_curve([flat_sheet_pt(t, t) for t in thetas], TEAL_A, width=4.2)
         flat_gold = make_curve(
             [flat_sheet_pt(t, -t) for t in thetas], GOLD_C, width=4.4
         )
         flat_dot_11 = Dot3D(flat_sheet_pt(0.0, 0.0), radius=0.085, color=WHITE)
 
-        # Final 3D Clifford torus curves
-        torus_teal = make_curve([clifford_pt(t, t) for t in thetas], TEAL_A, width=4.8)
-        torus_gold = make_curve([clifford_pt(t, -t) for t in thetas], GOLD_C, width=5.0)
+        torus_teal = make_curve([clifford_pt(t, t) for t in thetas], TEAL_A, width=4.6)
+        torus_gold = make_curve([clifford_pt(t, -t) for t in thetas], GOLD_C, width=4.8)
         torus_dot_11 = Dot3D(clifford_pt(0.0, 0.0), radius=0.085, color=WHITE)
 
-        # Peel the exact raw (x, w) copy from left to right
         copied_sheet = VGroup(raw_surf, raw_grid, raw_teal, raw_gold, raw_dot_11)
         copied_sheet.save_state()
         copied_sheet.shift(LEFT * 6.80).scale(0.88).set_opacity(0.0)
@@ -366,23 +388,22 @@ class RationalCliffordTorusScene(ThreeDScene):
         self.wait(0.6)
 
         # --------------------------------------------------------
-        # 4. STEP 2 (EXPLICIT!): Apply DLog_B + Cayley -> Straighten xw = 1!
+        # 4. STEP 2: Apply DLog_B + Cayley -> Straighten xw = 1
         # --------------------------------------------------------
         new_bridge_lbl = MathTex(
             r"\mathrm{DLog}_B", font_size=22, color=BLUE_A
         ).next_to(bridge_arrow, UP, buff=0.08)
-        new_right_hdr = Text(
-            "Log-Cayley Sheet  (θₓ, θ_w) ∈ [−π, π]²",
-            font_size=15,
+        new_right_hdr = Tex(
+            r"\textbf{Log-Cayley Sheet} $(\theta_x, \theta_w) \in [-\pi, \pi]^2$",
+            font_size=22,
             color=BLUE_B,
-            weight=BOLD,
         ).move_to(right_hdr.get_center())
 
         coord_note = MathTex(
             r"\theta_x = 2\arctan(\mathrm{DLog}_B x),\quad \theta_w = 2\arctan(\mathrm{DLog}_B w)",
             font_size=16,
             color=BLUE_A,
-        ).move_to([3.15, -2.25, 0])
+        ).move_to([3.15, -2.18, 0])
 
         self.add_fixed_in_frame_mobjects(new_bridge_lbl, new_right_hdr, coord_note)
         new_bridge_lbl.set_opacity(0)
@@ -390,11 +411,10 @@ class RationalCliffordTorusScene(ThreeDScene):
         coord_note.set_opacity(0)
 
         set_caption(
-            Text(
-                "Step 2: Apply DLog_B + Cayley compression — curved xw = 1 STRAIGHTENS & (1, 1) centers at (0, 0)!",
-                font_size=14,
+            Tex(
+                r"\textbf{Step 2: Apply $\mathrm{DLog}_B$ + Cayley --- curved $xw = 1$ STRAIGHTENS \& $(1, 1)$ centers at $(0, 0)$!}",
+                font_size=20,
                 color=GOLD_A,
-                weight=BOLD,
             )
         )
 
@@ -432,32 +452,31 @@ class RationalCliffordTorusScene(ThreeDScene):
             [clifford_pt(-PI, t) for t in thetas], RED_C, width=5.2, opacity=0.95
         )
 
-        seam_lbl_1 = Text(
-            "Horizon Boundary  (θₓ = ±π  ⟺  +B ↔ −B)",
-            font_size=13,
+        seam_lbl_1 = Tex(
+            r"\textbf{Horizon Boundary} ($\theta_x = \pm\pi \;\Longleftrightarrow\; +B \leftrightarrow -B$)",
+            font_size=18,
             color=RED_B,
-            weight=BOLD,
         )
-        seam_lbl_2 = Text(
-            "Compressed 2D edges x → 0⁺ & x → ∞ glue together",
-            font_size=12,
+        seam_lbl_2 = Tex(
+            r"Compressed 2D edges $x \to 0^+$ \& $x \to \infty$ glue together",
+            font_size=17,
             color=GRAY_A,
         )
-        seam_text = VGroup(seam_lbl_1, seam_lbl_2).arrange(DOWN, buff=0.05)
+        seam_text = VGroup(seam_lbl_1, seam_lbl_2).arrange(DOWN, buff=0.06)
         seam_box = RoundedRectangle(
-            width=seam_text.width + 0.28,
-            height=seam_text.height + 0.20,
+            width=seam_text.width + 0.30,
+            height=seam_text.height + 0.22,
             corner_radius=0.10,
             fill_color="#2A1215",
             fill_opacity=0.90,
             stroke_color=RED_C,
             stroke_width=1.5,
         )
-        seam_callout = VGroup(seam_box, seam_text).move_to([3.15, -2.55, 0])
+        seam_callout = VGroup(seam_box, seam_text).move_to([3.15, -2.52, 0])
 
         seam_arrow_l = Arrow(
             seam_callout.get_top() + LEFT * 1.15,
-            [1.45, -1.78, 0],
+            [1.45, -1.55, 0],
             buff=0.05,
             color=RED_C,
             stroke_width=2.2,
@@ -465,7 +484,7 @@ class RationalCliffordTorusScene(ThreeDScene):
         )
         seam_arrow_r = Arrow(
             seam_callout.get_top() + RIGHT * 1.15,
-            [4.85, -1.78, 0],
+            [4.85, -1.55, 0],
             buff=0.05,
             color=RED_C,
             stroke_width=2.2,
@@ -474,11 +493,10 @@ class RationalCliffordTorusScene(ThreeDScene):
         self.add_fixed_in_frame_mobjects(seam_callout, seam_arrow_l, seam_arrow_r)
 
         set_caption(
-            Text(
-                "Step 3: The red edges θₓ = ±π are the compressed 2D infinities (x → 0⁺ & x → ∞) ready to glue",
-                font_size=14,
+            Tex(
+                r"\textbf{Step 3: Red edges $\theta_x = \pm\pi$ are the compressed 2D infinities ($x \to 0^+$ \& $x \to \infty$) ready to glue}",
+                font_size=20,
                 color=RED_B,
-                weight=BOLD,
             )
         )
         self.play(
@@ -495,27 +513,25 @@ class RationalCliffordTorusScene(ThreeDScene):
         self.wait(1.1)
 
         # --------------------------------------------------------
-        # 6. STEP 4: Slow, Clear Curling into Complete 3D Clifford Torus
+        # 6. STEP 4: Slow Curl -> Keep Thin Red Portal -> Rotate to +75 deg Portal View!
         # --------------------------------------------------------
         final_bridge_lbl = MathTex(
             r"R_1 \circ \mathrm{DLog}_B", font_size=19, color=BLUE_A
         ).next_to(bridge_arrow, UP, buff=0.08)
-        final_right_hdr = Text(
-            "3D Rational Clifford Torus  (Compact)",
-            font_size=16,
+        final_right_hdr = Tex(
+            r"\textbf{3D Rational Clifford Torus} (Compact)",
+            font_size=23,
             color=BLUE_B,
-            weight=BOLD,
         ).move_to(right_hdr.get_center())
         self.add_fixed_in_frame_mobjects(final_bridge_lbl, final_right_hdr)
         final_bridge_lbl.set_opacity(0)
         final_right_hdr.set_opacity(0)
 
         set_caption(
-            Text(
-                "Step 4: Slowly curl [−π, π]² — both red edges meet & seal the seamless 3D Clifford torus",
-                font_size=15,
+            Tex(
+                r"\textbf{Step 4: Slowly curl $[-\pi, \pi]^2$ --- both red edges fuse into the permanent $+B \leftrightarrow -B$ horizon portal}",
+                font_size=20,
                 color=BLUE_A,
-                weight=BOLD,
             )
         )
 
@@ -542,34 +558,41 @@ class RationalCliffordTorusScene(ThreeDScene):
             run_time=4.2,
             rate_func=smooth,
         )
-        self.wait(0.6)
+        self.wait(0.5)
 
-        # Fade out red seam & callout -> completely seamless 3D torus
+        # Keep ONE permanent thin red horizon ring (drop duplicate flat_seam_l, thin flat_seam_r)
+        self.remove(flat_seam_l)
+        horizon_ring = flat_seam_r
         self.play(
-            FadeOut(flat_seam_l),
-            FadeOut(flat_seam_r),
+            horizon_ring.animate.set_stroke(RED_C, width=2.4, opacity=0.55),
             FadeOut(seam_callout),
-            run_time=0.85,
+            run_time=0.8,
         )
         self.remove_fixed_in_frame_mobjects(seam_callout)
 
-        # 360-deg showcase spin
-        torus_group = VGroup(raw_surf, raw_teal, raw_gold, raw_dot_11)
+        # Showcase spin (360 + 75 deg) -> parks the red horizon ring right in the foreground
+        # as a crisp side-facing portal, so crossings shoot cleanly LEFT-TO-RIGHT!
+        torus_group = VGroup(raw_surf, raw_teal, raw_gold, raw_dot_11, horizon_ring)
         self.play(
-            Rotate(torus_group, angle=TAU, axis=OUT, about_point=TORUS_CENTER),
-            run_time=3.2,
+            Rotate(
+                torus_group,
+                angle=TAU + PORTAL_YAW,
+                axis=OUT,
+                about_point=TORUS_CENTER,
+            ),
+            run_time=3.6,
             rate_func=smooth,
         )
+        self.wait(0.4)
 
         # --------------------------------------------------------
-        # 7. SYNC DEMO 1: Moving Along the TEAL Line (x = w)
+        # 7. SYNC DEMO 1: Moving Along TEAL Line (x = w) Through Foreground Portal
         # --------------------------------------------------------
         set_caption(
-            Text(
-                "Sync 1 (Teal x = w): 2D shoots to (∞, ∞) while 3D glides seamlessly around the torus!",
-                font_size=15,
+            Tex(
+                r"\textbf{Sync 1 (Teal $x = w$): 2D shoots to $(\infty, \infty)$ as 3D glides horizontally through the red portal!}",
+                font_size=20,
                 color=TEAL_A,
-                weight=BOLD,
             )
         )
 
@@ -577,7 +600,7 @@ class RationalCliffordTorusScene(ThreeDScene):
 
         p2d = Dot(left_axes.c2p(1.0, 1.0), radius=0.11, color=TEAL_A)
         self.add_fixed_in_frame_mobjects(p2d)
-        p3d = Dot3D(clifford_pt(0.0, 0.0), radius=0.135, color=TEAL_A)
+        p3d = Dot3D(clifford_pt_portal(0.0, 0.0), radius=0.13, color=TEAL_A)
 
         def update_teal_2d(mob):
             val = angle_to_positive_coord(th_tracker.get_value())
@@ -591,13 +614,24 @@ class RationalCliffordTorusScene(ThreeDScene):
 
         def update_teal_3d(mob):
             th = th_tracker.get_value()
-            mob.move_to(clifford_pt(th, th))
+            mob.move_to(clifford_pt_portal(th, th))
 
         p2d.add_updater(update_teal_2d)
         p3d.add_updater(update_teal_3d)
         self.add(p3d)
 
-        self.play(th_tracker.animate.set_value(TAU), run_time=5.2, rate_func=linear)
+        # Pass through red portal at theta = pi with a crisp highlight pulse
+        self.play(th_tracker.animate.set_value(PI), run_time=2.3, rate_func=linear)
+        self.play(
+            horizon_ring.animate.set_stroke(RED_A, width=6.5, opacity=1.0),
+            run_time=0.22,
+        )
+        self.play(
+            horizon_ring.animate.set_stroke(RED_C, width=2.4, opacity=0.55),
+            th_tracker.animate.set_value(TAU),
+            run_time=2.3,
+            rate_func=linear,
+        )
         self.wait(0.6)
 
         p2d.clear_updaters()
@@ -605,30 +639,78 @@ class RationalCliffordTorusScene(ThreeDScene):
         inf_badge.set_opacity(0.0)
 
         # --------------------------------------------------------
-        # 8. SYNC DEMO 2: Moving Along the GOLD Hyperbola (xw = 1) + Spinor Flip
+        # 8. SYNC DEMO 2 (OPTION B): Gold xw = 1 — Full 4pi Discrete Portal Spinor Flip!
         # --------------------------------------------------------
-        set_caption(
-            Text(
-                "Sync 2 (Gold xw = 1): 2D jumps (∞, 0⁺) → (0⁺, ∞), while 3D glides seamlessly & flips spin!",
-                font_size=15,
-                color=GOLD_A,
-                weight=BOLD,
-            )
+        # Ghost reference spinor arrow permanently anchored at (1, 1) (upper-right top)
+        ghost_arrow = make_spinor_arrow(
+            clifford_pt_portal(0.0, 0.0),
+            sign=1.0,
+            color=TEAL_A,
+            length=0.64,
+            width=4.5,
+            opacity=0.42,
         )
 
-        th_tracker.set_value(0.0)
-        p2d.move_to(left_axes.c2p(1.0, 1.0)).set_color(GOLD_A).set_opacity(1.0)
-        p3d.move_to(clifford_pt(0.0, 0.0)).set_color(TEAL_A)
+        # Helper to build HUD Spinor Status Card below the 3D torus
+        current_card = None
 
-        def spinor_color(th: float):
-            crossings = int((th + PI) // TAU)
-            return TEAL_A if (crossings % 2 == 0) else ORANGE
+        def set_status_card(
+            circuit_tex: str,
+            pos_tex: str,
+            spin_tex: str,
+            border_col,
+            fill_col: str,
+            spin_col,
+            run_time: float = 0.35,
+        ):
+            nonlocal current_card
+            l1 = Tex(circuit_tex, font_size=19, color=WHITE)
+            l2 = Tex(pos_tex, font_size=18, color=GRAY_A)
+            l3 = Tex(spin_tex, font_size=18, color=spin_col)
+            txt = VGroup(l1, l2, l3).arrange(DOWN, aligned_edge=LEFT, buff=0.06)
+            box = RoundedRectangle(
+                width=max(txt.width + 0.38, 3.85),
+                height=txt.height + 0.24,
+                corner_radius=0.12,
+                fill_color=fill_col,
+                fill_opacity=0.92,
+                stroke_color=border_col,
+                stroke_width=1.8,
+            )
+            card = VGroup(box, txt).move_to([3.15, -2.56, 0])
+            self.add_fixed_in_frame_mobjects(card)
+            if current_card is None:
+                self.play(FadeIn(card), run_time=run_time)
+            else:
+                old = current_card
+                self.play(FadeOut(old), FadeIn(card), run_time=run_time)
+                self.remove_fixed_in_frame_mobjects(old)
+            current_card = card
+
+        th_tracker.set_value(0.0)
+        sign_tracker = ValueTracker(1.0)  # +1 (Cyan, UP) or -1 (Orange, DOWN)
+
+        p2d.move_to(left_axes.c2p(1.0, 1.0)).set_color(TEAL_A).set_opacity(1.0)
+        p3d.move_to(clifford_pt_portal(0.0, 0.0)).set_color(TEAL_A)
+
+        def active_color() -> ManimColor:
+            return TEAL_A if sign_tracker.get_value() >= 0.0 else ORANGE
+
+        spinor_arrow = always_redraw(
+            lambda: make_spinor_arrow(
+                clifford_pt_portal(th_tracker.get_value(), -th_tracker.get_value()),
+                sign=sign_tracker.get_value(),
+                color=active_color(),
+                length=0.64,
+                width=6.0,
+                opacity=1.0,
+            )
+        )
 
         def update_gold_2d(mob):
             th = th_tracker.get_value()
             x_val = angle_to_positive_coord(th)
-            col = spinor_color(th)
-            mob.set_color(col)
+            mob.set_color(active_color())
             if x_val is not None:
                 w_val = 1.0 / x_val
                 if (
@@ -644,24 +726,145 @@ class RationalCliffordTorusScene(ThreeDScene):
 
         def update_gold_3d(mob):
             th = th_tracker.get_value()
-            mob.move_to(clifford_pt(th, -th))
-            mob.set_color(spinor_color(th))
+            mob.move_to(clifford_pt_portal(th, -th))
+            mob.set_color(active_color())
 
         p2d.add_updater(update_gold_2d)
         p3d.add_updater(update_gold_3d)
 
-        self.play(th_tracker.animate.set_value(TAU), run_time=5.4, rate_func=linear)
+        self.play(FadeIn(ghost_arrow), FadeIn(spinor_arrow), run_time=0.7)
+        set_status_card(
+            r"\textbf{Start ($\theta = 0$)}",
+            r"Position: $(1, 1)$",
+            r"Spinor Sheet: $+1$ (Cyan $\uparrow$)",
+            border_col=TEAL_C,
+            fill_col="#12232A",
+            spin_col=TEAL_A,
+        )
+        set_caption(
+            Tex(
+                r"\textbf{Sync 2 (Gold $xw = 1$): Crossing the foreground red portal ($+B \to -B$) flips the $\mathbb{Z}_2$ spinor sheet!}",
+                font_size=20,
+                color=GOLD_A,
+            )
+        )
+        self.wait(0.7)
+
+        # Crossing point in foreground portal
+        portal_cross_pt = clifford_pt_portal(PI, -PI)
+
+        # --- Leg 1: 0 -> pi (Approach foreground red portal from the left on Sheet +1) ---
+        self.play(th_tracker.animate.set_value(PI), run_time=2.5, rate_func=linear)
+
+        # --- Discrete Horizon Flip 1 at theta = pi ---
+        burst_1 = Dot3D(portal_cross_pt, radius=0.22, color=RED_A)
+        set_caption(
+            Tex(
+                r"\textbf{Portal Crossing 1 ($+B \to -B$ at $\theta = \pi$): Discrete spinor flip $+1 \longrightarrow -1$!}",
+                font_size=20,
+                color=ORANGE,
+            ),
+            run_time=0.28,
+        )
+        self.play(
+            horizon_ring.animate.set_stroke(RED_A, width=7.5, opacity=1.0),
+            FadeIn(burst_1),
+            sign_tracker.animate.set_value(-1.0),
+            run_time=0.45,
+            rate_func=smooth,
+        )
+        self.play(
+            horizon_ring.animate.set_stroke(RED_C, width=2.4, opacity=0.55),
+            FadeOut(burst_1),
+            run_time=0.35,
+        )
+
+        # --- Leg 2: pi -> 2pi (Exit portal rightward & return to (1,1) on Sheet -1) ---
+        self.play(th_tracker.animate.set_value(TAU), run_time=2.5, rate_func=linear)
+
+        # --- DRAMATIC PAUSE AT 2pi: Position Closed, Spinor INVERTED! ---
+        set_status_card(
+            r"\textbf{Circuit 1 ($2\pi$): Back at Origin}",
+            r"Position: $(1, 1) \;\;\checkmark$",
+            r"\textbf{Spinor Sheet: $-1$ (Orange $\downarrow$) $\;\times$ INVERTED!}",
+            border_col=ORANGE,
+            fill_col="#2D1B0E",
+            spin_col=ORANGE,
+        )
+        set_caption(
+            Tex(
+                r"\textbf{After $2\pi$: Position is back at $(1, 1)$, but the spinor arrow is ANTIPARALLEL ($-\psi_0$)!}",
+                font_size=20,
+                color=ORANGE,
+            )
+        )
+        self.wait(2.2)
+
+        # --- Leg 3: 2pi -> 3pi (Second circuit approaches portal on Sheet -1) ---
+        set_caption(
+            Tex(
+                r"\textbf{Second Circuit ($2\pi \to 4\pi$): Must pierce the red portal a second time to restore $+1$...}",
+                font_size=20,
+                color=GOLD_A,
+            )
+        )
+        self.play(th_tracker.animate.set_value(3 * PI), run_time=2.4, rate_func=linear)
+
+        # --- Discrete Horizon Flip 2 at theta = 3pi ---
+        burst_2 = Dot3D(portal_cross_pt, radius=0.22, color=RED_A)
+        set_caption(
+            Tex(
+                r"\textbf{Portal Crossing 2 ($+B \to -B$ at $\theta = 3\pi$): Discrete spinor flip $-1 \longrightarrow +1$!}",
+                font_size=20,
+                color=TEAL_A,
+            ),
+            run_time=0.28,
+        )
+        self.play(
+            horizon_ring.animate.set_stroke(RED_A, width=7.5, opacity=1.0),
+            FadeIn(burst_2),
+            sign_tracker.animate.set_value(1.0),
+            run_time=0.45,
+            rate_func=smooth,
+        )
+        self.play(
+            horizon_ring.animate.set_stroke(RED_C, width=2.4, opacity=0.55),
+            FadeOut(burst_2),
+            run_time=0.35,
+        )
+
+        # --- Leg 4: 3pi -> 4pi (Exit portal rightward & return to (1,1) on Sheet +1) ---
+        self.play(th_tracker.animate.set_value(2 * TAU), run_time=2.4, rate_func=linear)
+
+        # --- FULL 4pi RESTORATION! ---
         p2d.clear_updaters()
         p3d.clear_updaters()
         inf_badge.set_opacity(0.0)
 
+        flash_2d = Circle(radius=0.22, color=GREEN_B, stroke_width=3.2).move_to(
+            left_axes.c2p(1.0, 1.0)
+        )
+        self.add_fixed_in_frame_mobjects(flash_2d)
+        flash_3d = Dot3D(clifford_pt_portal(0.0, 0.0), radius=0.24, color=GREEN_B)
+
+        set_status_card(
+            r"\textbf{Circuit 2 ($4\pi$): Full Restoration!}",
+            r"Position: $(1, 1) \;\;\checkmark$",
+            r"\textbf{Spinor Sheet: $+1$ (Cyan $\uparrow$) $\;\;\checkmark$ RESTORED}",
+            border_col=GREEN_C,
+            fill_col="#0F2417",
+            spin_col=GREEN_A,
+        )
+        self.play(Create(flash_2d), FadeIn(flash_3d), run_time=0.45)
+        self.play(FadeOut(flash_2d), FadeOut(flash_3d), run_time=0.45)
+        self.remove_fixed_in_frame_mobjects(flash_2d)
+
         # Final punchline
         set_caption(
-            Text(
-                "2D infinities & branch jumps are mere projection artifacts — the 3D rational torus has ZERO singularities ✓",
-                font_size=14,
+            Tex(
+                r"\textbf{Zero singularities + $4\pi$ Möbius spinor holonomy --- 100\% Rational \& Verified in Lean 4 $\checkmark$}",
+                font_size=20,
                 color=GREEN_B,
-                weight=BOLD,
             )
         )
-        self.wait(2.5)
+        self.wait(2.8)

@@ -9,7 +9,7 @@ from manim import *
 
 
 def d_pi(B: int) -> Fraction:
-    """Exact rational tilde{pi}_B = 4 * ShoelaceArea({R_1(k/B)}_{k=0}^B)."""
+    r"""Exact rational \tilde{\pi}_B = 4 * ShoelaceArea({R_1(k/B)}_{k=0}^B)."""
     total = Fraction(0, 1)
     for k in range(B):
         num = B * (B * B + k * (k + 1))
@@ -19,7 +19,7 @@ def d_pi(B: int) -> Fraction:
 
 
 def d_e(B: int) -> Fraction:
-    """Exact rational \tilde{e}_B = (1 + 1/B)^B."""
+    r"""Exact rational \tilde{e}_B = (1 + 1/B)^B."""
     return Fraction(B + 1, B) ** B
 
 
@@ -76,18 +76,17 @@ class EulerRotationDualScene(Scene):
         # --------------------------------------------------------
         # 1. Header
         # --------------------------------------------------------
-        title = Text(
-            'What Does "Rotating e by iπ" Actually Do in ℚ²₊ ?',
-            font_size=27,
-            weight=BOLD,
+        title = Tex(
+            r"\textbf{What Does ``Rotating $e$ by $i\pi$'' Actually Do in $\mathbb{Q}_{>0}^2$?}",
+            font_size=34,
             color=WHITE,
         ).to_edge(UP, buff=0.22)
 
-        subtitle = Text(
-            "Not an arbitrary circle — a native hyperbolic orbit in (x, w) straightened by DLog_B",
-            font_size=15,
+        subtitle = Tex(
+            r"Not an arbitrary circle --- a native hyperbolic orbit in $(x, w)$ straightened by $\mathbf{DLog}_B$",
+            font_size=22,
             color=GRAY_B,
-        ).next_to(title, DOWN, buff=0.07)
+        ).next_to(title, DOWN, buff=0.08)
 
         self.play(FadeIn(title, shift=DOWN * 0.15), FadeIn(subtitle), run_time=0.8)
 
@@ -115,11 +114,10 @@ class EulerRotationDualScene(Scene):
         lw_lbl = MathTex(r"w", font_size=25, color=GRAY_A).next_to(
             left_axes.y_axis.get_end(), UP, buff=0.06
         )
-        left_hdr = Text(
-            "Original State Space  (x, w) ∈ ℚ²₊",
-            font_size=16,
+        left_hdr = Tex(
+            r"\textbf{Original State Space} $(x, w) \in \mathbb{Q}_{>0}^2$",
+            font_size=24,
             color=TEAL_B,
-            weight=BOLD,
         ).next_to(left_axes, UP, buff=0.30)
 
         # Background reference curves in (x, w): Equator xw = 1 and Ray x = w
@@ -191,11 +189,10 @@ class EulerRotationDualScene(Scene):
             ry_axis.get_end(), UP, buff=0.06
         )
 
-        right_hdr = Text(
-            "Readout Plane  ℱ_B ≅ ℚ[X]/(X² + 1)",
-            font_size=16,
+        right_hdr = Tex(
+            r"\textbf{Readout Plane} $\mathcal{F}_B \cong \mathbb{Q}[X]/(X^2 + 1)$",
+            font_size=24,
             color=BLUE_B,
-            weight=BOLD,
         ).move_to([R_CENTER[0], left_hdr.get_y(), 0])
 
         ref_circle_R = DashedVMobject(
@@ -455,11 +452,10 @@ class EulerRotationDualScene(Scene):
         badge = make_budget_badge(r"B = 1")
         st1 = build_dual_stage(1)
 
-        cap = Text(
-            "B = 1 (ẽ₁ = 2, π̃₁ = 2): Start at (2, 2) on x = w  ⟺  (1, 0) in readout plane",
-            font_size=15,
+        cap = Tex(
+            r"\textbf{$B = 1$ ($\tilde{e}_1 = 2,\, \tilde{\pi}_1 = 2$): Start at $(2, 2)$ on $x = w \;\Longleftrightarrow\; (1, 0)$ in readout plane}",
+            font_size=21,
             color=TEAL_A,
-            weight=BOLD,
         ).to_edge(DOWN, buff=0.22)
 
         rotor_L = Dot(st1["pL_1"], radius=0.105, color=GOLD_A, z_index=15)
@@ -479,11 +475,10 @@ class EulerRotationDualScene(Scene):
         self.wait(0.8)
 
         # Step 1: Quarter-turn (J): (2,2) -> (2, 1/2) on xw = 1
-        cap_q1 = Text(
-            "Quarter-turn J: (2, 2) drops straight onto the hyperbola xw = 1 at (2, 1/2)",
-            font_size=15,
+        cap_q1 = Tex(
+            r"\textbf{Quarter-turn $J$: $(2, 2)$ drops straight onto the hyperbola $xw = 1$ at $(2, \tfrac{1}{2})$}",
+            font_size=21,
             color=BLUE_A,
-            weight=BOLD,
         ).to_edge(DOWN, buff=0.22)
 
         self.play(
@@ -501,11 +496,10 @@ class EulerRotationDualScene(Scene):
         self.wait(0.7)
 
         # Step 2: Second quarter-turn (J^2): (2, 1/2) -> (1/2, 1/2)
-        cap_q2 = Text(
-            "Half-turn J² (area = π̃₁/2): slides horizontally to the exact reciprocal (1/2, 1/2)!",
-            font_size=15,
+        cap_q2 = Tex(
+            r"\textbf{Half-turn $J^2$ (area $= \tilde{\pi}_1/2$): slides horizontally to the exact reciprocal $(\tfrac{1}{2}, \tfrac{1}{2})$!}",
+            font_size=21,
             color=PURPLE_A,
-            weight=BOLD,
         ).to_edge(DOWN, buff=0.22)
 
         self.play(
@@ -577,19 +571,19 @@ class EulerRotationDualScene(Scene):
             (
                 2,
                 r"B = 2",
-                "B = 2 (ẽ₂ = 9/4, π̃₂ = 14/5): Rectangle bows into an 8-vertex hyperbolic loop",
+                r"$B = 2$ ($\tilde{e}_2 = \tfrac{9}{4},\, \tilde{\pi}_2 = \tfrac{14}{5}$): Rectangle bows into an $8$-vertex hyperbolic loop",
                 1.1,
             ),
             (
                 4,
                 r"B = 4",
-                "B = 4 (16-gon): Every finite B stays 100% exact on xw = 1 & x = w",
+                r"$B = 4$ ($16$-gon): Every finite $B$ stays $100\%$ exact on $xw = 1$ and $x = w$",
                 1.0,
             ),
             (
                 12,
                 r"B = 12",
-                "B = 12 (48-gon): Curved non-Euclidean orbit in (x, w) ⟺ clean rotation in ℱ_B",
+                r"$B = 12$ ($48$-gon): Curved non-Euclidean orbit in $(x, w) \;\Longleftrightarrow\;$ clean rotation in $\mathcal{F}_B$",
                 1.2,
             ),
         ]
@@ -597,7 +591,7 @@ class EulerRotationDualScene(Scene):
         for B, b_tex, note, pause in evolutions:
             st = build_dual_stage(B)
             new_badge = make_budget_badge(b_tex)
-            new_cap = Text(note, font_size=15, color=GRAY_A).to_edge(DOWN, buff=0.22)
+            new_cap = Tex(note, font_size=21, color=GRAY_A).to_edge(DOWN, buff=0.22)
 
             self.play(
                 ReplacementTransform(badge, new_badge),
