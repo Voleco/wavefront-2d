@@ -9,6 +9,28 @@
 
 ---
 
+## 🎬 Visual Tour (Pure $\mathbb{Q}$ · Zero Reals · Zero $i$)
+
+All animations below are generated strictly from exact rational arithmetic matching the Lean 4 kernel (`visuals/`).
+
+### 1. Emergent Hyperbolic Geometry from a Shared Budget
+Two flat prime lattices entangled by a shared word-length budget $L(x)+L(w) \le B$ natively generate constant-product hyperbolas ($xw = c$) and constant-ratio rays ($x/w = r$), locking perfect cancellation to $\sigma = 1/2$:
+
+https://github.com/user-attachments/assets/8a164226-5ac3-418e-8944-b2fbb4d988e9
+
+### 2. What Does "Rotating $e$ by $i\pi$" Actually Do in $\mathbb{Q}_{>0}^2$?
+The discrete Euler identity $\exp_B(0, \tilde{\pi}_B) \oplus \mathbf{1}_B = \mathbf{0}$ is not an arbitrary circle construction — it is a native hyperbolic orbit in $(x, w)$ straightened by $\mathbf{DLog}_B$, already **100% exact at $B = 1$** (a crude rectangle/square):
+
+https://github.com/user-attachments/assets/b25bf0e8-c1b8-47b0-b428-3d27e21bb93e
+
+### 3. Pure Rational Clifford Torus: $(x, w) \in \mathbb{Q}_{>0}^2 \longleftrightarrow S^1(\mathbb{Q}) \times S^1(\mathbb{Q})$
+Without an a priori $\mathbb{C}^2$, $i$, or trig, $\mathrm{DLog}_B$ straightens the hyperbola $xw = 1$ and ray $x = w$, and Cayley rotors $R_1 \times R_1$ curl them into two orthogonal **Villarceau circles** (mirror twins of the Real and Imaginary/Critical axes). Infinities and branch jumps in 2D are mere projection artifacts — the 3D rational torus has **zero singularities**:
+
+https://github.com/user-attachments/assets/2ec4a351-a08a-46ec-a45b-4de2445e09b8
+
+---
+
+
 ## 🌟 Core Architecture
 
 Traditional analytic number theory, arithmetic geometry, and quantum field theory treat the smooth complex plane $`\mathbb{C}`$ as an a priori background stage. This top-down paradigm of "taking the continuous limit first, then performing algebraic operations" inevitably falls into $`0 \times \infty`$ singularities, ultraviolet divergences, and cross-disciplinary theoretical fragmentation (the smoothness trap). Following Riemann's (1854) discrete manifold program, this project reverses the order of operations, establishing a nine-layer full-stack architecture of **"Structure Before Limit: preserving discrete exact algebraic structures first, and finally taking synchronous limits via realization maps"**. All core derivations are completed within the lossless pure $`\mathbb{Z}/\mathbb{Q}`$ substrate, while analysis, geometry, and physics theorems in classical domains naturally emerge as its realization projections:

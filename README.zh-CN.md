@@ -9,6 +9,28 @@
 
 ---
 
+## 🎬 视觉导览 (Visual Tour：纯 $`\mathbb{Q}`$ · 零实数 · 零虚数 $`i`$)
+
+以下动画均严格由与 Lean 4 内核一致的纯有理算术直接生成（源码位于 `visuals/`）：
+
+### 1. 共享算力预算下的双曲几何涌现
+两个原本平坦的素数自由阿贝尔群在共享字长预算 $`L(x) + L(w) \le B`$ 下相互竞争，无需预设任何曲率，便在第一象限自然编织出等积双曲线（$`xw = c`$）与等比射线（$`x/w = r`$）叶状结构，并将完美相消严格锁死在临界线 $`\sigma = 1/2`$：
+
+https://github.com/user-attachments/assets/8a164226-5ac3-418e-8944-b2fbb4d988e9
+
+### 2. 在 $`\mathbb{Q}_{>0}^2`$ 中“把 $`e`$ 旋转 $`i\pi`$”到底发生了什么？
+离散欧拉恒等式 $`\exp_B(0, \tilde{\pi}_B) \oplus \mathbf{1}_B = \mathbf{0}`$ 绝非复平面上的人为规定——它是原始 $`(x, w)`$ 状态空间中一条原生双曲-倒数轨道经 $`\mathbf{DLog}_B`$ 拉直后的投影，而且**早在 $`B = 1`$ 的粗糙矩形/正方形阶段就已 100% 精确成立**：
+
+https://github.com/user-attachments/assets/b25bf0e8-c1b8-47b0-b428-3d27e21bb93e
+
+### 3. 纯有理 Clifford 环面：$`(x, w) \in \mathbb{Q}_{>0}^2 \longleftrightarrow S^1(\mathbb{Q}) \times S^1(\mathbb{Q})`$
+无需先验四维复空间 $`\mathbb{C}^2`$、虚数 $`i`$ 或三角函数：先由 $`\mathrm{DLog}_B`$ 将弯曲双曲线 $`xw = 1`$ 与射线 $`x = w`$ 拉直压缩，再由有理凯莱旋子 $`R_1 \times R_1`$ 卷曲成无缝的三维 Clifford 环面——两条线精准闭合为一对正交的 **Villarceau 正圆**（分别是未来复平面“实轴”与“虚轴/临界线”的镜像双生体）。二维平面上的无穷大爆炸与支割跳变只是投影伪影，三维有理环面上**从未发生任何奇点**：
+
+https://github.com/user-attachments/assets/2ec4a351-a08a-46ec-a45b-4de2445e09b8
+
+---
+
+
 ## 🌟 核心理论架构 (Core Architecture)
 
 传统解析数论、算术几何与量子场论将平滑复平面 $`\mathbb{C}`$ 视为先验背景舞台，这种“先取连续极限、再做代数运算”的自顶向下范式不可避免地陷入 $`0 \times \infty`$ 奇点、紫外发散与跨领域理论割裂（平滑陷阱）。本项目遵循黎曼（1854）离散流形纲领，反转运算次序，建立**“先保离散精确代数结构，最后经实现映射取同步极限（Structure Before Limit）”**的十层全栈架构——所有硬核推导均在无损的纯 $`\mathbb{Z}/\mathbb{Q}`$ 母体内完成，经典领域的分析、几何与物理定理则作为其实现投影自然涌现：
